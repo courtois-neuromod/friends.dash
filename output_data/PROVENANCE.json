@@ -18,13 +18,13 @@
   "inputs": {
     "assets": {},
     "manifest_file": "source_data/MANIFEST.json",
-    "manifest_sha256": "b3782a9345b62e8435d39ed4e6ca24dd6900079727302a7c9a6c6cabe742e39e"
+    "manifest_sha256": "3ae89b8110544998beacd3b62c27e7ae4ab2a359b8c4164a29d4eaa35ce7eb93"
   },
   "outputs": {},
-  "recorded_at": "2026-12-05T15:21:41+00:00",
+  "recorded_at": "2026-12-05T15:24:28+00:00",
   "repository": {
-    "branch": null,
-    "commit": null,
+    "branch": "main",
+    "commit": "f3ea225a62851ad7eb4b53c3953f91d45e1cb897",
     "dirty": true,
     "remote": null,
     "toplevel": "/home/pbellec/git/friends.dash"

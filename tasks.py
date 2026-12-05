@@ -89,7 +89,7 @@ def run_smoke(c):
     committed = Path(c.config.get("fixture_dir"))
     with tempfile.TemporaryDirectory() as tmp:
         rebuilt = Path(tmp) / "bundle"
-        build_fixture(rebuilt, video=False, reuse_videos_from=committed)
+        build_fixture(rebuilt, video=False, video_from=committed)
         problems = validate(rebuilt) + compare_bundles(rebuilt, committed)
     for problem in problems:
         print(f"PROBLEM: {problem}")

@@ -1,0 +1,21 @@
+{
+ "brain": {
+  "dt_s": 1.49,
+  "dtype": "int8",
+  "file": "brain.bin",
+  "missing": -128,
+  "n_frames": 15,
+  "n_parcels": 300,
+  "scale": 0.031496063,
+  "start_s": 0.0
+ },
+ "run": "s01e01a",
+ "segment": "s01e01a",
+ "session": "ses-001",
+ "source": {
+  "generator": "analysis/fixture.py",
+  "origin": "synthetic fixture",
+  "seed": 0
+ },
+ "subject": "sub-02"
+}

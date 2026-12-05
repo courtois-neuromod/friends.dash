@@ -1,0 +1,139 @@
+{
+ "duration_s": 20.0,
+ "tracks": [
+  {
+   "events": [
+    {
+     "duration_s": 5.0,
+     "label": "scene 1",
+     "onset_s": 0.0
+    },
+    {
+     "duration_s": 5.0,
+     "label": "scene 2",
+     "onset_s": 5.0
+    },
+    {
+     "duration_s": 5.0,
+     "label": "scene 3",
+     "onset_s": 10.0
+    },
+    {
+     "duration_s": 5.0,
+     "label": "scene 4",
+     "onset_s": 15.0
+    }
+   ],
+   "id": "scene",
+   "kind": "interval",
+   "label": "Scene"
+  },
+  {
+   "events": [
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 0.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 1.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 2.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 3.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 4.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 5.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 6.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 7.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 8.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 9.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 10.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 11.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 12.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 13.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 14.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 15.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 16.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 17.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 18.0
+    },
+    {
+     "duration_s": 0.0,
+     "label": "tick",
+     "onset_s": 19.0
+    }
+   ],
+   "id": "tick",
+   "kind": "point",
+   "label": "Tick"
+  }
+ ]
+}

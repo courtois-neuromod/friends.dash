@@ -1,0 +1,175 @@
+{
+ "brain": {
+  "dt_s": 2.0,
+  "dtype": "int8",
+  "file": "brain.bin",
+  "missing": -128,
+  "n_frames": 11,
+  "n_parcels": 300,
+  "scale": 0.031496063,
+  "start_s": 0.0
+ },
+ "gaze": {
+  "channels": [
+   {
+    "name": "x",
+    "offset": 0.0,
+    "scale": 0.0001,
+    "unit": "frame_fraction"
+   },
+   {
+    "name": "y",
+    "offset": 0.0,
+    "scale": 0.0001,
+    "unit": "frame_fraction"
+   },
+   {
+    "name": "pupil",
+    "offset": 0.0,
+    "scale": 0.001,
+    "unit": "mm"
+   },
+   {
+    "name": "confidence",
+    "offset": 0.0,
+    "scale": 0.0001,
+    "unit": "a.u."
+   }
+  ],
+  "dtype": "int16",
+  "file": "gaze.bin",
+  "missing": -32768,
+  "n_samples": 1000,
+  "rate_hz": 50.0,
+  "start_s": 0.0
+ },
+ "physio": {
+  "channels": [
+   {
+    "name": "ECG",
+    "offset": 0.5,
+    "qc": {
+     "pass": true,
+     "percent_valid": 100.0
+    },
+    "scale": 1.52597204e-05,
+    "unit": "a.u."
+   },
+   {
+    "name": "PPG",
+    "offset": 0.5,
+    "qc": {
+     "pass": true,
+     "percent_valid": 97.5
+    },
+    "scale": 1.52597204e-05,
+    "unit": "a.u."
+   },
+   {
+    "name": "RSP",
+    "offset": 0.0,
+    "qc": {
+     "pass": true,
+     "percent_valid": 100.0
+    },
+    "scale": 3.05194409e-05,
+    "unit": "a.u."
+   },
+   {
+    "name": "EDA",
+    "offset": 0.660811764,
+    "qc": {
+     "pass": true,
+     "percent_valid": 92.0
+    },
+    "scale": 2.01676056e-05,
+    "unit": "a.u."
+   }
+  ],
+  "dtype": "int16",
+  "events": {
+   "exhale_max": [
+    3.0,
+    7.0,
+    11.0,
+    15.0,
+    19.0
+   ],
+   "inhale_max": [
+    1.0,
+    5.0,
+    9.0,
+    13.0,
+    17.0
+   ],
+   "r_peak": [
+    0.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    5.0,
+    6.0,
+    7.0,
+    8.0,
+    9.0,
+    10.0,
+    11.0,
+    12.0,
+    13.0,
+    14.0,
+    15.0,
+    16.0,
+    17.0,
+    18.0,
+    19.0
+   ],
+   "scr_onset": [
+    5.0,
+    10.0,
+    15.0
+   ],
+   "scr_peak": [
+    6.0,
+    11.0,
+    16.0
+   ],
+   "systolic_peak": [
+    0.2,
+    1.2,
+    2.2,
+    3.2,
+    4.2,
+    5.2,
+    6.2,
+    7.2,
+    8.2,
+    9.2,
+    10.2,
+    11.2,
+    12.2,
+    13.2,
+    14.2,
+    15.2,
+    16.2,
+    17.2,
+    18.2,
+    19.2
+   ]
+  },
+  "file": "physio.bin",
+  "missing": -32768,
+  "n_samples": 1000,
+  "rate_hz": 50.0,
+  "start_s": 0.0
+ },
+ "run": "s02e01a",
+ "segment": "s02e01a",
+ "session": "ses-002",
+ "source": {
+  "generator": "analysis/fixture.py",
+  "origin": "synthetic fixture",
+  "seed": 0
+ },
+ "subject": "sub-01"
+}
