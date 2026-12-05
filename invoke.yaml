@@ -1,0 +1,26 @@
+# invoke.yaml
+
+# source data folders
+source_data_dir: source_data
+
+# output data folders
+output_data_dir: output_data
+
+# Committed synthetic bundle used by the tests and by the player (Part 0).
+# A tracked test asset, not a computed output: `clean` never touches it.
+fixture_dir: tests/fixtures/bundle
+
+# provenance records
+#
+# Written by `fetch` and `run` (see airoh.provenance). Both are git-tracked.
+# PROVENANCE.json is *expected* to change on every run.
+manifest_file: source_data/MANIFEST.json
+provenance_file: output_data/PROVENANCE.json
+provenance_hash_max_bytes: 104857600
+
+# `invoke verify` settings.
+verify:
+  skip_checks: []
+  # ruff.toml: CLAUDE.md mentions it conditionally (only non-uv projects have it).
+  ignore_paths: [ruff.toml]
+  max_tracked_bytes: 10485760

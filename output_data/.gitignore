@@ -1,0 +1,13 @@
+# The full bundle and the demo bundle are built by the pipeline (the demo becomes
+# tracked in Part 5).
+bundle/
+demo/
+
+# Guard: no step writes these here, but a stray volume must never be committed.
+*.nii
+*.nii.gz
+*.h5
+*.mkv
+
+# Provenance is a tracked output: it records what produced everything else.
+!PROVENANCE.json

@@ -1,0 +1,11 @@
+# Registered-access CNeuroMod data, fetched by `invoke fetch` (Part 2).
+cneuromod.all
+
+# Guard: raw volumes, timeseries and videos must never be committed.
+*.nii
+*.nii.gz
+*.h5
+*.mkv
+
+# Provenance is tracked: it records what the inputs actually were.
+!MANIFEST.json

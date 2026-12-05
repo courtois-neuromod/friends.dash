@@ -1,0 +1,34 @@
+{
+  "command": "/home/pbellec/git/friends.dash/.venv/bin/invoke run",
+  "environment": {
+    "lockfiles": {
+      "uv.lock": "a3a8f761fcf1bb32ed74455b0feefad3331d239940e2ca0d6547c84828359ade"
+    },
+    "packages": {
+      "airoh": "0.6.0",
+      "invoke": "3.0.3",
+      "numpy": "2.4.4",
+      "pillow": "12.2.0",
+      "pytest": "9.2.0",
+      "ruff": "0.17.6"
+    },
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "python": "3.14.0"
+  },
+  "inputs": {
+    "assets": {},
+    "manifest_file": "source_data/MANIFEST.json",
+    "manifest_sha256": "b3782a9345b62e8435d39ed4e6ca24dd6900079727302a7c9a6c6cabe742e39e"
+  },
+  "outputs": {},
+  "recorded_at": "2026-12-05T15:21:41+00:00",
+  "repository": {
+    "branch": null,
+    "commit": null,
+    "dirty": true,
+    "remote": null,
+    "toplevel": "/home/pbellec/git/friends.dash"
+  },
+  "schema": "airoh/provenance/1",
+  "tasks": null
+}
