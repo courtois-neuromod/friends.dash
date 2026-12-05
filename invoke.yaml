@@ -58,12 +58,12 @@ demo:
   time_scale: 4                 # played 4x faster: a 15 s video
   propose_after_s: 120
   clips:
-    - {segment: s01e02a}
-    - {segment: s02e02a}
-    - {segment: s03e02a}
-    - {segment: s04e02a}
-    - {segment: s05e02a}
-    - {segment: s06e02a}
+    - {segment: s01e02a, start_s: 197}
+    - {segment: s02e02a, start_s: 120}
+    - {segment: s03e02a, start_s: 560}
+    - {segment: s04e02a, start_s: 215}
+    - {segment: s05e02a, start_s: 422}
+    - {segment: s06e02a, start_s: 142}
   video: {width: 320, height: 240, blur_sigma: 4, fps: 30, crf: 30, preset: slow}
   event_tracks: [scenes, shots]  # the speech track (dialogue text) is never published
   bg_voxel_mm: 2.0

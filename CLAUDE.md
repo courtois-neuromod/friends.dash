@@ -9,12 +9,13 @@ sessions: video, parcellated BOLD, physiology, gaze and annotations on one clock
 [`airoh`](https://pypi.org/project/airoh/) project (an [`invoke`](https://www.pyinvoke.org/)
 pipeline). All inputs are registered-access CNeuroMod data.
 
-**Status (Parts 0 to 4 done):** the bundle format (`0.3.0`), its validator and a small synthetic
-fixture exist; `fetch` retrieves everything for a selection (cneuromod.all link, run list, parcel
-timeseries, physio, video, annotations, nilearn template and parcel names); `run` builds the
-bundle for a selection under `output_data/bundle/` plus the `output_data/alignment.tsv` report;
-the static player in `player/` plays a run with every lane on the video clock (`invoke serve`).
-Next: the demo bundle (Part 5).
+**Status (Parts 0 to 5 done; the demo itself awaits review before it is committed):** the bundle
+format (`0.3.0`), its validator and a small synthetic fixture exist; `fetch` retrieves everything
+for a selection (cneuromod.all link, run list, parcel timeseries, physio, video, annotations,
+nilearn template and parcel names); `run` builds the bundle for a selection under
+`output_data/bundle/` plus the `output_data/alignment.tsv` report; the static player in `player/`
+plays a run with every lane on the video clock (`invoke serve`); `run-demo` cuts the small public
+demo bundle (`output_data/demo/`) out of the full bundle. Next: cneuromod.dash integration (Part 6).
 
 ## Player
 
@@ -147,9 +148,34 @@ from the `RepetitionTime` of its BOLD sidecar.
   back/forward restore the hash state, dt 2.0 run, sub-02 hides physio) and on the real bundle
   (seek to 400 s holds, 1x and 2x playback at 60 fps, speech readout, no request off localhost,
   no console error).
-- **Not done yet, on purpose:** the demo bundle (Part 5). Open: alignment of the other five
-  subjects, the video budget for all 292 segments (about 22 GB at 77 MB
-  each).
+- **Part 5 (2026-12-05):** demo bundle. Format `0.3.0` fixes the meaning of `time_scale`: lanes
+  are compressed by relabelling (`dt_s / k`, `rate_hz * k`, event times `/ k`), never resampled;
+  `slice_brain` / `slice_signal_block` copy quantized values untouched; `build_index` takes
+  `time_scale` and `source_starts`; a `demo` index must have no audio. `analysis/demo_clip.py`
+  (pure window arithmetic), `demo.py` (builders), `demo_check.py` (release rules), `encode_clip`
+  in `video.py`, `bg_voxel_mm` and `build_demo_atlas` in `atlas.py`; tasks `run-demo`,
+  `clean-demo`, `serve --demo`, a fixture-based demo leg in `run-smoke`. The player divides
+  real-second durations (hemodynamic shift, physio window) by `time_scale`, shows real stimulus
+  time in the parcel lane, hides a single-entry speed selector and shows a notice for a demo.
+  Decisions and facts:
+  - Parameters (chosen by Lune, 2026-12-05): sub-03 only, 60 s clips played 4x (15 s),
+    320x240, Gaussian blur sigma 4, no audio, tracks `scenes` and `shots` (speech dropped: its
+    labels are the dialogue), one clip per season from `sNNe02a`.
+  - `run-demo` reads the full bundle only (the 2 mm atlas background is the exception: dseg and
+    template). It is not part of `run` / `clean`: a tracked release artifact, like the fixture.
+    A partial build still writes the index: `clean-demo` before rebuilding.
+  - Clip starts were proposed (first scene onset at or after 120 s that leaves 60 s) and are
+    pinned in `invoke.yaml`: 197, 120, 560, 215, 422, 142 s.
+  - Built demo: 2.6 MB (atlas 0.86 MB, clips 190 to 230 kB, a run about 80 kB); each clip
+    15.000 s, no audio stream; `meta.source` holds commits and the clip window, no path.
+  - sub-03 alignment on the six runs: all `ok`, `best_lag_s` -0.5 to 0, `peak_r` 0.48 to 0.61.
+  - Demo HR row reads 62 to 76 bpm at `time_scale` 4 (PPG peaks, real-time intervals).
+  Checks: `pytest` (217 tests), `ruff`, `invoke run-smoke`, `invoke verify`,
+  `validate-bundle` on the demo, headless Chrome on `serve --demo` and on a 2x fixture copy.
+- **Not done yet, on purpose:** committing `output_data/demo/` (it is still gitignored: it
+  publishes sub-03 data and blurred footage, so it waits for an explicit go-ahead after the
+  clips are reviewed), cneuromod.dash integration (Part 6). Open: alignment of the other four
+  subjects, the video budget for all 292 segments (about 22 GB at 77 MB each).
 
 ## Persona
 
