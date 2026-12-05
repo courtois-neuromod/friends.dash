@@ -126,3 +126,16 @@ def test_gaze_model_requires_xy(copy):
 
     _edit_json(copy / GAZE_MODEL_JSON, change)
     assert any("required channel 'y'" in p for p in validate_bundle(copy))
+
+
+@pytest.mark.parametrize("has_audio,ok", [(True, False), (False, True)])
+def test_demo_bundle_must_have_no_audio(copy, has_audio, ok):
+    def change(index):
+        index["kind"] = "demo"
+        for segment in index["segments"]:
+            segment["has_audio"] = has_audio
+
+    _edit_json(copy / "index.json", change)
+    problems = validate_bundle(copy)
+    assert (problems == []) == ok
+    assert ok or any("a demo bundle must have no audio" in p for p in problems)

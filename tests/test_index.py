@@ -53,3 +53,12 @@ def test_lane_needs_file_and_meta_key(bundle):
 def test_labels():
     assert segment_label("s01e02a") == "Episode 2, part a"
     assert segment_label("weird") == "weird"
+
+
+def test_time_scale_and_source_starts_reach_the_index(bundle):
+    index = build_index(bundle, kind="demo", probe=lambda path: FACTS, time_scale=4,
+                        source_starts={"s01e01a": 123.5})
+    assert index["time_scale"] == 4
+    starts = {s["id"]: s["source_start_s"] for s in index["segments"]}
+    assert starts["s01e01a"] == 123.5
+    assert all(v == 0.0 for k, v in starts.items() if k != "s01e01a")

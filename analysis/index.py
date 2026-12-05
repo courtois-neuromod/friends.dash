@@ -25,23 +25,24 @@ def season_of(segment_id: str) -> str:
     return match["season"] if match else "unknown"
 
 
-def _segment_entry(directory: Path, probe) -> dict:
+def _segment_entry(directory: Path, probe, source_start_s: float = 0.0) -> dict:
     facts = probe(directory / "video.mp4")
     segment = directory.name
     entry = {
         "id": segment, "season": season_of(segment), "label": segment_label(segment),
         "video": f"stim/{segment}/video.mp4", "events": f"stim/{segment}/events.json",
         "duration_s": facts["duration_s"], "width": facts["width"], "height": facts["height"],
-        "fps": facts["fps"], "has_audio": facts["has_audio"], "source_start_s": 0.0,
+        "fps": facts["fps"], "has_audio": facts["has_audio"],
+        "source_start_s": float(source_start_s),
     }
     if (directory / "gaze_model.json").is_file():
         entry["gaze_model"] = f"stim/{segment}/gaze_model.json"
     return entry
 
 
-def _segments(bundle: Path, probe) -> list:
+def _segments(bundle: Path, probe, source_starts: dict) -> list:
     directories = sorted((bundle / "stim").glob("*")) if (bundle / "stim").is_dir() else []
-    return [_segment_entry(d, probe) for d in directories
+    return [_segment_entry(d, probe, source_starts.get(d.name, 0.0)) for d in directories
             if (d / "video.mp4").is_file() and (d / "events.json").is_file()]
 
 
@@ -78,20 +79,26 @@ def _atlas_of(bundle: Path, subject: str) -> str:
     return f"atlas/{atlases[0] if len(atlases) == 1 else subject}"
 
 
-def build_index(bundle_dir, kind="full", probe=probe_video) -> dict:
-    """The index.json content of the bundle at `bundle_dir`; `probe(path)` reads a video."""
+def build_index(bundle_dir, kind="full", probe=probe_video, time_scale=1,
+                source_starts=None) -> dict:
+    """The index.json content of the bundle at `bundle_dir`; `probe(path)` reads a video.
+
+    `source_starts` maps a segment id to its `source_start_s` (default 0.0).
+    """
     bundle = Path(bundle_dir)
-    segments = _segments(bundle, probe)
+    segments = _segments(bundle, probe, source_starts or {})
     runs = _runs(bundle, {s["id"] for s in segments})
     subjects = sorted({run["subject"] for run in runs})
     return {
-        "format_version": FORMAT_VERSION, "kind": kind, "time_scale": 1,
+        "format_version": FORMAT_VERSION, "kind": kind, "time_scale": time_scale,
         "seasons": _seasons(segments), "segments": segments, "runs": runs,
         "subjects": [{"id": s, "atlas": _atlas_of(bundle, s)} for s in subjects],
     }
 
 
-def write_index(bundle_dir, kind="full", probe=probe_video) -> list:
+def write_index(bundle_dir, kind="full", probe=probe_video, time_scale=1,
+                source_starts=None) -> list:
     """Write index.json, then return the problems of validate_bundle (empty when valid)."""
-    write_json(Path(bundle_dir) / "index.json", build_index(bundle_dir, kind, probe))
+    index = build_index(bundle_dir, kind, probe, time_scale, source_starts)
+    write_json(Path(bundle_dir) / "index.json", index)
     return validate_bundle(bundle_dir)

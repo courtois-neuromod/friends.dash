@@ -6,6 +6,8 @@ from analysis.bundle_format import (
     quantize_brain,
     read_brain,
     read_signal_block,
+    slice_brain,
+    slice_signal_block,
     unpack_labels,
     write_brain,
     write_json,
@@ -74,3 +76,45 @@ def test_write_json_is_stable(tmp_path):
     text = (tmp_path / "a.json").read_text()
     assert text.endswith("\n") and text.index('"a"') < text.index('"b"')
     assert "0.333333333" in text and "0.3333333333" not in text
+
+
+def test_slice_brain_keeps_quantized_rows(tmp_path):
+    z = np.random.default_rng(1).uniform(-3, 3, (8, 4))
+    z[3, 2] = np.nan
+    descriptor = write_brain(tmp_path / "brain.bin", z, start_s=0.0, dt_s=1.5)
+    sliced = slice_brain(tmp_path / "brain.bin", descriptor, 2, 6, tmp_path / "b.tmp", name="x.bin")
+    assert sliced["n_frames"] == 4 and sliced["file"] == "x.bin"
+    assert {k: v for k, v in sliced.items() if k not in ("n_frames", "file")} == {
+        k: v for k, v in descriptor.items() if k not in ("n_frames", "file")}
+    full = read_brain(tmp_path / "brain.bin", descriptor)
+    np.testing.assert_array_equal(read_brain(tmp_path / "b.tmp", sliced), full[2:6])
+    assert np.isnan(read_brain(tmp_path / "b.tmp", sliced)[1, 2])
+
+
+def test_slice_signal_block_keeps_planes_and_extras(tmp_path):
+    values = np.arange(20, dtype=float)
+    values[7] = np.nan
+    channels = [{"name": "A", "unit": "u", "values": values, "qc": 1},
+                {"name": "B", "unit": "u", "values": values[::-1].copy(), "qc": 2}]
+    descriptor = write_signal_block(tmp_path / "p.bin", channels, 0.0, 10.0)
+    descriptor["events"] = {"e": [1.0]}
+    sliced = slice_signal_block(tmp_path / "p.bin", descriptor, 5, 15, tmp_path / "q.tmp")
+    assert sliced["n_samples"] == 10 and sliced["file"] == "q.tmp"
+    assert sliced["events"] == {"e": [1.0]} and sliced["channels"] == descriptor["channels"]
+    assert sliced["channels"] is not descriptor["channels"]
+    full = read_signal_block(tmp_path / "p.bin", descriptor)
+    part = read_signal_block(tmp_path / "q.tmp", sliced)
+    for name in ("A", "B"):
+        np.testing.assert_array_equal(part[name], full[name][5:15])
+    assert np.isnan(part["A"][2])
+
+
+@pytest.mark.parametrize("first,stop", [(-1, 3), (3, 3), (4, 3), (0, 9)])
+def test_slice_rejects_bad_ranges(tmp_path, first, stop):
+    descriptor = write_brain(tmp_path / "b.bin", np.zeros((8, 2)), 0.0, 1.0)
+    with pytest.raises(ValueError):
+        slice_brain(tmp_path / "b.bin", descriptor, first, stop, tmp_path / "o.bin")
+    block = write_signal_block(tmp_path / "s.bin", [{"name": "A", "unit": "u",
+                                                     "values": np.zeros(8)}], 0.0, 1.0)
+    with pytest.raises(ValueError):
+        slice_signal_block(tmp_path / "s.bin", block, first, stop, tmp_path / "o2.bin")

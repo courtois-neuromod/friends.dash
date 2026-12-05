@@ -1,4 +1,4 @@
-// Bundle fetch helpers and binary decoders (mirror of analysis/bundle_format.py, spec 0.2.0).
+// Bundle fetch helpers and binary decoders (mirror of analysis/bundle_format.py, spec 0.3.0).
 // Pure: no DOM access at import time.
 
 export async function fetchJSON(url) {

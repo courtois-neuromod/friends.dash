@@ -1,10 +1,11 @@
-"""The bundle binary format (version 0.2.0): the only module that writes or reads it.
+"""The bundle binary format (version 0.3.0): the only module that writes or reads it.
 
 Spec: output_data/CONTENT.md. Every binary is headerless and little-endian; shape, dtype and
 scaling live in the JSON descriptors returned by the write functions and stored in meta.json.
 A format change bumps FORMAT_VERSION, the spec and the fixture in one commit.
 """
 
+import copy
 import json
 import math
 import os
@@ -12,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-FORMAT_VERSION = "0.2.0"
+FORMAT_VERSION = "0.3.0"
 
 BRAIN_DTYPE = "int8"
 BRAIN_MISSING = -128
@@ -96,6 +97,24 @@ def read_brain(path, descriptor):
     return z
 
 
+def _check_range(first, stop, total, what):
+    if not 0 <= first < stop <= total:
+        raise ValueError(f"need 0 <= first < stop <= {total} {what}, got [{first}, {stop})")
+
+
+def slice_brain(src, descriptor, first, stop, dst, name=None):
+    """Copy frames [first, stop) of a brain.bin to `dst`, quantized values untouched.
+
+    Returns a copy of `descriptor` with the new `n_frames` and `file` (default: the name of
+    `dst`, as in `write_brain`); the caller sets `start_s` and `dt_s`.
+    """
+    _check_range(first, stop, descriptor["n_frames"], "frames")
+    shape = (descriptor["n_frames"], descriptor["n_parcels"])
+    q = np.fromfile(src, dtype="<i1").reshape(shape)
+    Path(dst).write_bytes(q[first:stop].astype("<i1").tobytes())
+    return {**descriptor, "n_frames": stop - first, "file": name or Path(dst).name}
+
+
 # --------------------------------------------------------------------------- #
 # Signal block (physio and gaze)
 # --------------------------------------------------------------------------- #
@@ -150,6 +169,21 @@ def read_signal_block(path, descriptor):
         values = plane.astype(np.float64) * channel["scale"] + channel["offset"]
         values[plane == descriptor["missing"]] = np.nan
         out[channel["name"]] = values
+    return out
+
+
+def slice_signal_block(src, descriptor, first, stop, dst, name=None):
+    """Copy samples [first, stop) of every channel of a signal block to `dst`, untouched.
+
+    Returns a deep copy of `descriptor` with the new `n_samples` and `file`; channel entries and
+    extra keys are kept, the caller sets `start_s` and `rate_hz`.
+    """
+    _check_range(first, stop, descriptor["n_samples"], "samples")
+    shape = (len(descriptor["channels"]), descriptor["n_samples"])
+    q = np.fromfile(src, dtype="<i2").reshape(shape)
+    Path(dst).write_bytes(np.ascontiguousarray(q[:, first:stop]).astype("<i2").tobytes())
+    out = copy.deepcopy(descriptor)
+    out.update(n_samples=stop - first, file=name or Path(dst).name)
     return out
 
 

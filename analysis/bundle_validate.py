@@ -203,6 +203,9 @@ def _check_segments(root, index, problems):
     for segment in index["segments"]:
         if not _need(segment, seg_keys, "index.json segment", problems):
             continue
+        if index["kind"] == "demo" and segment["has_audio"]:
+            problems.append(f"segment {segment['id']}: a demo bundle must have no audio "
+                            "(has_audio is true)")
         for key in ("video", "events"):
             if not (root / segment[key]).is_file():
                 problems.append(f"segment {segment['id']}: missing file {segment[key]}")

@@ -1,7 +1,7 @@
 # Output Data
 
 Computed outputs of the pipeline, and the specification of the **bundle format** they follow
-(version `0.2.0`). `analysis/bundle_format.py` is the only code that writes or reads bundle
+(version `0.3.0`). `analysis/bundle_format.py` is the only code that writes or reads bundle
 binaries; a format change bumps `FORMAT_VERSION`, this spec and the fixture in one commit.
 
 ## Contents of this folder
@@ -51,8 +51,13 @@ asset, not an output.
 - **One clock.** Every time is in *bundle seconds*, equal to `video.currentTime`. `t = 0` is the
   first frame of `video.mp4`. Each lane has its own `start_s` (may be negative) and may run past
   the end of the video. The player never rescales time.
-- `index.json` carries `time_scale` and each segment a `source_start_s`, for display only: real
-  stimulus time = `source_start_s + t * time_scale`. A full bundle has `1` and `0`.
+- **Time-compressed bundles** (`time_scale = k`, meaning fixed since `0.3.0`). Every stored time
+  is still bundle seconds (`video.currentTime`). A lane is compressed by relabelling, never by
+  resampling: `brain.dt_s = TR / k`, the physio `rate_hz` is multiplied by `k`, and event onsets
+  and durations are divided by `k`. Real stimulus time is `source_start_s + t * time_scale`
+  (`source_start_s` is per segment, in `index.json`). A full bundle has `1` and `0`. Player
+  options that are durations (`hemodynamic_shift_s`, `physio_window_s`) are real seconds; the
+  player divides them by `time_scale`.
 - BOLD is stored on acquisition time, with no hemodynamic shift. A display shift is a player
   option, never baked into data.
 - Missing-value sentinels: `-128` (int8) and `-32768` (int16).
@@ -79,6 +84,9 @@ the path of the segment's `gaze_model.json`), `subjects` (`id`,
 `atlas`: path of the atlas directory), `runs` (`subject`, `segment`, `run`, `session`, `path`,
 `lanes: {brain, physio, gaze}` booleans that must match the files on disk). A subject may point
 to a shared atlas or to its own.
+
+A `demo` bundle (since `0.3.0`) has `has_audio: false` on every segment, and the `source` of
+its `meta.json` holds dataset commits and the clip window only, no file paths.
 
 ### `atlas/<id>/parcels.json`
 

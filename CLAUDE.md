@@ -9,7 +9,7 @@ sessions: video, parcellated BOLD, physiology, gaze and annotations on one clock
 [`airoh`](https://pypi.org/project/airoh/) project (an [`invoke`](https://www.pyinvoke.org/)
 pipeline). All inputs are registered-access CNeuroMod data.
 
-**Status (Parts 0 to 4 done):** the bundle format (`0.2.0`), its validator and a small synthetic
+**Status (Parts 0 to 4 done):** the bundle format (`0.3.0`), its validator and a small synthetic
 fixture exist; `fetch` retrieves everything for a selection (cneuromod.all link, run list, parcel
 timeseries, physio, video, annotations, nilearn template and parcel names); `run` builds the
 bundle for a selection under `output_data/bundle/` plus the `output_data/alignment.tsv` report;
