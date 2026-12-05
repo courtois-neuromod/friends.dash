@@ -71,6 +71,10 @@ test("heartRate", () => {
   assert.deepEqual(Array.from(hr.t), [0, 1, 2, 2.5, 2.52, 5]);
   assert.equal(heartRate([1]).t.length, 0);
   assert.equal(heartRate([]).bpm.length, 0);
+  // time-compressed bundle: beats 0.25 bundle s apart at time_scale 4 are 1 real second apart
+  const fast = heartRate([0, 0.25, 0.5], { timeScale: 4 });
+  assert.deepEqual(Array.from(fast.bpm), [60, 60]);
+  assert.deepEqual(Array.from(fast.t), [0, 0.25]);
 });
 
 test("activeAt on interval boundaries", () => {

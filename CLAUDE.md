@@ -132,11 +132,11 @@ from the `RepetitionTime` of its BOLD sidecar.
   `clean-player`, `serve`; `run-smoke` player leg. Decisions and facts:
   - Python's `http.server` has no Range support, and without it Chrome cannot seek an mp4.
   - node 24 reads `node --test tests/js/` as a module path: pass the test files.
-  - Cardiac lane = HR (bpm) from `r_peak` events, plus R ticks; the 50 Hz ECG trace is not
-    drawn. On s01e02a the R peaks are irregular (1-99 % bpm 46-110, neighbouring intervals of
-    0.56 s then 1.21 s), while PPG `systolic_peak` gives 62-81 bpm: the HR row jitters by design
-    of the source detection, not of the player. Open: derive HR from PPG, or reject intervals far
-    from a running median.
+  - Cardiac lane = HR (bpm) from the PPG `systolic_peak` events, plus their ticks (`r_peak`
+    only for a run without PPG peaks; the row label says which); the 50 Hz ECG trace is not
+    drawn. Why PPG: on s01e02a the in-scanner R peaks are irregular (1-99 % bpm 46-110, 17 % of
+    neighbouring intervals differ by more than 20 %), while `systolic_peak` gives 62-81 bpm
+    and none. The row first used `r_peak` and jittered; switched at the start of Part 5.
   - A volume is pinned at its frame centre in both the brain lane and the parcel plot; step mode
     shows the volume acquired at t. The colormap is opaque (canvas alpha premultiplication would
     break brainsprite's colour lookup); small values are hidden by `threshold`.
@@ -148,7 +148,7 @@ from the `RepetitionTime` of its BOLD sidecar.
   (seek to 400 s holds, 1x and 2x playback at 60 fps, speech readout, no request off localhost,
   no console error).
 - **Not done yet, on purpose:** the demo bundle (Part 5). Open: alignment of the other five
-  subjects, the HR source (above), the video budget for all 292 segments (about 22 GB at 77 MB
+  subjects, the video budget for all 292 segments (about 22 GB at 77 MB
   each).
 
 ## Persona

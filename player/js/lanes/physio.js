@@ -1,13 +1,16 @@
-// Physio lane: PPG, HR (from R peaks), RSP, EDA in a sliding window centred on t.
+// Physio lane: PPG, HR, RSP, EDA in a sliding window centred on t. HR comes from the PPG
+// systolic peaks (steadier than the in-scanner ECG R peaks), from R peaks only without PPG.
 import { h } from "../dom.js";
 import { fitCanvas, drawPolyline } from "../plot.js";
 import { windowRange, heartRate } from "../timeline.js";
 
 const ROW_H = 58;
 const LEFT = 150;
+// Beat sources of the HR row, in order of preference: [event list, label suffix, QC channel].
+const HR_SOURCES = [["systolic_peak", "PPG", "PPG"], ["r_peak", "ECG", "ECG"]];
 const ROWS = [
   { key: "PPG", label: "PPG", kind: "raw", channel: "PPG", events: [["systolic_peak", "#e5736a"]] },
-  { key: "HR", label: "HR (bpm)", kind: "hr", events: [["r_peak", "#e5736a"]], qcFrom: ["ECG", "PPG"] },
+  { key: "HR", label: "HR (bpm)", kind: "hr" },
   { key: "RSP", label: "RSP", kind: "raw", channel: "RSP", events: [["inhale_max", "#6aa9ff"], ["exhale_max", "#9fb7d6"]] },
   { key: "EDA", label: "EDA", kind: "raw", channel: "EDA", events: [["scr_onset", "#7fd18b"], ["scr_peak", "#f0b45a"]] },
 ];
@@ -75,9 +78,13 @@ export function createPhysioLane() {
           row.data = ch;
           row.range = robustRange(ch);
         } else {
-          const rp = events.r_peak;
-          if (!rp || rp.length < 2) continue;
-          row.hr = heartRate(rp);
+          const source = HR_SOURCES.find(([name]) => events[name] && events[name].length >= 2);
+          if (!source) continue;
+          const [name, suffix, channel] = source;
+          row.label = `HR (bpm, ${suffix})`;
+          row.events = [[name, "#e5736a"]];
+          row.qcFrom = [channel];
+          row.hr = heartRate(events[name]);
           row.range = robustRange(row.hr.bpm);
         }
         row.qc = qcOf(row);

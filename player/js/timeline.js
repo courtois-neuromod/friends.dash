@@ -41,17 +41,19 @@ export function windowRange(t, half_s, block) {
   return [Math.min(Math.max(lo, 0), n), Math.min(Math.max(hi, 0), n)];
 }
 
-// Instantaneous heart rate as a step series from sorted R-peak times (s).
-// t[k] is the start of interval k; bpm[k] = 60 / interval, NaN when outside [minBpm, maxBpm].
-// The last peak has no following interval, so the series has length n_peaks - 1.
-export function heartRate(rPeakTimes, { minBpm = 30, maxBpm = 200 } = {}) {
-  const n = Math.max(rPeakTimes.length - 1, 0);
+// Instantaneous heart rate as a step series from sorted beat times in bundle seconds (PPG
+// systolic peaks or ECG R peaks). t[k] is the start of interval k; bpm[k] = 60 / interval, NaN
+// when outside [minBpm, maxBpm]. `timeScale` is the bundle's time_scale: an interval lasts
+// (t[k+1] - t[k]) * timeScale real seconds, so bpm stays physiological in a time-compressed
+// bundle. The last beat has no following interval, so the series has length n_beats - 1.
+export function heartRate(beatTimes, { minBpm = 30, maxBpm = 200, timeScale = 1 } = {}) {
+  const n = Math.max(beatTimes.length - 1, 0);
   const t = new Float64Array(n);
   const bpm = new Float32Array(n);
   for (let k = 0; k < n; k++) {
-    const dt = rPeakTimes[k + 1] - rPeakTimes[k];
+    const dt = (beatTimes[k + 1] - beatTimes[k]) * timeScale;
     const v = 60 / dt;
-    t[k] = rPeakTimes[k];
+    t[k] = beatTimes[k];
     bpm[k] = dt > 0 && v >= minBpm && v <= maxBpm ? v : NaN;
   }
   return { t, bpm };
