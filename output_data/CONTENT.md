@@ -1,5 +1,106 @@
 # Output Data
 
-_Placeholder: the bundle format spec is added in the next commit._
+Computed outputs of the pipeline, and the specification of the **bundle format** they follow
+(version `0.1.0`). `analysis/bundle_format.py` is the only code that writes or reads bundle
+binaries; a format change bumps `FORMAT_VERSION`, this spec and the fixture in one commit.
 
-- `PROVENANCE.json` — what produced the outputs; written by `invoke run`.
+## Contents of this folder
+
+- `bundle/` — the full bundle built by the pipeline (Part 3). Ignored by git.
+- `demo/` — the compressed demo bundle (Part 5). Ignored by git until then.
+- `PROVENANCE.json` — what produced the outputs: project commit, environment, input manifest
+  and output checksums. Written by `invoke run`; changes on every run, by design.
+
+The committed synthetic bundle (`tests/fixtures/bundle/`) follows the same format and is a test
+asset, not an output.
+
+## Bundle format
+
+### Global conventions
+
+- All binaries are headerless and little-endian; shape, dtype and scaling live in JSON.
+- **One clock.** Every time is in *bundle seconds*, equal to `video.currentTime`. `t = 0` is the
+  first frame of `video.mp4`. Each lane has its own `start_s` (may be negative) and may run past
+  the end of the video. The player never rescales time.
+- `index.json` carries `time_scale` and each segment a `source_start_s`, for display only: real
+  stimulus time = `source_start_s + t * time_scale`. A full bundle has `1` and `0`.
+- BOLD is stored on acquisition time, with no hemodynamic shift. A display shift is a player
+  option, never baked into data.
+- Missing-value sentinels: `-128` (int8) and `-32768` (int16).
+- JSON is written with sorted keys, floats rounded to 9 significant digits, a trailing newline.
+- No `http(s)://` URL appears in any JSON file: bundles are self-contained.
+
+### Layout
+
+```
+index.json
+atlas/<atlas_id>/  bg.png  labels.png  parcels.json
+stim/<segment>/    video.mp4  events.json
+<subject>/<run>/   brain.bin  meta.json  [physio.bin]  [gaze.bin]
+```
+
+`<segment>` is e.g. `s01e01a`; `<run>` is the segment, or `<segment>_run-2` for a repeated viewing.
+
+### `index.json`
+
+`format_version`, `kind` (`full` | `demo` | `fixture`), `time_scale`, `seasons`
+(`id`, `label`, `segments`: segment ids), `segments` (`id`, `season`, `label`, `video`, `events`,
+`duration_s`, `width`, `height`, `fps`, `has_audio`, `source_start_s`), `subjects` (`id`,
+`atlas`: path of the atlas directory), `runs` (`subject`, `segment`, `run`, `session`, `path`,
+`lanes: {brain, physio, gaze}` booleans that must match the files on disk). A subject may point
+to a shared atlas or to its own.
+
+### `atlas/<id>/parcels.json`
+
+- `sprite`: the label sprite — `nb_slice {X, Y, Z}`, `n_cols`, `n_rows`, `affine` (4x4),
+  `layout: "brainsprite"`. Layout is brainsprite's `_data_to_sprite`: `n_rows = ceil(sqrt(X))`,
+  `n_cols = ceil(X / n_rows)`; the tile of slice `x` is `data[x, :, ::-1].T` (Y wide, Z high),
+  placed row by row. PNG size is `n_cols * Y` by `n_rows * Z`.
+- `bg_sprite`: same fields for `bg.png`, which may be finer than the labels.
+- `parcels`: array ordered by **column index** of `brain.bin`, each
+  `{index, atlas_label, name, network, centroid_mni}`. `atlas_label` is the id in the source
+  atlas and need not be contiguous.
+
+`labels.png` is RGBA with value `v = index + 1` (0 = background): `R = v & 255`, `G = v >> 8`,
+`B = 0`, `A = 255`. Nearest-neighbour only, never smoothed. Its values are exactly `0..n_parcels`.
+`bg.png` is a greyscale anatomical sprite.
+
+### `brain.bin`
+
+int8, shape `(n_frames, n_parcels)`, frame-major so one frame is one contiguous slice.
+`z = q * scale` with `scale = clip_z / 127` (default `clip_z = 4`); `-128` is missing.
+Described in `meta.json` under `brain`:
+`{file, dtype, n_frames, n_parcels, start_s, dt_s, scale, missing}`.
+Frame `i` covers `[start_s + i * dt_s, start_s + (i + 1) * dt_s)`.
+
+`dt_s` is required in every run's `meta.json` and is the only source of the frame period: the
+pipeline copies it from `RepetitionTime` of that run's `*_bold.json` and fails on a run whose
+sidecar lacks it. The player reads `dt_s` per run and may not assume runs share it. The
+validator rejects a missing or non-positive `dt_s`. No TR constant exists anywhere.
+
+### Signal block (`physio.bin` and `gaze.bin`)
+
+int16, planar: channel `c` holds samples `[c*n, (c+1)*n)`. Descriptor in `meta.json`:
+`{file, dtype, n_samples, start_s, rate_hz, missing, channels: [{name, unit, scale, offset}]}`;
+value `= q * scale + offset`; `-32768` is missing.
+
+- `physio`: channels from `PPG ECG RSP EDA` (any subset), unit `a.u.`, each with
+  `qc: {percent_valid, pass}`; plus `events`, a map of name to sorted onset lists in bundle
+  seconds (`r_peak`, `systolic_peak`, `scr_onset`, `scr_peak`, `inhale_max`, `exhale_max`).
+- `gaze`: channels `x`, `y` (required) and `pupil`, `confidence` (optional). `x`, `y` are fractions
+  of the **video frame**, origin top-left, x to the right, y down; off-frame values are allowed
+  (`scale = 1e-4`).
+
+### `meta.json`
+
+`subject`, `segment`, `run`, `session`, `source` (free-form: paths and datalad commits of the
+inputs), `brain`, and optionally `physio` and `gaze` descriptors as above.
+
+### `events.json`
+
+`{duration_s, tracks: [{id, label, kind: "interval" | "point", events: [{onset_s, duration_s,
+label}]}]}`. Generic on purpose: the annotation source must not change the format.
+
+### `video.mp4`
+
+H.264, yuv420p, `+faststart`, constant frame rate, audio optional (`has_audio`).
