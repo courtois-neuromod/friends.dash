@@ -47,6 +47,8 @@ SQUARE_FLIP_S = 5.0
 GAZE_PERIOD_S = 4.0
 GAZE_RADIUS = 0.3
 BLINK_S = (10.0, 10.2)
+GAZE_MODEL = "DeepGaze MR"
+GAZE_MODEL_SEGMENTS = ("s01e01a",)
 
 
 # --------------------------------------------------------------------------- #
@@ -131,10 +133,32 @@ def encode_video(path):
     subprocess.run(command, check=True)
 
 
+def gaze_model_block(path):
+    """Predicted gaze, one sample per frame: left to right across the frame in 20 s, y = 0.25.
+
+    n_peaks counts 1, 2, 3 in turn every 5 s. Returns the gaze_model.json descriptor.
+    """
+    n_frames = int(VIDEO["duration_s"] * VIDEO["fps"])
+    t = np.arange(n_frames) / VIDEO["fps"]
+    channels = [
+        {"name": "x", "unit": "frame_fraction", "values": 0.1 + 0.8 * t / VIDEO["duration_s"],
+         "scale": 1e-4, "offset": 0.0},
+        {"name": "y", "unit": "frame_fraction", "values": np.full(n_frames, 0.25),
+         "scale": 1e-4, "offset": 0.0},
+        {"name": "n_peaks", "unit": "count", "values": 1 + (t // 5) % 3,
+         "scale": 1.0, "offset": 0.0},
+    ]
+    descriptor = write_signal_block(path, channels, 0.0, VIDEO["fps"])
+    return {**descriptor, "kind": "model", "model": GAZE_MODEL,
+            "label": f"{GAZE_MODEL} (model prediction)"}
+
+
 def _write_stim(out_dir, segment, video, video_from):
     stim_dir = out_dir / "stim" / segment["id"]
     stim_dir.mkdir(parents=True, exist_ok=True)
     write_json(stim_dir / "events.json", _events_json())
+    if segment["id"] in GAZE_MODEL_SEGMENTS:
+        write_json(stim_dir / "gaze_model.json", gaze_model_block(stim_dir / "gaze_model.bin"))
     target = stim_dir / "video.mp4"
     donor = None if video_from is None else Path(video_from) / "stim" / segment["id"] / "video.mp4"
     if video or not (target.exists() or (donor and donor.exists())):
@@ -233,6 +257,9 @@ def _index_json():
     segments = [{"id": seg["id"], "season": seg["season"], "label": seg["id"],
                  "video": f"stim/{seg['id']}/video.mp4", "events": f"stim/{seg['id']}/events.json",
                  "has_audio": False, "source_start_s": 0.0, **VIDEO} for seg in SEGMENTS]
+    for segment in segments:
+        if segment["id"] in GAZE_MODEL_SEGMENTS:
+            segment["gaze_model"] = f"stim/{segment['id']}/gaze_model.json"
     runs = [{"subject": subject, "segment": seg["id"], "run": seg["id"],
              "session": seg["session"], "path": f"{subject}/{seg['id']}",
              "lanes": {lane: lane in RUNS[subject].get(seg["id"], ())

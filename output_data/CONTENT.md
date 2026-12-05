@@ -1,7 +1,7 @@
 # Output Data
 
 Computed outputs of the pipeline, and the specification of the **bundle format** they follow
-(version `0.1.0`). `analysis/bundle_format.py` is the only code that writes or reads bundle
+(version `0.2.0`). `analysis/bundle_format.py` is the only code that writes or reads bundle
 binaries; a format change bumps `FORMAT_VERSION`, this spec and the fixture in one commit.
 
 ## Contents of this folder
@@ -35,7 +35,7 @@ asset, not an output.
 ```
 index.json
 atlas/<atlas_id>/  bg.png  labels.png  parcels.json
-stim/<segment>/    video.mp4  events.json
+stim/<segment>/    video.mp4  events.json  [gaze_model.bin  gaze_model.json]
 <subject>/<run>/   brain.bin  meta.json  [physio.bin]  [gaze.bin]
 ```
 
@@ -45,7 +45,8 @@ stim/<segment>/    video.mp4  events.json
 
 `format_version`, `kind` (`full` | `demo` | `fixture`), `time_scale`, `seasons`
 (`id`, `label`, `segments`: segment ids), `segments` (`id`, `season`, `label`, `video`, `events`,
-`duration_s`, `width`, `height`, `fps`, `has_audio`, `source_start_s`), `subjects` (`id`,
+`duration_s`, `width`, `height`, `fps`, `has_audio`, `source_start_s`, and optionally `gaze_model`:
+the path of the segment's `gaze_model.json`), `subjects` (`id`,
 `atlas`: path of the atlas directory), `runs` (`subject`, `segment`, `run`, `session`, `path`,
 `lanes: {brain, physio, gaze}` booleans that must match the files on disk). A subject may point
 to a shared atlas or to its own.
@@ -89,7 +90,18 @@ value `= q * scale + offset`; `-32768` is missing.
   seconds (`r_peak`, `systolic_peak`, `scr_onset`, `scr_peak`, `inhale_max`, `exhale_max`).
 - `gaze`: channels `x`, `y` (required) and `pupil`, `confidence` (optional). `x`, `y` are fractions
   of the **video frame**, origin top-left, x to the right, y down; off-frame values are allowed
-  (`scale = 1e-4`).
+  (`scale = 1e-4`). Run-level `gaze` is always **measured** eye tracking.
+
+### `stim/<segment>/gaze_model.json` and `gaze_model.bin` (since `0.2.0`)
+
+Gaze **predicted by a saliency model** from the video alone (DeepGaze MR for Friends). It is a
+property of the stimulus, not of a subject, so it lives next to the video and is never mixed with
+the run-level `gaze` lane. `gaze_model.json` is a signal block descriptor (as above) with
+channels `x`, `y` (required, same convention and scale as `gaze`) and optionally `n_peaks` (the
+number of competing saliency maxima in the frame), plus three keys: `kind: "model"`, `model`
+(e.g. `"DeepGaze MR"`) and `label` (e.g. `"DeepGaze MR (model prediction)"`). One sample per video
+frame: `rate_hz` is the video fps and `start_s` is `0`. The player draws it with its own marker
+and a visible "model prediction" legend.
 
 ### `meta.json`
 

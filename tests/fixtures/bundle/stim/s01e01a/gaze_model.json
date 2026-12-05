@@ -1,0 +1,31 @@
+{
+ "channels": [
+  {
+   "name": "x",
+   "offset": 0.0,
+   "scale": 0.0001,
+   "unit": "frame_fraction"
+  },
+  {
+   "name": "y",
+   "offset": 0.0,
+   "scale": 0.0001,
+   "unit": "frame_fraction"
+  },
+  {
+   "name": "n_peaks",
+   "offset": 0.0,
+   "scale": 1.0,
+   "unit": "count"
+  }
+ ],
+ "dtype": "int16",
+ "file": "gaze_model.bin",
+ "kind": "model",
+ "label": "DeepGaze MR (model prediction)",
+ "missing": -32768,
+ "model": "DeepGaze MR",
+ "n_samples": 200,
+ "rate_hz": 10.0,
+ "start_s": 0.0
+}

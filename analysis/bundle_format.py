@@ -1,4 +1,4 @@
-"""The bundle binary format (version 0.1.0): the only module that writes or reads it.
+"""The bundle binary format (version 0.2.0): the only module that writes or reads it.
 
 Spec: output_data/CONTENT.md. Every binary is headerless and little-endian; shape, dtype and
 scaling live in the JSON descriptors returned by the write functions and stored in meta.json.
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-FORMAT_VERSION = "0.1.0"
+FORMAT_VERSION = "0.2.0"
 
 BRAIN_DTYPE = "int8"
 BRAIN_MISSING = -128

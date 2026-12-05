@@ -1,5 +1,5 @@
 {
- "format_version": "0.1.0",
+ "format_version": "0.2.0",
  "kind": "fixture",
  "runs": [
   {
@@ -72,6 +72,7 @@
    "duration_s": 20.0,
    "events": "stim/s01e01a/events.json",
    "fps": 10,
+   "gaze_model": "stim/s01e01a/gaze_model.json",
    "has_audio": false,
    "height": 90,
    "id": "s01e01a",

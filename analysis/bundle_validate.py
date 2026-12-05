@@ -20,6 +20,7 @@ KINDS = ("full", "demo", "fixture")
 LANES = ("brain", "physio", "gaze")
 LANE_FILES = {"brain": "brain.bin", "physio": "physio.bin", "gaze": "gaze.bin"}
 URL = re.compile(r"https?://")
+MODEL_KEYS = ("kind", "model", "label")
 
 
 def _load(path, problems):
@@ -75,16 +76,20 @@ def _check_brain(run_dir, brain, n_parcels, where, problems):
     _check_size(run_dir / brain["file"], expected, f"{where} brain", problems)
 
 
-def _check_signal(run_dir, block, lane, where, problems):
+def _check_signal(block_dir, block, lane, where, problems):
+    """Validate a signal block descriptor of `lane` (physio, gaze or gaze_model) in block_dir."""
     keys = ["file", "dtype", "n_samples", "start_s", "rate_hz", "missing", "channels"]
+    keys += list(MODEL_KEYS) if lane == "gaze_model" else []
     if not _need(block, keys, f"{where} {lane}", problems):
         return
+    if lane == "gaze_model" and block["kind"] != "model":
+        problems.append(f"{where} gaze_model: kind must be 'model'")
     if block["dtype"] != SIGNAL_DTYPE:
         problems.append(f"{where} {lane}: dtype must be {SIGNAL_DTYPE}")
     if not (is_finite_number(block["rate_hz"]) and block["rate_hz"] > 0):
         problems.append(f"{where} {lane}: rate_hz must be positive")
     names = [channel.get("name") for channel in block["channels"]]
-    required = {"physio": [], "gaze": ["x", "y"]}[lane]
+    required = {"physio": [], "gaze": ["x", "y"], "gaze_model": ["x", "y"]}[lane]
     for name in required:
         if name not in names:
             problems.append(f"{where} {lane}: required channel '{name}' is absent")
@@ -93,7 +98,7 @@ def _check_signal(run_dir, block, lane, where, problems):
         if lane == "physio":
             _need(channel, ["qc"], f"{where} physio channel {channel.get('name')}", problems)
     expected = 2 * block["n_samples"] * len(block["channels"])
-    _check_size(run_dir / block["file"], expected, f"{where} {lane}", problems)
+    _check_size(block_dir / block["file"], expected, f"{where} {lane}", problems)
     if lane == "physio" and block["rate_hz"] > 0:
         end = block["start_s"] + block["n_samples"] / block["rate_hz"]
         for name, onsets in (block.get("events") or {}).items():
@@ -203,6 +208,15 @@ def _check_segments(root, index, problems):
                 problems.append(f"segment {segment['id']}: missing file {segment[key]}")
         if (root / segment["events"]).is_file():
             _check_events_file(root / segment["events"], problems)
+        if "gaze_model" in segment:
+            _check_gaze_model(root / segment["gaze_model"], f"segment {segment['id']}", problems)
+
+
+def _check_gaze_model(json_path, where, problems):
+    """A stimulus-level predicted-gaze block: its JSON next to its .bin."""
+    block = _load(json_path, problems)
+    if block is not None:
+        _check_signal(json_path.parent, block, "gaze_model", where, problems)
 
 
 def validate_bundle(path):

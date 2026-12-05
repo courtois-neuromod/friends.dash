@@ -87,3 +87,42 @@ def test_unsorted_events(copy):
 
     _edit_json(copy / "sub-01" / "s01e01a" / "meta.json", change)
     assert any("not sorted" in p for p in validate_bundle(copy))
+
+
+GAZE_MODEL_JSON = Path("stim") / "s01e01a" / "gaze_model.json"
+
+
+def test_fixture_has_gaze_model():
+    index = json.loads((FIXTURE / "index.json").read_text())
+    with_model = [s["id"] for s in index["segments"] if "gaze_model" in s]
+    assert with_model == ["s01e01a"]
+
+
+def test_gaze_model_truncated_bin(copy):
+    path = copy / "stim" / "s01e01a" / "gaze_model.bin"
+    path.write_bytes(path.read_bytes()[:-2])
+    assert any("gaze_model" in p for p in validate_bundle(copy))
+
+
+def test_gaze_model_missing_json(copy):
+    (copy / GAZE_MODEL_JSON).unlink()
+    assert any("gaze_model.json" in p for p in validate_bundle(copy))
+
+
+@pytest.mark.parametrize("key", ["kind", "model", "label"])
+def test_gaze_model_missing_key(copy, key):
+    _edit_json(copy / GAZE_MODEL_JSON, lambda block: block.pop(key))
+    assert any(f"'{key}'" in p for p in validate_bundle(copy))
+
+
+def test_gaze_model_kind_must_be_model(copy):
+    _edit_json(copy / GAZE_MODEL_JSON, lambda block: block.update(kind="measured"))
+    assert any("kind must be 'model'" in p for p in validate_bundle(copy))
+
+
+def test_gaze_model_requires_xy(copy):
+    def change(block):
+        block["channels"] = [c for c in block["channels"] if c["name"] != "y"]
+
+    _edit_json(copy / GAZE_MODEL_JSON, change)
+    assert any("required channel 'y'" in p for p in validate_bundle(copy))
