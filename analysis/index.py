@@ -37,6 +37,8 @@ def _segment_entry(directory: Path, probe, source_start_s: float = 0.0) -> dict:
     }
     if (directory / "gaze_model.json").is_file():
         entry["gaze_model"] = f"stim/{segment}/gaze_model.json"
+    if (directory / "audio_envelope.json").is_file():
+        entry["audio_envelope"] = f"stim/{segment}/audio_envelope.json"
     return entry
 
 

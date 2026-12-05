@@ -206,6 +206,18 @@ def test_demo_gaze_model_has_one_sample_per_output_frame(demo):
 
 
 @needs_ffmpeg
+def test_demo_audio_envelope_is_cut_like_physio(demo):
+    demo_dir, _ = demo
+    full_meta = json.loads((FIXTURE / "stim/s01e01a/audio_envelope.json").read_text())
+    meta = json.loads((demo_dir / "stim/s01e01a/audio_envelope.json").read_text())
+    full = read_signal_block(FIXTURE / "stim/s01e01a/audio_envelope.bin", full_meta)
+    cut = read_signal_block(demo_dir / "stim/s01e01a/audio_envelope.bin", meta)
+    assert (meta["n_samples"], meta["rate_hz"], meta["start_s"]) == (200, 100.0, 0.0)
+    np.testing.assert_array_equal(cut["rms"], full["rms"][300:500])  # [6 s, 10 s) at 50 Hz
+    assert not probe(demo_dir / "stim/s01e01a/video.mp4")["has_audio"]
+
+
+@needs_ffmpeg
 def test_demo_meta_and_events_are_public(demo):
     demo_dir, _ = demo
     meta = json.loads((demo_dir / "sub-01/s01e01a/meta.json").read_text())

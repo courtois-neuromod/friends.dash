@@ -1,5 +1,5 @@
 {
- "format_version": "0.3.0",
+ "format_version": "0.4.0",
  "kind": "demo",
  "runs": [
   {
@@ -121,6 +121,7 @@
  ],
  "segments": [
   {
+   "audio_envelope": "stim/s01e02a/audio_envelope.json",
    "duration_s": 15.0,
    "events": "stim/s01e02a/events.json",
    "fps": 30.0,
@@ -135,6 +136,7 @@
    "width": 320
   },
   {
+   "audio_envelope": "stim/s02e02a/audio_envelope.json",
    "duration_s": 15.0,
    "events": "stim/s02e02a/events.json",
    "fps": 30.0,
@@ -149,6 +151,7 @@
    "width": 320
   },
   {
+   "audio_envelope": "stim/s03e02a/audio_envelope.json",
    "duration_s": 15.0,
    "events": "stim/s03e02a/events.json",
    "fps": 30.0,
@@ -163,6 +166,7 @@
    "width": 320
   },
   {
+   "audio_envelope": "stim/s04e02a/audio_envelope.json",
    "duration_s": 15.0,
    "events": "stim/s04e02a/events.json",
    "fps": 30.0,
@@ -177,6 +181,7 @@
    "width": 320
   },
   {
+   "audio_envelope": "stim/s05e02a/audio_envelope.json",
    "duration_s": 15.0,
    "events": "stim/s05e02a/events.json",
    "fps": 30.0,
@@ -191,6 +196,7 @@
    "width": 320
   },
   {
+   "audio_envelope": "stim/s06e02a/audio_envelope.json",
    "duration_s": 15.0,
    "events": "stim/s06e02a/events.json",
    "fps": 30.0,

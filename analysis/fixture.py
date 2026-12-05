@@ -153,12 +153,23 @@ def gaze_model_block(path):
             "label": f"{GAZE_MODEL} (model prediction)"}
 
 
+def audio_envelope_block(path, rate_hz=50):
+    """Synthetic loudness: silence, a 2 s burst every 5 s, a slow swell (the video is silent)."""
+    t = np.arange(int(VIDEO["duration_s"] * rate_hz)) / rate_hz
+    burst = ((t % 5) < 2) * (0.3 + 0.2 * np.sin(2 * np.pi * t))
+    channels = [{"name": "rms", "unit": "a.u.", "values": burst + 0.05 * t / VIDEO["duration_s"],
+                 "scale": 1e-4, "offset": 0.0}]
+    return write_signal_block(path, channels, 0.0, rate_hz)
+
+
 def _write_stim(out_dir, segment, video, video_from):
     stim_dir = out_dir / "stim" / segment["id"]
     stim_dir.mkdir(parents=True, exist_ok=True)
     write_json(stim_dir / "events.json", _events_json())
     if segment["id"] in GAZE_MODEL_SEGMENTS:
         write_json(stim_dir / "gaze_model.json", gaze_model_block(stim_dir / "gaze_model.bin"))
+    envelope = audio_envelope_block(stim_dir / "audio_envelope.bin")
+    write_json(stim_dir / "audio_envelope.json", envelope)
     target = stim_dir / "video.mp4"
     donor = None if video_from is None else Path(video_from) / "stim" / segment["id"] / "video.mp4"
     if video or not (target.exists() or (donor and donor.exists())):
@@ -260,6 +271,7 @@ def _index_json():
     for segment in segments:
         if segment["id"] in GAZE_MODEL_SEGMENTS:
             segment["gaze_model"] = f"stim/{segment['id']}/gaze_model.json"
+        segment["audio_envelope"] = f"stim/{segment['id']}/audio_envelope.json"
     runs = [{"subject": subject, "segment": seg["id"], "run": seg["id"],
              "session": seg["session"], "path": f"{subject}/{seg['id']}",
              "lanes": {lane: lane in RUNS[subject].get(seg["id"], ())

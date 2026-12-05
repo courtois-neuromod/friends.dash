@@ -2,7 +2,7 @@
 // systolic peaks (steadier than the in-scanner ECG R peaks), from R peaks only without PPG.
 import { h } from "../dom.js";
 import { fitCanvas, drawPolyline } from "../plot.js";
-import { windowRange, heartRate } from "../timeline.js";
+import { windowRange, heartRate, windowHalf } from "../timeline.js";
 
 const ROW_H = 58;
 const LEFT = 150;
@@ -96,8 +96,8 @@ export function createPhysioLane() {
     draw(t) {
       lastT = t;
       if (!ctx || !block || element.hidden) return;
-      const halfReal = ctx.config.physio_window_s ?? 10; // real seconds (axis labels)
-      const half = halfReal / ctx.timeScale; // bundle seconds (drawing)
+      // real seconds for the axis labels, bundle seconds for drawing
+      const { real: halfReal, bundle: half } = windowHalf(ctx.config, ctx.timeScale);
       const { ctx: g, width, height } = fitCanvas(canvas);
       g.clearRect(0, 0, width, height);
       const right = width - 10;

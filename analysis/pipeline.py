@@ -30,6 +30,7 @@ class Settings:
     alignment: dict = field(default_factory=dict)
     event_tracks: tuple = ("scenes", "shots", "speech")
     gaze_track: str = "DeepgazeMr"
+    audio_rate_hz: float = 50.0
     smoke: bool = False
 
 

@@ -3,8 +3,14 @@
 import { h, fmtTime } from "./dom.js";
 import { realTime } from "./timeline.js";
 
+const icon = (d) => `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
+const ICON_PLAY = icon("M4 2.5v11l9.5-5.5z");
+const ICON_PAUSE = icon("M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z");
+
 // hooks: {onDraw(t), onSettle(t), onSpeed(x)}
-export function createTransport(root, video, config, hooks) {
+// timeScale: the bundle's time_scale; speeds are labelled against real time (a 4x bundle played
+// at rate 1 reads "4x").
+export function createTransport(root, video, config, hooks, timeScale = 1) {
   const speeds = config.speeds || [1];
   let segment = null;
   let index = null;
@@ -14,17 +20,18 @@ export function createTransport(root, video, config, hooks) {
   let dragging = false;
   let lastT = 0;
 
-  const playBtn = h("button", { type: "button", class: "btn", title: "Play / pause (space)", text: "Play" });
-  const speedSel = h("select", { title: "Playback speed", "aria-label": "Playback speed" },
-    speeds.map((s) => h("option", { value: String(s), text: `${s}x` })));
+  const playBtn = h("button", { type: "button", class: "btn play" });
+  const speedSel = h("select", { title: "Playback speed, relative to real time", "aria-label": "Playback speed" },
+    speeds.map((s) => h("option", { value: String(s), text: `${Number((s * timeScale).toPrecision(3))}x` })));
   const bar = h("input", { type: "range", class: "seekbar", min: 0, max: 1, step: "any", value: 0, "aria-label": "Seek" });
   const readout = h("span", { class: "time-readout", text: "00:00.0 / 00:00" });
   // A single configured speed is not a choice: no selector, the rate is that entry.
   const speedLabel = h("label", { class: "speed", hidden: speeds.length < 2 }, "Speed ", speedSel);
   root.replaceChildren(
-    playBtn, bar, readout,
-    speedLabel,
-    h("span", { class: "hint", text: "space: play/pause, ← →: ±5 s" }),
+    playBtn, bar,
+    h("div", { class: "transport-info" },
+      readout, speedLabel,
+      h("span", { class: "hint", text: "space: play/pause, ← →: ±5 s" })),
   );
 
   function clampT(t) {
@@ -73,7 +80,10 @@ export function createTransport(root, video, config, hooks) {
   }
 
   function setPlayLabel() {
-    playBtn.textContent = video.paused ? "Play" : "Pause";
+    const action = video.paused ? "Play" : "Pause";
+    playBtn.innerHTML = video.paused ? ICON_PLAY : ICON_PAUSE; // static markup, see above
+    playBtn.setAttribute("aria-label", action);
+    playBtn.title = `${action} (space)`;
   }
 
   video.addEventListener("play", () => { setPlayLabel(); schedule(); });

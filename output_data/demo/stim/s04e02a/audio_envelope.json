@@ -1,0 +1,16 @@
+{
+ "channels": [
+  {
+   "name": "rms",
+   "offset": 0.16493359,
+   "scale": 5.03368096e-06,
+   "unit": "a.u."
+  }
+ ],
+ "dtype": "int16",
+ "file": "audio_envelope.bin",
+ "missing": -32768,
+ "n_samples": 3000,
+ "rate_hz": 200.0,
+ "start_s": 0.0
+}

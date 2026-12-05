@@ -64,7 +64,7 @@ asset, not an output.
   resampling: `brain.dt_s = TR / k`, the physio `rate_hz` is multiplied by `k`, and event onsets
   and durations are divided by `k`. Real stimulus time is `source_start_s + t * time_scale`
   (`source_start_s` is per segment, in `index.json`). A full bundle has `1` and `0`. Player
-  options that are durations (`hemodynamic_shift_s`, `physio_window_s`) are real seconds; the
+  options that are durations (`hemodynamic_shift_s`, `window_s`) are real seconds; the
   player divides them by `time_scale`.
 - BOLD is stored on acquisition time, with no hemodynamic shift. A display shift is a player
   option, never baked into data.
@@ -77,7 +77,7 @@ asset, not an output.
 ```
 index.json
 atlas/<atlas_id>/  bg.png  labels.png  parcels.json
-stim/<segment>/    video.mp4  events.json  [gaze_model.bin  gaze_model.json]
+stim/<segment>/    video.mp4  events.json  [gaze_model.bin  gaze_model.json]  [audio_envelope.bin  audio_envelope.json]
 <subject>/<run>/   brain.bin  meta.json  [physio.bin]  [gaze.bin]
 ```
 
@@ -87,8 +87,8 @@ stim/<segment>/    video.mp4  events.json  [gaze_model.bin  gaze_model.json]
 
 `format_version`, `kind` (`full` | `demo` | `fixture`), `time_scale`, `seasons`
 (`id`, `label`, `segments`: segment ids), `segments` (`id`, `season`, `label`, `video`, `events`,
-`duration_s`, `width`, `height`, `fps`, `has_audio`, `source_start_s`, and optionally `gaze_model`:
-the path of the segment's `gaze_model.json`), `subjects` (`id`,
+`duration_s`, `width`, `height`, `fps`, `has_audio`, `source_start_s`, and optionally `gaze_model` and
+`audio_envelope`: the path of the segment's `gaze_model.json` / `audio_envelope.json`), `subjects` (`id`,
 `atlas`: path of the atlas directory), `runs` (`subject`, `segment`, `run`, `session`, `path`,
 `lanes: {brain, physio, gaze}` booleans that must match the files on disk). A subject may point
 to a shared atlas or to its own.
@@ -147,6 +147,14 @@ number of competing saliency maxima in the frame), plus three keys: `kind: "mode
 (e.g. `"DeepGaze MR"`) and `label` (e.g. `"DeepGaze MR (model prediction)"`). One sample per video
 frame: `rate_hz` is the video fps and `start_s` is `0`. The player draws it with its own marker
 and a visible "model prediction" legend.
+
+### `stim/<segment>/audio_envelope.json` and `audio_envelope.bin` (since `0.4.0`)
+
+Loudness of the soundtrack, optional. A signal block descriptor (as above) with one channel
+`rms` (unit `a.u.`): the soundtrack mixed to mono, RMS over consecutive windows of
+`1 / rate_hz` seconds (default `rate_hz` 50), `start_s` is `0` on the bundle clock. A 50 Hz
+broadband envelope does not carry intelligible speech, so a demo bundle (`has_audio: false`) may
+include it. The player draws it as an "Audio" row of the parcel lane.
 
 ### `meta.json`
 

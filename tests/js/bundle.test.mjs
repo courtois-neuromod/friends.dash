@@ -74,6 +74,17 @@ test("gaze.bin decodes", (t) => {
   }
 });
 
+test("audio_envelope.bin decodes to the rms channel", (t) => {
+  const desc = json("stim/s01e01a/audio_envelope.json");
+  const block = decodeSignalBlock(buf("stim/s01e01a/audio_envelope.bin"), desc);
+  assert.equal(block.start_s, 0);
+  assert.deepEqual(block.names, ["rms"]);
+  if (!truth) return t.skip("FRIENDS_DASH_TRUTH not set");
+  for (const { i, value } of truth.audio_envelope.rms) {
+    assert.ok(near(block.channels.rms[i], num(value), 1e-4), `rms[${i}]`);
+  }
+});
+
 test("gaze_model.bin decodes and is one sample per video frame", (t) => {
   const desc = json("stim/s01e01a/gaze_model.json");
   const index = json("index.json");

@@ -102,7 +102,7 @@ async function boot() {
     },
     onSettle() { writeHash(); },
     onSpeed(x) { state.speed = x; writeHash(); },
-  });
+  }, timeScale);
 
   const api = {
     seek: (t) => transport.seek(t),
@@ -165,6 +165,8 @@ async function boot() {
           ? quiet(fetchBuffer(url(`${run.path}/${meta.gaze.file}`)).then((b) => decodeSignalBlock(b, meta.gaze))) : Promise.resolve(null),
         gazeModel: segment.gaze_model
           ? quiet(cachedJSON(segment.gaze_model).then(async (desc) => decodeSignalBlock(await fetchBuffer(url(dirOf(segment.gaze_model) + desc.file)), desc))) : Promise.resolve(null),
+        audioEnvelope: segment.audio_envelope
+          ? quiet(cachedJSON(segment.audio_envelope).then(async (desc) => decodeSignalBlock(await fetchBuffer(url(dirOf(segment.audio_envelope) + desc.file)), desc))) : Promise.resolve(null),
         events: quiet(cachedJSON(segment.events)),
         parcels: quiet(cachedJSON(`${subject.atlas.replace(/\/$/, "")}/parcels.json`)),
       };
@@ -210,6 +212,8 @@ async function boot() {
       await loadSelection(selection, raw.t);
     }
   }
+  // The canvases size themselves when drawn: redraw when the layout changes while paused.
+  window.addEventListener("resize", () => transport.redraw());
   window.addEventListener("hashchange", () => applyHash().catch(showError));
 
   window.player = { state, lanes, t: () => video.currentTime, transport, config, index };

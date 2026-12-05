@@ -48,11 +48,14 @@ def _truth():
         for p in parcels
     ]
     gm_desc = json.loads((BUNDLE / "stim" / "s01e01a" / "gaze_model.json").read_text())
+    audio_desc = json.loads((BUNDLE / "stim" / "s01e01a" / "audio_envelope.json").read_text())
     return {
         "brain": brain,
         "physio": _signal_truth(run / "physio.bin", meta["physio"]),
         "gaze": _signal_truth(run / "gaze.bin", meta["gaze"]),
         "gaze_model": _signal_truth(BUNDLE / "stim" / "s01e01a" / "gaze_model.bin", gm_desc),
+        "audio_envelope": _signal_truth(
+            BUNDLE / "stim" / "s01e01a" / "audio_envelope.bin", audio_desc),
     }
 
 

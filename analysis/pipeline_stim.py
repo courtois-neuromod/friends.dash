@@ -13,8 +13,9 @@ ROW_KEY = ("subject", "session", "segment")
 
 
 def events_step(settings, segments):
-    """events.json (needs video.mp4 for duration_s) and the stimulus-level gaze_model."""
+    """events.json (needs video.mp4 for duration_s), gaze_model and audio_envelope."""
     from analysis.annotations import build_events, build_gaze_model, write_events
+    from analysis.audio import build_audio_envelope
     from analysis.video import probe
 
     counts = Counts()
@@ -34,6 +35,11 @@ def events_step(settings, segments):
                 print(f"   {segment}: track {track} skipped: no annotation file")
         if not (out_dir / "gaze_model.json").is_file():
             built |= _gaze_model(settings, segment, out_dir, build_gaze_model, probe)
+        if not (out_dir / "audio_envelope.json").is_file():
+            if build_audio_envelope(mp4, out_dir, settings.audio_rate_hz):
+                built = True
+            else:
+                print(f"   {segment}: audio_envelope skipped: video.mp4 has no audio")
         counts.built += built
         counts.present += not built
     return counts

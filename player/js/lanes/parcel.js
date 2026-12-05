@@ -1,15 +1,29 @@
-// Parcel timeseries + event tracks over the whole run, on one shared time axis.
+// Parcel timeseries + event tracks in the sliding window of the physio lane, centred on t.
 import { h, ellipsis } from "../dom.js";
-import { fitCanvas, drawAxes, drawPolyline, drawCursor } from "../plot.js";
-import { activeAt, pointsIn, realTime } from "../timeline.js";
+import { fitCanvas, drawPolyline, drawCursor } from "../plot.js";
+import { activeAt, pointsIn, realTime, windowHalf, windowRange } from "../timeline.js";
 
-const LEFT = 130;
-const RIGHT_PAD = 14;
+// Same horizontal extent as the physio lane's rows, so both share one centre cursor.
+const LEFT = 150;
+const RIGHT_PAD = 10;
 const PLOT_TOP = 26;
 const PLOT_H = 120;
 const TRACK_H = 16;
 const TRACK_GAP = 6;
+const AUDIO_H = 36;
+const AUDIO_COLOR = "#8fa3b8";
 const COLORS = ["#6aa9ff", "#f0b45a", "#7fd18b", "#d98cd9", "#e5736a", "#5ee6ff"];
+
+// Time of every sample and a fixed y range (0 to the 99th percentile), so the row does not
+// rescale as the window slides.
+function prepareAudio(block) {
+  const rms = block.channels.rms;
+  const times = new Float64Array(block.n_samples);
+  for (let i = 0; i < times.length; i++) times[i] = block.start_s + (i + 0.5) / block.rate_hz;
+  const sorted = Float32Array.from(rms).filter(Number.isFinite).sort();
+  const max = sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(0.99 * sorted.length))] : 0;
+  return { block, times, max: max > 0 ? max : 1 };
+}
 
 export function createParcelLane() {
   const canvas = h("canvas", { class: "parcel-canvas" });
@@ -23,11 +37,9 @@ export function createParcelLane() {
   let brain = null;
   let parcelList = [];
   let tracks = [];
-  let tMin = 0;
-  let tMax = 1;
-  let off = null;
-  let offKey = "";
-  let geom = null; // {width, height, xMap, box, trackTop}
+  let tEnd = 1;
+  let audio = null; // {block, times, max}: the segment's loudness envelope, if it has one
+  let geom = null; // {width, box, trackTop, x0, x1}: the window last drawn
   let lastT = 0;
   let readoutRows = [];
   let lastText = [];
@@ -41,98 +53,22 @@ export function createParcelLane() {
     return brain && Number.isInteger(p) && p >= 0 && p < brain.nParcels ? p : null;
   }
 
-  function canvasHeight() {
-    return PLOT_TOP + PLOT_H + 34 + tracks.length * (TRACK_H + TRACK_GAP) + 4;
-  }
+  function audioRowH() { return audio ? AUDIO_H + TRACK_GAP : 0; }
 
-  function renderStatic(width, height, ratio, p) {
-    if (!off) off = document.createElement("canvas");
-    off.width = Math.max(1, Math.round(width * ratio));
-    off.height = Math.max(1, Math.round(height * ratio));
-    const g = off.getContext("2d");
-    g.setTransform(ratio, 0, 0, ratio, 0, 0);
-    g.clearRect(0, 0, width, height);
-    g.font = "12px sans-serif";
-    const box = { left: LEFT, right: width - RIGHT_PAD, top: PLOT_TOP, bottom: PLOT_TOP + PLOT_H };
-    const clip = brain ? brain.scale * 127 : 4;
-    const { xMap, yMap } = drawAxes(g, box, { tMin, tMax, yMin: -clip, yMax: clip, color: "#8a8e97", zeroLine: true, realTime: compressed() ? { offset: realTime(0, ctx.index, ctx.segment), scale: ctx.timeScale } : null });
-    g.fillStyle = "#d8dce3";
-    g.textAlign = "left";
-    let title = "no brain data for this run";
-    if (brain) title = "No parcel selected: click the brain to select one";
-    if (p !== null) {
-      const info = parcelList[p];
-      title = `${info.name} (${info.network})`;
-    }
-    g.fillText(title, LEFT, 16);
-    if (p !== null) {
-      const n = brain.nFrames;
-      const xs = new Float64Array(n);
-      const ys = new Float64Array(n);
-      for (let i = 0; i < n; i++) {
-        xs[i] = brain.start_s + (i + 0.5) * brain.dt_s;
-        ys[i] = brain.value(i, p);
-      }
-      g.strokeStyle = "#4af";
-      g.lineWidth = 1.5;
-      drawPolyline(g, xs, ys, xMap, yMap);
-      g.fillStyle = "#fff";
-      for (let i = 0; i < n; i++) {
-        if (!Number.isFinite(ys[i])) continue;
-        g.beginPath();
-        g.arc(xMap(xs[i]), yMap(ys[i]), 2.5, 0, 2 * Math.PI);
-        g.fill();
-      }
-      if (!ys.some(Number.isFinite)) {
-        g.fillStyle = "#e5736a";
-        g.fillText("no value for this parcel in this run", LEFT + 200, 16);
-      }
-    }
-    // event tracks
-    const trackTop = box.bottom + 30;
-    tracks.forEach((tr, k) => {
-      const y = trackTop + k * (TRACK_H + TRACK_GAP);
-      const color = COLORS[k % COLORS.length];
-      g.fillStyle = "#181b21";
-      g.fillRect(LEFT, y, box.right - LEFT, TRACK_H);
-      g.fillStyle = "#d8dce3";
-      g.textAlign = "right";
-      g.fillText(ellipsis(tr.label || tr.id, 18), LEFT - 6, y + 12);
-      g.textAlign = "left";
-      if (tr.kind === "interval") {
-        tr.events.forEach((ev, j) => {
-          const x0 = xMap(ev.onset_s);
-          const w = Math.max(1, xMap(ev.onset_s + ev.duration_s) - x0 - 1);
-          g.fillStyle = color;
-          g.globalAlpha = j % 2 ? 0.55 : 0.85;
-          g.fillRect(x0, y + 1, w, TRACK_H - 2);
-        });
-        g.globalAlpha = 1;
-      } else {
-        g.strokeStyle = color;
-        g.lineWidth = 1;
-        g.beginPath();
-        for (const ev of tr.events) {
-          const x = Math.round(xMap(ev.onset_s)) + 0.5;
-          g.moveTo(x, y + 1);
-          g.lineTo(x, y + TRACK_H - 1);
-        }
-        g.stroke();
-      }
-    });
-    geom = { width, height, xMap, box, trackTop };
+  function canvasHeight() {
+    return PLOT_TOP + PLOT_H + 34 + audioRowH() + tracks.length * (TRACK_H + TRACK_GAP) + 4;
   }
 
   function timeAt(ev) {
     const r = canvas.getBoundingClientRect();
     const x = ev.clientX - r.left;
-    return { x, y: ev.clientY - r.top, t: tMin + ((x - LEFT) / (geom.box.right - LEFT)) * (tMax - tMin) };
+    return { x, y: ev.clientY - r.top, t: geom.x0 + ((x - LEFT) / (geom.box.right - LEFT)) * (geom.x1 - geom.x0) };
   }
 
   function itemAt(row, t, x) {
     const tr = tracks[row];
     if (tr.kind === "interval") return activeAt(tr.events, t);
-    const tol = (5 / (geom.box.right - LEFT)) * (tMax - tMin);
+    const tol = (5 / (geom.box.right - LEFT)) * (geom.x1 - geom.x0);
     const hits = pointsIn(tr.events, t - tol, t + tol);
     return hits.length ? hits[0] : null;
   }
@@ -141,7 +77,7 @@ export function createParcelLane() {
     if (!geom || !ctx) return;
     const { x, t } = timeAt(ev);
     if (x < LEFT || x > geom.box.right) return;
-    ctx.api.seek(Math.min(Math.max(t, 0), tMax));
+    ctx.api.seek(Math.min(Math.max(t, 0), tEnd));
   });
   canvas.addEventListener("mousemove", (ev) => {
     if (!geom || !ctx) return;
@@ -165,20 +101,20 @@ export function createParcelLane() {
       const on = !c.config.lanes || c.config.lanes.parcel !== false;
       element.hidden = !on;
       brain = null;
-      offKey = "";
-      const [b, events, atlasInfo] = await Promise.all([c.data.brain, c.data.events, c.data.parcels]);
+      const [b, events, atlasInfo, env] = await Promise.all([c.data.brain, c.data.events, c.data.parcels, c.data.audioEnvelope]);
       brain = b;
+      audio = env && env.channels.rms ? prepareAudio(env) : null;
       parcelList = atlasInfo ? atlasInfo.parcels : [];
       const want = c.config.tracks;
       tracks = (events.tracks || [])
         .filter((tr) => !want || want.includes(tr.id))
-        .map((tr) => ({ ...tr, events: [...tr.events].sort((a, b2) => a.onset_s - b2.onset_s) }));
-      tMin = 0;
-      tMax = c.segment.duration_s;
-      if (brain) {
-        tMin = Math.min(tMin, brain.start_s);
-        tMax = Math.max(tMax, brain.start_s + brain.nFrames * brain.dt_s);
-      }
+        .map((tr) => {
+          // n: rank in the track (alternating shades); maxDur: how far back an interval that
+          // still reaches into the window can start.
+          const evs = [...tr.events].sort((a, b2) => a.onset_s - b2.onset_s).map((ev, n) => ({ ...ev, n }));
+          return { ...tr, events: evs, maxDur: evs.reduce((m, ev) => Math.max(m, ev.duration_s || 0), 0) };
+        });
+      tEnd = c.segment.duration_s;
       readouts.replaceChildren();
       readoutRows = tracks.map((tr) => {
         const text = h("span", { class: "ev-text" });
@@ -193,27 +129,144 @@ export function createParcelLane() {
       lastT = t;
       if (!ctx || element.hidden) return;
       const { ctx: g, width, height } = fitCanvas(canvas);
-      const ratio = canvas.width / width;
+      const { real: halfReal, bundle: half } = windowHalf(ctx.config, ctx.timeScale);
+      const x0 = t - half;
+      const x1 = t + half;
+      const box = { left: LEFT, right: width - RIGHT_PAD, top: PLOT_TOP, bottom: PLOT_TOP + PLOT_H };
+      const xMap = (v) => box.left + ((box.right - box.left) * (v - x0)) / (x1 - x0);
+      const audioTop = box.bottom + 30;
+      const trackTop = audioTop + audioRowH();
+      geom = { width, box, trackTop, x0, x1 };
       const p = validParcel();
-      const key = `${width}x${height}@${ratio}|${p}`;
-      if (key !== offKey || !geom) {
-        offKey = key;
-        renderStatic(width, height, ratio, p);
-      }
+      const clip = brain ? brain.scale * 127 : 4;
+      const yMap = (v) => box.bottom - ((box.bottom - box.top) * (v + clip)) / (2 * clip);
       g.clearRect(0, 0, width, height);
-      g.drawImage(off, 0, 0, width, height);
-      const { box, xMap, trackTop } = geom;
-      // video-time cursor through the event tracks
-      g.save();
-      g.strokeStyle = "rgba(255, 170, 68, 0.85)";
+      g.font = "12px sans-serif";
+      // plot frame, zero line, y range and window labels
+      g.fillStyle = "#181b21";
+      g.fillRect(box.left, box.top, box.right - box.left, box.bottom - box.top);
+      g.strokeStyle = "#3a3f4a";
+      g.lineWidth = 1;
+      g.strokeRect(box.left + 0.5, box.top + 0.5, box.right - box.left, box.bottom - box.top);
       g.beginPath();
-      const xt = xMap(t);
-      if (xt >= box.left && xt <= box.right) { g.moveTo(xt, trackTop - 4); g.lineTo(xt, height); g.stroke(); }
-      g.restore();
-      // brain cursor, shifted
+      g.moveTo(box.left, yMap(0));
+      g.lineTo(box.right, yMap(0));
+      g.stroke();
+      g.fillStyle = "#8a8e97";
+      g.textAlign = "right";
+      g.fillText(String(Number(clip.toPrecision(3))), box.left - 4, box.top + 11);
+      g.fillText(String(Number((-clip).toPrecision(3))), box.left - 4, box.bottom);
+      g.fillText(`+${halfReal} s`, box.right, box.bottom + 16);
+      g.textAlign = "left";
+      g.fillText(`${-halfReal} s`, box.left, box.bottom + 16);
+      g.fillStyle = "#d8dce3";
+      let title = "no brain data for this run";
+      if (brain) title = "No parcel selected: click the brain to select one";
+      if (p !== null) {
+        const info = parcelList[p];
+        title = `${info.name} (${info.network})`;
+      }
+      g.fillText(ellipsis(title, 70), LEFT, 16);
+      // parcel signal: the volumes whose centres fall in the window, plus one on each side
+      if (p !== null) {
+        const pos = (v) => (v - brain.start_s) / brain.dt_s - 0.5;
+        const lo = Math.max(0, Math.floor(pos(x0)));
+        const hi = Math.min(brain.nFrames - 1, Math.ceil(pos(x1)));
+        const xs = [];
+        const ys = [];
+        for (let i = lo; i <= hi; i++) {
+          xs.push(brain.start_s + (i + 0.5) * brain.dt_s);
+          ys.push(brain.value(i, p));
+        }
+        g.save();
+        g.beginPath();
+        g.rect(box.left, box.top, box.right - box.left, box.bottom - box.top);
+        g.clip();
+        g.strokeStyle = "#4af";
+        g.lineWidth = 1.5;
+        drawPolyline(g, xs, ys, xMap, yMap);
+        g.fillStyle = "#fff";
+        for (let i = 0; i < xs.length; i++) {
+          if (!Number.isFinite(ys[i])) continue;
+          g.beginPath();
+          g.arc(xMap(xs[i]), yMap(ys[i]), 2.5, 0, 2 * Math.PI);
+          g.fill();
+        }
+        g.restore();
+      }
+      // audio loudness: filled area, fixed range
+      if (audio) {
+        const { block, times, max } = audio;
+        const y1 = audioTop + AUDIO_H;
+        g.fillStyle = "#181b21";
+        g.fillRect(LEFT, audioTop, box.right - LEFT, AUDIO_H);
+        g.fillStyle = "#d8dce3";
+        g.textAlign = "right";
+        g.fillText("Audio", LEFT - 6, audioTop + 12);
+        const [lo, hi] = windowRange(t, half, block);
+        if (hi > lo) {
+          g.save();
+          g.beginPath();
+          g.rect(LEFT, audioTop, box.right - LEFT, AUDIO_H);
+          g.clip();
+          g.fillStyle = AUDIO_COLOR;
+          g.beginPath();
+          g.moveTo(xMap(times[lo]), y1);
+          for (let i = lo; i < hi; i++) {
+            const v = Number.isFinite(block.channels.rms[i]) ? block.channels.rms[i] : 0;
+            g.lineTo(xMap(times[i]), y1 - (AUDIO_H - 2) * Math.min(v / max, 1));
+          }
+          g.lineTo(xMap(times[hi - 1]), y1);
+          g.closePath();
+          g.fill();
+          g.restore();
+        }
+      }
+      // event tracks
+      tracks.forEach((tr, k) => {
+        const y = trackTop + k * (TRACK_H + TRACK_GAP);
+        const color = COLORS[k % COLORS.length];
+        g.fillStyle = "#181b21";
+        g.fillRect(LEFT, y, box.right - LEFT, TRACK_H);
+        g.fillStyle = "#d8dce3";
+        g.textAlign = "right";
+        g.fillText(ellipsis(tr.label || tr.id, 20), LEFT - 6, y + 12);
+        g.save();
+        g.beginPath();
+        g.rect(LEFT, y, box.right - LEFT, TRACK_H);
+        g.clip();
+        if (tr.kind === "interval") {
+          g.fillStyle = color;
+          for (const ev of pointsIn(tr.events, x0 - tr.maxDur, x1)) {
+            const xa = xMap(ev.onset_s);
+            const w = Math.max(1, xMap(ev.onset_s + ev.duration_s) - xa - 1);
+            g.globalAlpha = ev.n % 2 ? 0.55 : 0.85;
+            g.fillRect(xa, y + 1, w, TRACK_H - 2);
+          }
+        } else {
+          g.strokeStyle = color;
+          g.lineWidth = 1.5;
+          g.beginPath();
+          for (const ev of pointsIn(tr.events, x0, x1)) {
+            const x = Math.round(xMap(ev.onset_s)) + 0.5;
+            g.moveTo(x, y + 1);
+            g.lineTo(x, y + TRACK_H - 1);
+          }
+          g.stroke();
+        }
+        g.restore();
+      });
+      // video-time cursor at the centre, through the plot and the event tracks
+      g.strokeStyle = "#fa4";
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(xMap(t), box.top);
+      g.lineTo(xMap(t), height);
+      g.stroke();
+      // brain cursor, shifted: the volume shown by the brain viewer
       const shift = ctx.state.shift || 0; // real seconds, as shown
       const tb = t - ctx.shiftBundleS();
-      drawCursor(g, box, xMap, tb);
+      if (shift) drawCursor(g, box, xMap, tb, "rgba(255, 170, 68, 0.6)");
       if (p !== null && brain) {
         const pos = (tb - brain.start_s) / brain.dt_s - 0.5; // frame centres
         if (pos >= -0.5 && pos <= brain.nFrames - 0.5) {
@@ -223,11 +276,9 @@ export function createParcelLane() {
           const a = pc - i;
           const v = brain.value(i, p) * (1 - a) + brain.value(j, p) * a;
           if (Number.isFinite(v)) {
-            const clip = brain.scale * 127;
-            const y = box.bottom - ((box.bottom - box.top) * (v + clip)) / (2 * clip);
             g.fillStyle = "#fa4";
             g.beginPath();
-            g.arc(xMap(tb), y, 5, 0, 2 * Math.PI);
+            g.arc(xMap(tb), yMap(v), 5, 0, 2 * Math.PI);
             g.fill();
           }
         }
@@ -257,8 +308,8 @@ export function createParcelLane() {
       ctx = null;
       brain = null;
       geom = null;
-      offKey = "";
       tooltip.hidden = true;
+      audio = null;
     },
   };
   return lane;

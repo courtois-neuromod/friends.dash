@@ -1,5 +1,5 @@
 {
- "format_version": "0.3.0",
+ "format_version": "0.4.0",
  "kind": "fixture",
  "runs": [
   {
@@ -69,6 +69,7 @@
  ],
  "segments": [
   {
+   "audio_envelope": "stim/s01e01a/audio_envelope.json",
    "duration_s": 20.0,
    "events": "stim/s01e01a/events.json",
    "fps": 10,
@@ -83,6 +84,7 @@
    "width": 160
   },
   {
+   "audio_envelope": "stim/s02e01a/audio_envelope.json",
    "duration_s": 20.0,
    "events": "stim/s02e01a/events.json",
    "fps": 10,

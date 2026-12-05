@@ -16,13 +16,17 @@
     <p id="demo-notice" class="demo-notice" hidden></p>
     <div id="errors" role="alert" hidden></div>
     <div id="status" class="status">Loading...</div>
-    <section id="top">
-      <div id="mount-video" class="mount"></div>
-      <div id="mount-brain" class="mount"></div>
-    </section>
-    <section id="transport"></section>
-    <section id="mount-physio" class="mount"></section>
-    <section id="mount-parcel" class="mount"></section>
+    <main id="layout">
+      <div id="col-stimulus">
+        <div id="mount-video" class="mount"></div>
+        <div id="mount-brain" class="mount"></div>
+      </div>
+      <div id="col-signals">
+        <section id="transport"></section>
+        <section id="mount-physio" class="mount"></section>
+        <section id="mount-parcel" class="mount"></section>
+      </div>
+    </main>
   </div>
   <script src="brainsprite.js"></script>
   <script type="module" src="js/main.js"></script>

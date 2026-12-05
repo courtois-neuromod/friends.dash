@@ -31,6 +31,7 @@ friends:
   smoke: {subject: "01", segment: s01e02a}
   event_tracks: [scenes, shots, speech]  # tracks of stim/<segment>/events.json
   gaze_model: DeepgazeMr                  # annotation track behind stim/<segment>/gaze_model.*
+  audio_envelope: {rate_hz: 50}           # stim/<segment>/audio_envelope.*, from video.mp4's audio
 
 # Small public assets built from nilearn downloads by their own fetch tasks (not by
 # airoh's fetch_data: there is no single URL); see source_data/CONTENT.md.
@@ -72,7 +73,7 @@ demo:
   player:                       # overrides of player/config.json for the demo build
     title: "CNeuroMod Friends player (demo)"
     selectors: [season]
-    speeds: [1]
+    speeds: [0.25, 0.5, 1, 2]     # video rates: 1x, 2x, 4x and 8x real time at time_scale 4
     tracks: [scenes, shots]
 
 # Player front end (`invoke run-player` / `serve`): static files built from `src` into `dir`.

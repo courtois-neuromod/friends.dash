@@ -128,6 +128,26 @@ def test_gaze_model_requires_xy(copy):
     assert any("required channel 'y'" in p for p in validate_bundle(copy))
 
 
+AUDIO_JSON = Path("stim") / "s01e01a" / "audio_envelope.json"
+
+
+def test_fixture_has_audio_envelope():
+    index = json.loads((FIXTURE / "index.json").read_text())
+    assert all("audio_envelope" in s for s in index["segments"])
+    assert validate_bundle(FIXTURE) == []
+
+
+def test_audio_envelope_truncated_bin(copy):
+    path = copy / "stim" / "s01e01a" / "audio_envelope.bin"
+    path.write_bytes(path.read_bytes()[:-2])
+    assert any("audio_envelope" in p for p in validate_bundle(copy))
+
+
+def test_audio_envelope_requires_rms(copy):
+    _edit_json(copy / AUDIO_JSON, lambda block: block["channels"][0].update(name="loud"))
+    assert any("required channel 'rms'" in p for p in validate_bundle(copy))
+
+
 @pytest.mark.parametrize("has_audio,ok", [(True, False), (False, True)])
 def test_demo_bundle_must_have_no_audio(copy, has_audio, ok):
     def change(index):

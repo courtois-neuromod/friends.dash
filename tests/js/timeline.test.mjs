@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { frameAt, sampleAt, windowRange, heartRate, activeAt, pointsIn, realTime, timeScaleOf } from "../../player/js/timeline.js";
+import { frameAt, sampleAt, windowRange, heartRate, activeAt, pointsIn, realTime, timeScaleOf, windowHalf } from "../../player/js/timeline.js";
 
 const index = JSON.parse(readFileSync(new URL("../fixtures/bundle/index.json", import.meta.url), "utf8"));
 void index;
@@ -120,4 +120,11 @@ test("timeScaleOf: finite number > 0, else 1", () => {
   for (const bad of [0, -2, NaN, Infinity, "4", null, undefined]) assert.equal(timeScaleOf({ time_scale: bad }), 1, String(bad));
   assert.equal(timeScaleOf({}), 1);
   assert.equal(timeScaleOf(undefined), 1);
+});
+
+test("windowHalf", () => {
+  assert.deepEqual(windowHalf({}), { real: 10, bundle: 10 });
+  assert.deepEqual(windowHalf({ window_s: 8 }, 4), { real: 8, bundle: 2 });
+  assert.deepEqual(windowHalf({ physio_window_s: 6 }), { real: 6, bundle: 6 });
+  assert.deepEqual(windowHalf({ window_s: 0 }, 2), { real: 10, bundle: 5 });
 });

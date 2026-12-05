@@ -77,7 +77,7 @@ def settings_from_config(cfg, full_bundle, demo_dir, subjects, clips, dsegs=None
 
 
 def build_demo_stim(full_bundle, demo_dir, segment, clip, settings):
-    """stim/<segment>/{video.mp4, events.json, gaze_model.*} of the demo."""
+    """stim/<segment>/{video.mp4, events.json, gaze_model.*, audio_envelope.*} of the demo."""
     source, out = stim_dir(full_bundle, segment), stim_dir(demo_dir, segment)
     out.mkdir(parents=True, exist_ok=True)
     encode_clip(source / "video.mp4", out / "video.mp4", clip.start_s, clip.duration_s,
@@ -87,6 +87,10 @@ def build_demo_stim(full_bundle, demo_dir, segment, clip, settings):
     if (source / "gaze_model.json").is_file():
         facts = probe(out / "video.mp4")
         _build_gaze_model(source, out, clip, facts["fps"], facts["n_frames"])
+    if (source / "audio_envelope.json").is_file():
+        block = json.loads((source / "audio_envelope.json").read_text())
+        write_json(out / "audio_envelope.json",
+                   _slice_signals(source, out, block, clip, "audio_envelope.bin"))
 
 
 def _build_gaze_model(source, out, clip, fps_out, n_out):

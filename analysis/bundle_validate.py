@@ -77,7 +77,8 @@ def _check_brain(run_dir, brain, n_parcels, where, problems):
 
 
 def _check_signal(block_dir, block, lane, where, problems):
-    """Validate a signal block descriptor of `lane` (physio, gaze or gaze_model) in block_dir."""
+    """Validate a signal block descriptor of `lane` (physio, gaze, gaze_model or
+    audio_envelope) in block_dir."""
     keys = ["file", "dtype", "n_samples", "start_s", "rate_hz", "missing", "channels"]
     keys += list(MODEL_KEYS) if lane == "gaze_model" else []
     if not _need(block, keys, f"{where} {lane}", problems):
@@ -89,7 +90,8 @@ def _check_signal(block_dir, block, lane, where, problems):
     if not (is_finite_number(block["rate_hz"]) and block["rate_hz"] > 0):
         problems.append(f"{where} {lane}: rate_hz must be positive")
     names = [channel.get("name") for channel in block["channels"]]
-    required = {"physio": [], "gaze": ["x", "y"], "gaze_model": ["x", "y"]}[lane]
+    required = {"physio": [], "gaze": ["x", "y"], "gaze_model": ["x", "y"],
+                "audio_envelope": ["rms"]}[lane]
     for name in required:
         if name not in names:
             problems.append(f"{where} {lane}: required channel '{name}' is absent")
@@ -213,13 +215,21 @@ def _check_segments(root, index, problems):
             _check_events_file(root / segment["events"], problems)
         if "gaze_model" in segment:
             _check_gaze_model(root / segment["gaze_model"], f"segment {segment['id']}", problems)
+        if "audio_envelope" in segment:
+            _check_stim_block(root / segment["audio_envelope"], "audio_envelope",
+                              f"segment {segment['id']}", problems)
+
+
+def _check_stim_block(json_path, lane, where, problems):
+    """A stimulus-level signal block: its JSON next to its .bin."""
+    block = _load(json_path, problems)
+    if block is not None:
+        _check_signal(json_path.parent, block, lane, where, problems)
 
 
 def _check_gaze_model(json_path, where, problems):
-    """A stimulus-level predicted-gaze block: its JSON next to its .bin."""
-    block = _load(json_path, problems)
-    if block is not None:
-        _check_signal(json_path.parent, block, "gaze_model", where, problems)
+    """A stimulus-level predicted-gaze block."""
+    _check_stim_block(json_path, "gaze_model", where, problems)
 
 
 def validate_bundle(path):

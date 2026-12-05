@@ -410,6 +410,7 @@ def _settings(c, smoke=False, bundle=None):
         video=dict(cfg.get("video", {})), alignment=dict(cfg.get("alignment", {})),
         event_tracks=tuple(friends.get("event_tracks", ("scenes", "shots", "speech"))),
         gaze_track=friends.get("gaze_model", "DeepgazeMr"), smoke=smoke,
+        audio_rate_hz=float(friends.get("audio_envelope", {}).get("rate_hz", 50)),
     )
 
 

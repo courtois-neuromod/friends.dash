@@ -13,6 +13,14 @@ export function timeScaleOf(index) {
   return typeof s === "number" && Number.isFinite(s) && s > 0 ? s : 1;
 }
 
+// Half-width of the sliding window that the physio and parcel lanes share, centred on t:
+// {real, bundle} seconds. `window_s` is real seconds (`physio_window_s` is its former name).
+export function windowHalf(config, timeScale = 1) {
+  const v = config?.window_s ?? config?.physio_window_s;
+  const real = typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 10;
+  return { real, bundle: real / timeScale };
+}
+
 // Frame lookup for a frame-based lane. Frame i covers [start, start + dt).
 // `inside` is false before start or at/after the end of the last frame. i, next are always
 // clamped into [0, n-1]. `step: true` forces alpha = 0.
