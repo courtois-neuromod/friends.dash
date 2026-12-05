@@ -33,6 +33,10 @@ binaries; a format change bumps `FORMAT_VERSION`, this spec and the fixture in o
   `physio_gap` (more than 1 s), `lag` (more than 1 TR); `peak_r < 0.3` is `inconclusive`, not a
   failure. Empty cells mean the input was absent. Flagged runs are still built.
 - `demo/` — the compressed demo bundle (Part 5). Ignored by git until then.
+- `player/` — the built front end: a copy of the top-level `player/` source plus `brainsprite.js`
+  and a generated `config.json` (bundle URL, brainsprite version). Ignored by git. `invoke serve`
+  rebuilds it every time; `run-player` skips when it exists, so after editing `player/` use
+  `clean-player` (or `serve`).
 - `PROVENANCE.json` — what produced the outputs: project commit, environment, input manifest
   and output checksums. Written by `invoke run`; changes on every run, by design.
 

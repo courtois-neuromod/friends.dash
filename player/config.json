@@ -1,0 +1,12 @@
+{
+  "bundle": "bundle/",
+  "title": "CNeuroMod Friends player",
+  "selectors": ["season", "segment", "subject", "run"],
+  "speeds": [0.25, 0.5, 1, 1.5, 2],
+  "default_speed": 1,
+  "physio_window_s": 10,
+  "hemodynamic_shift_s": 5,
+  "brain": {"interpolate": true, "threshold_z": 0.5, "opacity": 0.8},
+  "lanes": {"video": true, "brain": true, "physio": true, "parcel": true},
+  "tracks": null
+}

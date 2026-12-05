@@ -3,6 +3,9 @@
 bundle/
 demo/
 
+# The built player (rebuilt from player/ by `serve` and `run-player`).
+player/
+
 # Per-run report derived from registered-access data (run-alignment).
 alignment.tsv
 

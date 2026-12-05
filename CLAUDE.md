@@ -9,11 +9,23 @@ sessions: video, parcellated BOLD, physiology, gaze and annotations on one clock
 [`airoh`](https://pypi.org/project/airoh/) project (an [`invoke`](https://www.pyinvoke.org/)
 pipeline). All inputs are registered-access CNeuroMod data.
 
-**Status (Parts 0 to 3 done):** the bundle format (`0.2.0`), its validator and a small synthetic
+**Status (Parts 0 to 4 done):** the bundle format (`0.2.0`), its validator and a small synthetic
 fixture exist; `fetch` retrieves everything for a selection (cneuromod.all link, run list, parcel
 timeseries, physio, video, annotations, nilearn template and parcel names); `run` builds the
-bundle for a selection under `output_data/bundle/` plus the `output_data/alignment.tsv` report.
-Next: the player and `serve` (Part 4), the demo bundle (Part 5).
+bundle for a selection under `output_data/bundle/` plus the `output_data/alignment.tsv` report;
+the static player in `player/` plays a run with every lane on the video clock (`invoke serve`).
+Next: the demo bundle (Part 5).
+
+## Player
+
+`player/` is vanilla ES modules, no framework, no build step, no third-party request (the
+`tests/test_player_build.py` rule, the same as cneuromod.dash's). Pure modules (`bundle`,
+`timeline`, `state`, `plot`, `colormap`) are tested with `node --test` through
+`tests/test_player_js.py`; the UI (`main`, `transport`, `selectors`, `lanes/*`) is checked in a
+browser. Everything that differs between the full player and the demo goes in `config.json`.
+`brainsprite.js` is copied from the pinned package at build time, never committed. The video is
+the master clock; each lane is `{element, load(ctx), draw(t), unload()}` and `draw` gets bundle
+seconds only. `window.player = {state, lanes, t()}` is a debug hook for scripted checks.
 
 ## Bundle format
 
@@ -111,9 +123,33 @@ from the `RepetitionTime` of its BOLD sidecar.
   Checks: `pytest`, `ruff`, `invoke run-smoke` (with and without the smoke mkv), `invoke verify`,
   `invoke run --subject 01 --episode s01e02a` then `validate-bundle`; a second `run` builds
   nothing; `clean-physio` then `run` rebuilds physio only; cneuromod.all status unchanged.
-- **Not done yet, on purpose:** the player and `serve` (Part 4), the demo bundle (Part 5). Open:
-  alignment of the other five subjects, 50 Hz enough for ECG, the video budget for all 292
-  segments (about 22 GB at 77 MB each).
+- **Part 4 (2026-12-05):** player. `player/` (page, CSS, `config.json`, `js/` pure modules,
+  transport, selectors, four lanes); `analysis/player_build.py` (copies `player/` and the pinned
+  `brainsprite.js` into `output_data/player/`, writes `config.json` with `bundle` and
+  `brainsprite_version`, atomic); `analysis/serve.py` (two roots, `/` player and `/bundle/`
+  bundle, HTTP Range / 206 / 416, traversal guard that rejects `..` without resolving symlinks,
+  falls back to the next free port when the requested one is busy); tasks `run-player`,
+  `clean-player`, `serve`; `run-smoke` player leg. Decisions and facts:
+  - Python's `http.server` has no Range support, and without it Chrome cannot seek an mp4.
+  - node 24 reads `node --test tests/js/` as a module path: pass the test files.
+  - Cardiac lane = HR (bpm) from `r_peak` events, plus R ticks; the 50 Hz ECG trace is not
+    drawn. On s01e02a the R peaks are irregular (1-99 % bpm 46-110, neighbouring intervals of
+    0.56 s then 1.21 s), while PPG `systolic_peak` gives 62-81 bpm: the HR row jitters by design
+    of the source detection, not of the player. Open: derive HR from PPG, or reject intervals far
+    from a running median.
+  - A volume is pinned at its frame centre in both the brain lane and the parcel plot; step mode
+    shows the volume acquired at t. The colormap is opaque (canvas alpha premultiplication would
+    break brainsprite's colour lookup); small values are hidden by `threshold`.
+  - A 1134-parcel `paintBetween` + `refresh` costs about 12 ms, so the brain repaints only when
+    the frame changes or alpha moves by a 0.05 step.
+  Checks: `pytest` (176 tests), `ruff`, `invoke run-smoke`, `invoke verify`; headless Chrome over
+  the DevTools protocol on the fixture (lanes against the fixture ground truth, seek, reload and
+  back/forward restore the hash state, dt 2.0 run, sub-02 hides physio) and on the real bundle
+  (seek to 400 s holds, 1x and 2x playback at 60 fps, speech readout, no request off localhost,
+  no console error).
+- **Not done yet, on purpose:** the demo bundle (Part 5). Open: alignment of the other five
+  subjects, the HR source (above), the video budget for all 292 segments (about 22 GB at 77 MB
+  each).
 
 ## Persona
 
@@ -146,6 +182,8 @@ uv run invoke run-fixture                      # Regenerate tests/fixtures/bundl
 uv run invoke validate-bundle --bundle PATH    # Validate a bundle; non-zero exit on problems
 uv run invoke run-smoke                        # Fixture leg, plus a real-data leg for sub-01 s01e02a when its h5 is local
 uv run invoke verify                           # Check code, config, data and docs still agree
+uv run invoke serve --fixture                  # Rebuild the player, serve it on localhost (next free port if busy; real bundle without --fixture)
+uv run invoke run-player                       # Build output_data/player/ (skips if present: use clean-player or serve after editing player/)
 uv run invoke clean                            # Remove computed outputs, selection or all (never tests/fixtures/)
 uv run invoke clean-source                     # Remove the cneuromod.all symlink, annotations clone, nilearn assets, runs/availability.tsv
 uv run invoke clean-cneuromod                  # Remove only the symlink (never follows it)

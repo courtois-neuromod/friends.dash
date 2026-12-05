@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 
@@ -527,6 +528,79 @@ def run_index(c, bundle=None):
     print("✅ run-index: index.json written, bundle valid.")
 
 
+def _player_cfg(c):
+    cfg = c.config.get("player", {}) or {}
+    return {"src": cfg.get("src", "player"), "dir": cfg.get("dir", "output_data/player"),
+            "port": cfg.get("port", 8000)}
+
+
+@task(help={"bundle_url": "URL of the bundle, relative to the player (default: bundle/)."})
+def run_player(c, bundle_url="bundle/"):
+    """
+    Build the static player into player.dir (output_data/player).
+
+    Idempotent: skipped when index.html is already there, so edits to player/ need
+    `clean-player` first (`serve` always rebuilds).
+    """
+    from analysis.player_build import build_player
+
+    cfg = _player_cfg(c)
+    if (Path(cfg["dir"]) / "index.html").is_file():
+        print(f"🫧 run-player: {cfg['dir']} already built (clean-player to rebuild).")
+        return
+    if not Path(cfg["src"]).is_dir():
+        print(f"🫧 run-player: no {cfg['src']}/ source directory, nothing to build.")
+        return
+    build_player(cfg["src"], cfg["dir"], bundle_url=bundle_url)
+    print(f"✅ run-player: player built in {cfg['dir']}")
+
+
+@task
+def clean_player(c):
+    """Remove the built player (output_data/player)."""
+    import shutil
+
+    out = Path(_player_cfg(c)["dir"])
+    existed = out.exists()
+    shutil.rmtree(out, ignore_errors=True)
+    print(f"🧹 clean-player: {'removed' if existed else 'nothing to remove'}")
+
+
+@task(help={
+    "bundle": "Bundle directory to serve (default: bundle.dir in invoke.yaml).",
+    "fixture": "Serve the committed synthetic bundle (fixture_dir) instead.",
+    "port": "Port (default: player.port).",
+    "host": "Interface to bind (default 127.0.0.1: the data is registered-access).",
+})
+def serve(c, bundle=None, fixture=False, port=None, host="127.0.0.1"):
+    """
+    Rebuild the player, then serve it with the bundle under /bundle/.
+
+    Always rebuilds output_data/player from player/. Not part of `run`.
+    """
+    from analysis.player_build import build_player
+    from analysis.serve import make_server
+
+    cfg = _player_cfg(c)
+    bundle_dir = Path(c.config.get("fixture_dir") if fixture else
+                      (bundle or c.config.get("bundle", {}).get("dir", "output_data/bundle")))
+    if not bundle_dir.is_dir():
+        print(f"❌ Bundle directory not found: {bundle_dir} (run `invoke run`, or use --fixture).")
+        sys.exit(1)
+    build_player(cfg["src"], cfg["dir"], bundle_url="bundle/")
+    wanted = int(port or cfg["port"])
+    server = make_server(cfg["dir"], bundle_dir, host, wanted, fallback=20)
+    if server.server_port != wanted:
+        print(f"Port {wanted} is busy; using {server.server_port} instead.")
+    print(f"🌐 Player: http://{host}:{server.server_port}/  (bundle: {bundle_dir}; Ctrl-C stops)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("stopped.")
+    finally:
+        server.server_close()
+
+
 @task(help={**_STEP_HELP, "force": "Clean the selection's outputs first, then run."})
 def run(c, subject=None, season=None, episode=None, smoke=False, force=False):
     """
@@ -545,8 +619,9 @@ def run(c, subject=None, season=None, episode=None, smoke=False, force=False):
         step(c, **selection)
     run_alignment(c, **selection)
     run_index(c)
+    run_player(c)
     record_run(c, tasks="run-atlas run-brain run-physio run-video run-events "
-                        "run-alignment run-index")
+                        "run-alignment run-index run-player")
 
 
 @task(help={"video": "Also re-encode the two fixture videos (depends on the ffmpeg build)."})
@@ -605,8 +680,40 @@ def run_smoke(c):
     if problems:
         sys.exit(1)
     print("Fixture leg complete.")
+    _smoke_player(c)
     _smoke_real_data(c)
     print("Smoke test complete.")
+
+
+def _smoke_player(c):
+    """Player leg: build the player into a temp dir and run the node tests against it."""
+    import shutil
+    import subprocess
+    import tempfile
+
+    from analysis.player_build import build_player
+
+    cfg = _player_cfg(c)
+    if not Path(cfg["src"]).is_dir():
+        print(f"Player leg skipped: no {cfg['src']}/ directory yet.")
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        build_player(cfg["src"], Path(tmp) / "player")
+        tests = Path("tests/js")
+        if shutil.which("node") is None:
+            print("Player leg: built OK; node tests skipped (node not on PATH).")
+            return
+        if not tests.is_dir() or not any(tests.glob("*.test.*js")):
+            print("Player leg: built OK; node tests skipped (no tests/js test files yet).")
+            return
+        # node 24 reads a directory argument as a module path: pass the files.
+        files = sorted(str(p) for p in tests.glob("*.test.mjs"))
+        result = subprocess.run(["node", "--test", *files],
+                                env={**os.environ, "PLAYER_DIR": str(Path(tmp) / "player")})
+    if result.returncode:
+        print("PROBLEM: node tests failed")
+        sys.exit(1)
+    print("Player leg complete.")
 
 
 def _smoke_real_data(c):
@@ -833,6 +940,8 @@ def clean(c, subject=None, season=None, episode=None, smoke=False):
                  clean_alignment):
         step(c, **selection)
     clean_index(c)
+    if not (subject or season or episode or smoke):
+        clean_player(c)
     if _bundle_dir(c).is_dir():
         prune_empty(_bundle_dir(c))
 

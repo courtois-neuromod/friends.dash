@@ -47,6 +47,12 @@ bundle:
   alignment: {max_lag_tr: 1.0, min_peak_r: 0.3, max_duration_gap_tr: 2.0}
   alignment_file: output_data/alignment.tsv
 
+# Player front end (`invoke run-player` / `serve`): static files built from `src` into `dir`.
+player:
+  src: player
+  dir: output_data/player
+  port: 8000
+
 # provenance records
 #
 # Written by `fetch` and `run` (see airoh.provenance). Both are git-tracked.
