@@ -743,10 +743,14 @@ dependencies = [
     { name = "h5py" },
     { name = "invoke" },
     { name = "nibabel" },
+    { name = "nilearn" },
     { name = "numpy" },
+    { name = "pandas" },
     { name = "pillow" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
 
 [package.metadata]
@@ -756,10 +760,13 @@ requires-dist = [
     { name = "h5py", specifier = ">=3.16.0" },
     { name = "invoke" },
     { name = "nibabel" },
+    { name = "nilearn", specifier = ">=0.14.1" },
     { name = "numpy" },
+    { name = "pandas", specifier = ">=3.1.2" },
     { name = "pillow" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "scipy", specifier = ">=1.17.1" },
 ]
 
 [[package]]
