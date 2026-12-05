@@ -9,7 +9,7 @@ sessions: video, parcellated BOLD, physiology, gaze and annotations on one clock
 [`airoh`](https://pypi.org/project/airoh/) project (an [`invoke`](https://www.pyinvoke.org/)
 pipeline). All inputs are registered-access CNeuroMod data.
 
-**Status (Part 0):** the bundle format, its validator and a small synthetic fixture exist; no
+**Status (Parts 0 and 1):** the bundle format, its validator and a small synthetic fixture exist; no
 real data is read yet. `fetch` and `run` are stubs (Parts 2 and 3).
 
 ## Bundle format
@@ -27,6 +27,12 @@ from the `RepetitionTime` of its BOLD sidecar.
   `tests/fixtures/bundle/` (built by `analysis/fixture.py`). Checks at the end of Part 0:
   `pytest` (34 tests), `ruff`, `invoke run-smoke` and `invoke verify` (0 failures; the one
   warning is spec paths such as `demo/` that do not exist yet).
+- **Part 1 (2026-12-05):** brainsprite parcel overlay (`brainspriteParcels`, `save_label_sprite`,
+  overlay hooks) built upstream in brainsprite PR #155, stacked on #154. `brainsprite` is pinned in
+  `pyproject.toml` at `b5017da` (the PR head; re-pin once the PR is merged). `tests/test_label_sprite.py`
+  checks that `save_label_sprite` reproduces the fixture's `labels.png`. `analysis/sprite_layout.py`
+  stays as the validator's dependency-free copy. Part 4 copies `src/brainsprite.js` from that sha
+  into the player folder. Checks: `pytest` (35 tests), `ruff`, `invoke run-smoke`, `invoke verify`.
 - **Not done yet, on purpose:** real fetch (Part 2), real bundle-building steps (Part 3), the
   player and `serve` (Part 4), the demo bundle (Part 5). To check on real data in Part 3: that h5
   column order equals sorted atlas labels, and that physio `StartTime 0` is the first volume.

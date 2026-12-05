@@ -1,6 +1,7 @@
 """Sprite layout identical to brainsprite's `_data_to_sprite` (sagittal slices, row by row).
 
-Replaced by the brainsprite helper once Part 1 ships. Slice x is the tile `data[x, :, ::-1].T`
+Dependency-free copy kept for the validator and the fixture (no nilearn import); a test
+cross-checks it against brainsprite's `save_label_sprite`. Slice x is the tile `data[x, :, ::-1].T`
 (ny wide, nz high); tiles run left to right, top to bottom; the last row is padded with zeros.
 """
 
