@@ -44,7 +44,9 @@ ground truth in every lane.
 | `run-alignment`     | Adds the selected runs to `output_data/alignment.tsv` (durations, speech-BOLD lag); `--strict` exits 1 on a flag |
 | `run-index`         | Rewrites `index.json` from the bundle on disk and validates the bundle              |
 | `run-player`        | Builds the static player into `output_data/player/` (skipped if already built)      |
-| `serve`             | Rebuilds the player and serves it with the bundle at `/bundle/` (`--fixture`, `--port`) |
+| `serve`             | Rebuilds the player and serves it with the bundle at `/bundle/` (`--fixture`, `--demo`, `--port`) |
+| `run-demo`          | Builds the public demo bundle (`output_data/demo/`) from the full bundle: blurred, silent, time-compressed clips; `--strict` exits 1 if a clip was skipped. Not part of `run` |
+| `clean-demo`        | Removes the demo bundle. Not part of `clean`                                        |
 | `run-fixture`       | Regenerates `tests/fixtures/bundle/`; `--video` re-encodes the mp4                  |
 | `validate-bundle`   | Validates a bundle (`--bundle PATH`); exits non-zero on problems                    |
 | `run-smoke`         | Rebuilds and validates the fixture; if the local h5 for the smoke run exists, also fetches it, checks `runs.tsv`, h5 and physio, then builds it into a temporary bundle and validates that |

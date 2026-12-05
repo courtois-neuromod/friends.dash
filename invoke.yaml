@@ -47,6 +47,34 @@ bundle:
   alignment: {max_lag_tr: 1.0, min_peak_r: 0.3, max_duration_gap_tr: 2.0}
   alignment_file: output_data/alignment.tsv
 
+# Public demo bundle (`invoke run-demo`): short blurred, silent, time-compressed clips cut from the
+# FULL bundle (output_data/bundle). A tracked release artifact built from this fixed clip list:
+# neither `run` nor `clean` touches it. A clip without `start_s` gets one proposed by run-demo
+# (first `scenes` onset at or after `propose_after_s`); pin the printed value here after review.
+demo:
+  dir: output_data/demo
+  subjects: ["03"]
+  clip_s: 60                    # real seconds per clip
+  time_scale: 4                 # played 4x faster: a 15 s video
+  propose_after_s: 120
+  clips:
+    - {segment: s01e02a}
+    - {segment: s02e02a}
+    - {segment: s03e02a}
+    - {segment: s04e02a}
+    - {segment: s05e02a}
+    - {segment: s06e02a}
+  video: {width: 320, height: 240, blur_sigma: 4, fps: 30, crf: 30, preset: slow}
+  event_tracks: [scenes, shots]  # the speech track (dialogue text) is never published
+  bg_voxel_mm: 2.0
+  max_file_bytes: 2000000
+  max_total_bytes: 6000000
+  player:                       # overrides of player/config.json for the demo build
+    title: "CNeuroMod Friends player (demo)"
+    selectors: [season]
+    speeds: [1]
+    tracks: [scenes, shots]
+
 # Player front end (`invoke run-player` / `serve`): static files built from `src` into `dir`.
 player:
   src: player
@@ -94,5 +122,8 @@ verify:
     - stim/sNNeMMx
     - sub-XX/sNNeMMx
     - maxpeak_coord.tsv
+    # The demo bundle exists only after `invoke run-demo` (git-tracked once released).
+    - output_data/demo
+    - demo
     - icbm152_2009/mni_icbm152_nlin_sym_09a/mni_icbm152_t1_tal_nlin_sym_09a.nii.gz
   max_tracked_bytes: 10485760

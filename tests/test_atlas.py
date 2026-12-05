@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-from analysis.atlas import background_grid, build_atlas
+from analysis.atlas import background_grid, build_atlas, build_demo_atlas
 from analysis.bundle_format import unpack_labels
 from analysis.bundle_validate import _check_atlas
 from analysis.sprite_layout import sprite_shape
@@ -73,6 +73,43 @@ def test_background_grid_is_one_mm_same_extent(tmp_path):
     old_edge = AFFINE[:3, :3] @ np.full(3, -0.5) + AFFINE[:3, 3]
     new_edge = affine[:3, :3] @ np.full(3, -0.5) + affine[:3, 3]
     np.testing.assert_allclose(old_edge, new_edge)
+
+
+def test_background_grid_at_two_mm_halves_the_shape_and_keeps_the_edges(tmp_path):
+    make_inputs(tmp_path)
+    img = nibabel.load(str(tmp_path / "dseg.nii.gz"))
+    affine, shape = background_grid(img, bg_voxel_mm=2.0)
+    assert shape == (6, 5, 4)  # the dseg is already 2 mm; the default 1 mm grid is (12, 10, 8)
+    np.testing.assert_allclose(np.abs(np.diag(affine)[:3]), 2.0)
+    far = np.array(shape) - 0.5
+    old_far = AFFINE[:3, :3] @ (np.array(SHAPE) - 0.5) + AFFINE[:3, 3]
+    np.testing.assert_allclose(affine[:3, :3] @ far + affine[:3, 3], old_far)
+    _, shape_4mm = background_grid(img, bg_voxel_mm=4.0)
+    assert shape_4mm == (3, 2, 2)
+
+
+def test_build_demo_atlas_rebuilds_the_background_and_copies_the_labels(tmp_path):
+    make_inputs(tmp_path)
+    build(tmp_path)
+    demo = tmp_path / "demo_atlas"
+    build_demo_atlas(tmp_path / "atlas", demo, tmp_path / "dseg.nii.gz", tmp_path / "t1.nii.gz",
+                     2.0)
+    assert (demo / "labels.png").read_bytes() == (tmp_path / "atlas" / "labels.png").read_bytes()
+    parcels = json.loads((demo / "parcels.json").read_text())
+    full = json.loads((tmp_path / "atlas" / "parcels.json").read_text())
+    assert full["bg_sprite"]["nb_slice"] == {"X": 12, "Y": 10, "Z": 8}
+    assert parcels["bg_sprite"]["nb_slice"] == {"X": 6, "Y": 5, "Z": 4}
+    assert parcels["sprite"] == full["sprite"] and parcels["parcels"] == full["parcels"]
+    assert Image.open(demo / "bg.png").size == (
+        parcels["bg_sprite"]["n_cols"] * 5, parcels["bg_sprite"]["n_rows"] * 4)
+
+
+def test_build_demo_atlas_without_sources_copies_the_directory(tmp_path):
+    make_inputs(tmp_path)
+    build(tmp_path)
+    build_demo_atlas(tmp_path / "atlas", tmp_path / "copy", None, None, 2.0)
+    for name in ("labels.png", "bg.png", "parcels.json"):
+        assert (tmp_path / "copy" / name).read_bytes() == (tmp_path / "atlas" / name).read_bytes()
 
 
 def test_sprite_sizes_follow_layout(tmp_path):

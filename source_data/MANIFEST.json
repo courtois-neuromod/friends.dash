@@ -13,7 +13,7 @@
       },
       "is_symlink": true,
       "mode": "symlink",
-      "mtime": "2026-12-02T15:23:58+00:00",
+      "mtime": "2026-12-05T19:20:04+00:00",
       "path": "source_data/cneuromod.all",
       "resolved_path": "/home/pbellec/git/cneuromod.all",
       "sha256": null,
@@ -37,8 +37,34 @@
       "resolved_path": "/home/pbellec/git/friends.dash/source_data/friends_annotations",
       "sha256": null,
       "size_bytes": null
+    },
+    "parcel_labels": {
+      "datalad_id": null,
+      "declared_source": null,
+      "exists": true,
+      "git": null,
+      "is_symlink": false,
+      "mode": "local",
+      "mtime": "2026-12-05T19:27:10+00:00",
+      "path": "source_data/cneuromod2026_parcels.tsv",
+      "resolved_path": "/home/pbellec/git/friends.dash/source_data/cneuromod2026_parcels.tsv",
+      "sha256": "f88291d76012afcab7539ebb7a6f5feb9ee31d7c99d26291b71977d72b432a44",
+      "size_bytes": 43094
+    },
+    "template_t1": {
+      "datalad_id": null,
+      "declared_source": null,
+      "exists": true,
+      "git": null,
+      "is_symlink": false,
+      "mode": "local",
+      "mtime": "2026-12-05T19:26:09+00:00",
+      "path": "source_data/nilearn",
+      "resolved_path": "/home/pbellec/git/friends.dash/source_data/nilearn",
+      "sha256": null,
+      "size_bytes": null
     }
   },
-  "recorded_at": "2026-12-05T19:04:56+00:00",
+  "recorded_at": "2026-12-05T20:16:43+00:00",
   "schema": "airoh/manifest/1"
 }

@@ -3,7 +3,7 @@ import subprocess
 
 import pytest
 
-from analysis.video import encode_command, encode_video, probe
+from analysis.video import clip_command, encode_clip, encode_command, encode_video, probe
 
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg absent")
 
@@ -56,3 +56,39 @@ def test_failed_encode_leaves_nothing(tmp_path):
     with pytest.raises(Exception):
         encode_video(bad, tmp_path / "video.mp4", {})
     assert list(tmp_path.glob("video.mp4*")) == []
+
+
+CLIP_SETTINGS = {"width": 96, "height": 72, "blur_sigma": 2, "fps": 10, "crf": 35,
+                 "preset": "ultrafast"}
+
+
+def test_clip_command_seeks_before_the_input_and_drops_the_audio():
+    command = clip_command("in.mp4", "out.tmp", 120.5, 60, 4, {**CLIP_SETTINGS, "fps": 30})
+    assert command.index("-ss") < command.index("-t") < command.index("-i")
+    assert command[command.index("-ss") + 1] == "120.5" and command[command.index("-t") + 1] == "60"
+    assert "-an" in command and "-c:a" not in command
+    assert command[command.index("-vf") + 1] == (
+        "setpts=PTS/4,fps=30,scale=96:72,setsar=1,gblur=sigma=2")
+    assert command[command.index("-g") + 1] == "30"
+    assert command[command.index("-crf") + 1] == "35"
+    assert "yuv420p" in command and "+faststart" in command
+    assert command[-3:] == ["-f", "mp4", "out.tmp"]
+
+
+@needs_ffmpeg
+def test_encode_clip_is_silent_compressed_and_sized(sar_clip, tmp_path):
+    out = tmp_path / "clip.mp4"
+    encode_clip(sar_clip, out, 0.5, 1.5, 3, CLIP_SETTINGS)
+    facts = probe(out)
+    assert not facts["has_audio"] and (facts["width"], facts["height"]) == (96, 72)
+    assert abs(facts["start_s"]) < 1e-3
+    assert abs(facts["video_duration_s"] - 0.5) <= 1 / 10 + 1e-6
+    assert not (tmp_path / "clip.mp4.tmp").exists()
+
+
+@needs_ffmpeg
+def test_encode_clip_raises_and_leaves_nothing_when_the_duration_is_wrong(sar_clip, tmp_path):
+    # the source lasts 2 s, so a 4 s clip cannot be produced
+    with pytest.raises(RuntimeError, match="expected"):
+        encode_clip(sar_clip, tmp_path / "clip.mp4", 0, 4, 1, CLIP_SETTINGS)
+    assert list(tmp_path.glob("clip.mp4*")) == []

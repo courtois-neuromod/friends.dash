@@ -182,6 +182,9 @@ uv run invoke run-fixture                      # Regenerate tests/fixtures/bundl
 uv run invoke validate-bundle --bundle PATH    # Validate a bundle; non-zero exit on problems
 uv run invoke run-smoke                        # Fixture leg, plus a real-data leg for sub-01 s01e02a when its h5 is local
 uv run invoke verify                           # Check code, config, data and docs still agree
+uv run invoke run-demo                         # Public demo bundle from the full bundle (--strict: fail if a clip is skipped); not part of run
+uv run invoke clean-demo                       # Remove output_data/demo/ (not part of clean)
+uv run invoke serve --demo                     # Serve the demo bundle with the demo.player overrides of invoke.yaml
 uv run invoke serve --fixture                  # Rebuild the player, serve it on localhost (next free port if busy; real bundle without --fixture)
 uv run invoke run-player                       # Build output_data/player/ (skips if present: use clean-player or serve after editing player/)
 uv run invoke clean                            # Remove computed outputs, selection or all (never tests/fixtures/)

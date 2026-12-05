@@ -92,3 +92,46 @@ def encode_video(src, dst, settings, smoke_seconds=None):
                                  **settings)
         subprocess.run(command, check=True)
         _check_output(src_facts, probe(tmp), smoke_seconds is not None)
+
+
+def clip_command(src, dst, start_s, duration_s, time_scale, settings) -> list:
+    """The ffmpeg command cutting `duration_s` of `src` from `start_s` into a demo clip.
+
+    `-ss` and `-t` come before `-i` (input seeking, so the clip starts on the requested
+    frame). The picture is sped up by `time_scale`, put on a constant `fps`, scaled to
+    `width` x `height` and blurred; the audio is dropped (`-an`). `settings` holds width,
+    height, blur_sigma, fps, crf and preset.
+    """
+    fps = settings["fps"]
+    filters = (f"setpts=PTS/{time_scale},fps={fps},scale={settings['width']}:{settings['height']},"
+               f"setsar=1,gblur=sigma={settings['blur_sigma']}")
+    return ["ffmpeg", "-y", "-loglevel", "error", "-ss", str(start_s), "-t", str(duration_s),
+            "-i", str(src), "-an", "-map", "0:v:0", "-vf", filters,
+            "-c:v", "libx264", "-preset", str(settings["preset"]), "-crf", str(settings["crf"]),
+            "-pix_fmt", "yuv420p", "-g", str(round(fps)), "-movflags", "+faststart",
+            "-f", "mp4", str(dst)]
+
+
+def _check_clip(facts, expected_s, settings):
+    """Raise RuntimeError unless the clip is silent, starts at 0 and has the right size."""
+    if facts["has_audio"]:
+        raise RuntimeError("the demo clip has an audio stream")
+    if abs(facts["start_s"]) > START_TOLERANCE_S:
+        raise RuntimeError(f"the demo clip starts at {facts['start_s']} s, not 0")
+    if abs(facts["video_duration_s"] - expected_s) > 1 / settings["fps"] + 1e-6:
+        raise RuntimeError(f"the demo clip lasts {facts['video_duration_s']:.3f} s, "
+                           f"expected {expected_s:.3f} s")
+    if (facts["width"], facts["height"]) != (settings["width"], settings["height"]):
+        raise RuntimeError(f"the demo clip is {facts['width']}x{facts['height']}, "
+                           f"expected {settings['width']}x{settings['height']}")
+
+
+def encode_clip(src_mp4, dst, start_s, duration_s, time_scale, settings):
+    """Encode a blurred, silent, time-compressed clip of `src_mp4` into `dst` atomically.
+
+    Raises RuntimeError (and leaves no `dst`) when the encoded file fails `_check_clip`.
+    """
+    with atomic_output(Path(dst)) as tmp:
+        subprocess.run(clip_command(src_mp4, tmp, start_s, duration_s, time_scale, settings),
+                       check=True)
+        _check_clip(probe(tmp), duration_s / time_scale, settings)

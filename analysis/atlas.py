@@ -1,5 +1,7 @@
-"""Build one atlas directory (labels.png, bg.png, parcels.json) from a subject's dseg."""
+"""Build one atlas directory (labels.png, bg.png, parcels.json) from a dseg; its demo copy."""
 
+import json
+import shutil
 from pathlib import Path
 
 import nibabel
@@ -46,10 +48,10 @@ def write_label_sprite(dseg_img, tmp_png, n_columns, table):
     return labels
 
 
-def background_grid(dseg_img):
-    """(affine, shape) of the 1 mm grid covering the dseg's field of view."""
+def background_grid(dseg_img, bg_voxel_mm=BG_VOXEL_MM):
+    """(affine, shape) of the `bg_voxel_mm` grid covering the dseg's field of view."""
     affine = dseg_img.affine
-    scale = np.sqrt((affine[:3, :3] ** 2).sum(axis=0)) / BG_VOXEL_MM  # new voxels per old voxel
+    scale = np.sqrt((affine[:3, :3] ** 2).sum(axis=0)) / bg_voxel_mm  # new voxels per old voxel
     shape = tuple(int(round(n * s)) for n, s in zip(dseg_img.shape[:3], scale))
     new = affine.copy()
     new[:3, :3] = affine[:3, :3] / scale
@@ -57,9 +59,9 @@ def background_grid(dseg_img):
     return new, shape
 
 
-def background_uint8(t1_img, dseg_img):
+def background_uint8(t1_img, dseg_img, bg_voxel_mm=BG_VOXEL_MM):
     """T1 resampled onto the background grid, robustly scaled to uint8; with its affine."""
-    affine, shape = background_grid(dseg_img)
+    affine, shape = background_grid(dseg_img, bg_voxel_mm)
     resampled = resample_img(t1_img, target_affine=affine, target_shape=shape,
                              interpolation="continuous", force_resample=True)
     values = np.clip(np.nan_to_num(np.asarray(resampled.dataobj, dtype=np.float64)), 0, None)
@@ -104,3 +106,22 @@ def build_atlas(dseg_path, t1_path, labels_tsv, atlas_dir, n_columns=None):
         "parcels": parcel_entries(dseg_img, labels, table)})
     return {"n_parcels": len(labels), "sprite_shape": tuple(dseg_img.shape[:3]),
             "bg_shape": tuple(bg.shape)}
+
+
+def build_demo_atlas(full_atlas_dir, demo_atlas_dir, dseg, t1, bg_voxel_mm):
+    """Copy `labels.png`, rebuild `bg.png` at `bg_voxel_mm`, update `bg_sprite` in parcels.json.
+
+    Without `dseg` or `t1` the whole atlas directory is copied as is.
+    """
+    full, demo = Path(full_atlas_dir), Path(demo_atlas_dir)
+    if dseg is None or t1 is None:
+        shutil.copytree(full, demo, dirs_exist_ok=True)
+        return
+    demo.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(full / "labels.png", demo / "labels.png")
+    bg, affine = background_uint8(nibabel.load(str(t1)), nibabel.load(str(dseg)), bg_voxel_mm)
+    with atomic_output(demo / "bg.png") as tmp:
+        Image.fromarray(volume_to_sprite(bg), "L").save(tmp, format="PNG")
+    parcels = json.loads((full / "parcels.json").read_text())
+    parcels["bg_sprite"] = sprite_descriptor(bg.shape, affine)
+    write_json(demo / "parcels.json", parcels)

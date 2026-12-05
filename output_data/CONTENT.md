@@ -32,7 +32,15 @@ binaries; a format change bumps `FORMAT_VERSION`, this spec and the fixture in o
   video started after the first volume). Flags: `bold_video_gap` (more than 2 TR),
   `physio_gap` (more than 1 s), `lag` (more than 1 TR); `peak_r < 0.3` is `inconclusive`, not a
   failure. Empty cells mean the input was absent. Flagged runs are still built.
-- `demo/` — the compressed demo bundle (Part 5). Ignored by git until then.
+- `demo/` — the public demo bundle written by `invoke run-demo`, cut from the full `bundle/`
+  (never from the sources). Parameters come from the `demo:` block of `invoke.yaml`: the clips
+  (one per season), `clip_s` real seconds each, `time_scale`, the video size and blur, and the
+  event tracks kept. Each clip is a silent, blurred, time-compressed `video.mp4`; the brain,
+  physio, gaze-model and event lanes are cut to the same window and relabelled to the same clock
+  (see "Time-compressed bundles" below). The `speech` track (dialogue text) is dropped, and the
+  `source` of each `meta.json` holds dataset commits and the clip window only, no file path. It
+  is public and meant to be tracked by git; `run-demo` checks it against the limits of the
+  `demo:` block before finishing. `run` and `clean` never touch it.
 - `player/` — the built front end: a copy of the top-level `player/` source plus `brainsprite.js`
   and a generated `config.json` (bundle URL, brainsprite version). Ignored by git. `invoke serve`
   rebuilds it every time; `run-player` skips when it exists, so after editing `player/` use

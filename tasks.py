@@ -569,25 +569,33 @@ def clean_player(c):
 @task(help={
     "bundle": "Bundle directory to serve (default: bundle.dir in invoke.yaml).",
     "fixture": "Serve the committed synthetic bundle (fixture_dir) instead.",
+    "demo": "Serve the demo bundle (demo.dir) with the demo.player config overrides.",
     "port": "Port (default: player.port).",
     "host": "Interface to bind (default 127.0.0.1: the data is registered-access).",
 })
-def serve(c, bundle=None, fixture=False, port=None, host="127.0.0.1"):
+def serve(c, bundle=None, fixture=False, demo=False, port=None, host="127.0.0.1"):
     """
     Rebuild the player, then serve it with the bundle under /bundle/.
 
-    Always rebuilds output_data/player from player/. Not part of `run`.
+    Always rebuilds output_data/player from player/. With --demo, serves the demo bundle
+    and builds the player with the `demo.player` overrides of invoke.yaml. Not part of `run`.
     """
     from analysis.player_build import build_player
     from analysis.serve import make_server
 
     cfg = _player_cfg(c)
-    bundle_dir = Path(c.config.get("fixture_dir") if fixture else
-                      (bundle or c.config.get("bundle", {}).get("dir", "output_data/bundle")))
+    demo_cfg = _demo_cfg(c)
+    if demo:
+        bundle_dir = Path(bundle or demo_cfg.get("dir", "output_data/demo"))
+    else:
+        bundle_dir = Path(c.config.get("fixture_dir") if fixture else
+                          (bundle or c.config.get("bundle", {}).get("dir", "output_data/bundle")))
     if not bundle_dir.is_dir():
-        print(f"❌ Bundle directory not found: {bundle_dir} (run `invoke run`, or use --fixture).")
+        print(f"❌ Bundle directory not found: {bundle_dir} "
+              "(run `invoke run`, `invoke run-demo`, or use --fixture).")
         sys.exit(1)
-    build_player(cfg["src"], cfg["dir"], bundle_url="bundle/")
+    build_player(cfg["src"], cfg["dir"], bundle_url="bundle/",
+                 config_overrides=dict(demo_cfg.get("player", {})) if demo else None)
     wanted = int(port or cfg["port"])
     server = make_server(cfg["dir"], bundle_dir, host, wanted, fallback=20)
     if server.server_port != wanted:
@@ -599,6 +607,88 @@ def serve(c, bundle=None, fixture=False, port=None, host="127.0.0.1"):
         print("stopped.")
     finally:
         server.server_close()
+
+
+def _demo_cfg(c):
+    return c.config.get("demo", {}) or {}
+
+
+def _demo_settings(c, bundle=None, demo=None):
+    """DemoSettings from the `demo:` block (dseg and template found like the atlas step)."""
+    from analysis.demo import settings_from_config
+    from analysis.pipeline import template_t1
+    from analysis.sources import dseg_path
+
+    cfg = _demo_cfg(c)
+    subjects = [f"sub-{str(s).removeprefix('sub-')}" for s in cfg["subjects"]]
+    parcellation = c.config.get("friends", {}).get("parcellation", "cneuromod2026")
+    dsegs = {s: dseg_path(_friends_root(c), s, parcellation) for s in subjects}
+    return settings_from_config(
+        cfg, bundle or _bundle_dir(c), demo or cfg["dir"], subjects, cfg["clips"], dsegs,
+        template_t1(_asset_path(c, "template_t1")))
+
+
+def _print_pinned_starts(settings, starts):
+    """The chosen start of each clip, as lines to paste into `demo.clips` of invoke.yaml."""
+    print("start_s of each clip (paste into demo.clips of invoke.yaml once reviewed):")
+    for entry in settings.clips:
+        if entry["segment"] in starts:
+            print(f"    - {{segment: {entry['segment']}, "
+                  f"start_s: {starts[entry['segment']]:g}}}")
+
+
+@task(help={
+    "strict": "Exit 1 if any clip was skipped because a full-bundle input is missing.",
+    "bundle": "Full bundle to cut the demo from (default: bundle.dir in invoke.yaml).",
+    "demo": "Where to write the demo (default: demo.dir in invoke.yaml).",
+})
+def run_demo(c, strict=False, bundle=None, demo=None):
+    """
+    Build the public demo bundle (demo.dir) from the full bundle, then check it.
+
+    Idempotent by existence: skipped when `<demo>/index.json` exists (`clean-demo` first
+    to rebuild). A clip whose inputs are not in the full bundle is skipped with the
+    `fetch` and `run` commands that produce them. NOT called by `run` or `clean`: the demo
+    is a tracked release artifact built from a fixed clip list (like the fixture), so
+    `run --force` on a selection must never delete or rebuild it.
+    """
+    from analysis.demo import build_demo
+    from analysis.demo_check import check_demo
+    from analysis.index import write_index
+
+    settings = _demo_settings(c, bundle, demo)
+    if (settings.demo_dir / "index.json").is_file():
+        print(f"🫧 run-demo: {settings.demo_dir} already built (clean-demo to rebuild).")
+        return
+    counts = build_demo(settings)
+    print(f"✅ {counts.line('run-demo')}")
+    if not counts.built:
+        sys.exit(1 if strict and counts.skipped else 0)
+    write_index(settings.demo_dir, kind="demo", time_scale=settings.time_scale,
+                source_starts=counts.starts)
+    problems = check_demo(settings.demo_dir, _demo_cfg(c))
+    for problem in problems:
+        print(f"PROBLEM: {problem}")
+    _print_pinned_starts(settings, counts.starts)
+    if counts.skipped:
+        print("Some clips were skipped: `clean-demo`, then `run-demo` again once built.")
+    sys.exit(1 if problems or (strict and counts.skipped) else 0)
+
+
+@task(help={"demo": "Demo directory to remove (default: demo.dir in invoke.yaml)."})
+def clean_demo(c, demo=None):
+    """
+    Remove the demo bundle (demo.dir).
+
+    NOT called by `clean`: the demo is a tracked release artifact built from a fixed clip
+    list, so a routine `clean` must never delete it.
+    """
+    import shutil
+
+    out = Path(demo or _demo_cfg(c).get("dir", "output_data/demo"))
+    existed = out.exists()
+    shutil.rmtree(out, ignore_errors=True)
+    print(f"🧹 clean-demo: {'removed' if existed else 'nothing to remove'}")
 
 
 @task(help={**_STEP_HELP, "force": "Clean the selection's outputs first, then run."})
@@ -658,10 +748,11 @@ def validate_bundle(c, bundle):
 @task
 def run_smoke(c):
     """
-    Smoke test: fixture leg, then a real-data leg when sub-01's h5 is local.
+    Smoke test: fixture leg, demo leg, then a real-data leg when sub-01's h5 is local.
 
     Fixture leg: rebuild the fixture into a temp dir, validate it and compare it
-    byte for byte with the committed one (video.mp4 excluded). Real-data leg:
+    byte for byte with the committed one (video.mp4 excluded). Demo leg: build a tiny
+    demo from the committed fixture and check it (needs ffmpeg). Real-data leg:
     check the fetched smoke run, then build it (run --smoke) into a temp bundle
     and validate it; video and events only when the smoke mkv is on disk.
     """
@@ -680,9 +771,42 @@ def run_smoke(c):
     if problems:
         sys.exit(1)
     print("Fixture leg complete.")
+    _smoke_demo(c)
     _smoke_player(c)
     _smoke_real_data(c)
     print("Smoke test complete.")
+
+
+def _smoke_demo(c):
+    """Demo leg: cut a tiny demo from the committed fixture bundle and check it.
+
+    Clip of 4 s played 2x faster, atlas copied (no dseg), small video. Needs ffmpeg.
+    """
+    import shutil
+    import tempfile
+
+    from analysis.demo import FIXTURE_DEMO, build_demo, settings_from_config
+    from analysis.demo_check import check_demo
+    from analysis.index import write_index
+
+    if shutil.which("ffmpeg") is None:
+        print("Demo leg skipped: ffmpeg not on PATH.")
+        return
+    fixture = Path(c.config.get("fixture_dir"))
+    with tempfile.TemporaryDirectory() as tmp:
+        settings = settings_from_config(FIXTURE_DEMO, fixture, Path(tmp) / "demo", ["sub-01"],
+                                        [{"segment": "s01e01a", "start_s": 6.0}])
+        counts = build_demo(settings)
+        write_index(settings.demo_dir, kind="demo", time_scale=settings.time_scale,
+                    source_starts=counts.starts)
+        problems = check_demo(settings.demo_dir, FIXTURE_DEMO)
+        if not counts.built:
+            problems.append("demo leg: nothing was built")
+    for problem in problems:
+        print(f"PROBLEM: {problem}")
+    if problems:
+        sys.exit(1)
+    print("Demo leg complete.")
 
 
 def _smoke_player(c):
