@@ -80,8 +80,8 @@ wheels = [
 
 [[package]]
 name = "brainsprite"
-version = "0.15.2.dev19+gb5017da38"
-source = { git = "https://github.com/brainsprite/brainsprite?rev=b5017da38f1220021bb99fbff7e7897326c1afaf#b5017da38f1220021bb99fbff7e7897326c1afaf" }
+version = "0.15.2.dev20+g089f79710"
+source = { git = "https://github.com/brainsprite/brainsprite?rev=089f79710470939207a56f6e9e34a3f0ba22a265#089f79710470939207a56f6e9e34a3f0ba22a265" }
 dependencies = [
     { name = "nilearn", extra = ["plotting"] },
     { name = "tempita" },
@@ -751,7 +751,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "airoh", extras = ["datalad"], specifier = ">=0.6.0" },
-    { name = "brainsprite", git = "https://github.com/brainsprite/brainsprite?rev=b5017da38f1220021bb99fbff7e7897326c1afaf" },
+    { name = "brainsprite", git = "https://github.com/brainsprite/brainsprite?rev=089f79710470939207a56f6e9e34a3f0ba22a265" },
     { name = "invoke" },
     { name = "nibabel" },
     { name = "numpy" },

@@ -29,7 +29,7 @@ from the `RepetitionTime` of its BOLD sidecar.
   warning is spec paths such as `demo/` that do not exist yet).
 - **Part 1 (2026-12-05):** brainsprite parcel overlay (`brainspriteParcels`, `save_label_sprite`,
   overlay hooks) built upstream in brainsprite PR #155, stacked on #154. `brainsprite` is pinned in
-  `pyproject.toml` at `b5017da` (the PR head; re-pin once the PR is merged). `tests/test_label_sprite.py`
+  `pyproject.toml` at `089f797` (the PR head; re-pin once the PR is merged). `tests/test_label_sprite.py`
   checks that `save_label_sprite` reproduces the fixture's `labels.png`. `analysis/sprite_layout.py`
   stays as the validator's dependency-free copy. Part 4 copies `src/brainsprite.js` from that sha
   into the player folder. Checks: `pytest` (35 tests), `ruff`, `invoke run-smoke`, `invoke verify`.

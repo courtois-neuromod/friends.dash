@@ -5,7 +5,7 @@ requires-python = ">=3.11"
 dependencies = [
     "airoh[datalad]>=0.6.0",
     "invoke",
-    "brainsprite @ git+https://github.com/brainsprite/brainsprite@b5017da38f1220021bb99fbff7e7897326c1afaf",
+    "brainsprite @ git+https://github.com/brainsprite/brainsprite@089f79710470939207a56f6e9e34a3f0ba22a265",
     "nibabel",
     "numpy",
     "pillow",
