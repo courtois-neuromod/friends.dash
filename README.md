@@ -33,21 +33,31 @@ ground truth in every lane.
 | `fetch-physprep`    | Installs `friends/physprep`, gets the physio files of the selected runs only        |
 | `fetch-stimuli`     | Installs the nested `friends.stimuli`, gets the selected segments' `.mkv`; refuses with no `--season` / `--episode` unless `--all` |
 | `fetch-annotations` | Clones the public `friends_annotations` repository (`--source PATH` to symlink)     |
-| `run`               | Stub (Part 3): full pipeline; `--force` cleans first                                |
+| `fetch-template`    | Downloads the ICBM152 2009 T1 (nilearn) into `source_data/nilearn/`                 |
+| `fetch-parcel-labels` | Writes `source_data/cneuromod2026_parcels.tsv` (names and networks of the 1134 parcels) |
+| `run`               | Builds the bundle for a selection (`--subject --season --episode`, or `--smoke`): every `run-*` step below in order; `--force` cleans the selection first |
+| `run-atlas`         | `atlas/<subject>/`: label sprite, background sprite, `parcels.json`                 |
+| `run-brain`         | `<subject>/<run>/brain.bin`: z-scored parcel timeseries                             |
+| `run-physio`        | `<subject>/<run>/physio.bin`: PPG, ECG, RSP, EDA at 50 Hz, QC and peak events       |
+| `run-video`         | `stim/<segment>/video.mp4` (640x480 H.264) for segments whose `.mkv` is on disk     |
+| `run-events`        | `stim/<segment>/events.json` (scenes, shots, speech) and the DeepGaze MR `gaze_model` |
+| `run-alignment`     | Adds the selected runs to `output_data/alignment.tsv` (durations, speech-BOLD lag); `--strict` exits 1 on a flag |
+| `run-index`         | Rewrites `index.json` from the bundle on disk and validates the bundle              |
 | `run-fixture`       | Regenerates `tests/fixtures/bundle/`; `--video` re-encodes the mp4                  |
 | `validate-bundle`   | Validates a bundle (`--bundle PATH`); exits non-zero on problems                    |
-| `run-smoke`         | Rebuilds and validates the fixture; if the local h5 for the smoke run exists, also fetches it and checks `runs.tsv`, h5 and physio |
+| `run-smoke`         | Rebuilds and validates the fixture; if the local h5 for the smoke run exists, also fetches it, checks `runs.tsv`, h5 and physio, then builds it into a temporary bundle and validates that |
 | `verify`            | Checks that code, config, data and docs still agree                                 |
-| `clean`             | Stub: removes computed outputs, never `tests/fixtures/`                             |
+| `clean`             | Removes computed outputs (the selection's, or all without flags), never `tests/fixtures/` |
+| `clean-atlas`, `clean-brain`, `clean-physio`, `clean-video`, `clean-events`, `clean-alignment`, `clean-index` | Remove one step's outputs, with the same selection flags |
 | `clean-cneuromod`   | Removes the `source_data/cneuromod.all` symlink (never its target)                  |
 | `clean-annotations` | Removes the `source_data/friends_annotations` clone                                 |
-| `clean-source`      | Removes both source datasets and the derived `runs.tsv` / `availability.tsv`        |
+| `clean-source`      | Removes both source datasets, the nilearn assets and the derived `runs.tsv` / `availability.tsv` |
 
 Use `invoke --list` for descriptions. `uv run pytest` runs the tests, `uv run ruff check .` lints.
 
 | Folder / File  | Description |
 | -------------- | ----------- |
-| `analysis/`    | Bundle format, validator, sprite layout, fixture builder, run selection and fetch helpers |
+| `analysis/`    | Bundle format, validator, fixture builder, run selection, fetch helpers, and one module per bundle-building step (`pipeline*.py` loop over the selection) |
 | `tests/`       | pytest suite and the committed fixture bundle |
 | `source_data/` | Inputs — see [`source_data/CONTENT.md`](source_data/CONTENT.md) |
 | `output_data/` | Outputs and the format spec — see [`output_data/CONTENT.md`](output_data/CONTENT.md) |

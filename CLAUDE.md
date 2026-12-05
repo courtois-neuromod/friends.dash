@@ -9,9 +9,11 @@ sessions: video, parcellated BOLD, physiology, gaze and annotations on one clock
 [`airoh`](https://pypi.org/project/airoh/) project (an [`invoke`](https://www.pyinvoke.org/)
 pipeline). All inputs are registered-access CNeuroMod data.
 
-**Status (Parts 0, 1 and 2 done):** the bundle format, its validator and a small synthetic
-fixture exist, and `fetch` retrieves everything Part 3 reads for a selection (cneuromod.all link,
-run list, parcel timeseries, physio, video, annotations). `run` is a stub (Part 3).
+**Status (Parts 0 to 3 done):** the bundle format (`0.2.0`), its validator and a small synthetic
+fixture exist; `fetch` retrieves everything for a selection (cneuromod.all link, run list, parcel
+timeseries, physio, video, annotations, nilearn template and parcel names); `run` builds the
+bundle for a selection under `output_data/bundle/` plus the `output_data/alignment.tsv` report.
+Next: the player and `serve` (Part 4), the demo bundle (Part 5).
 
 ## Bundle format
 
@@ -77,9 +79,41 @@ from the `RepetitionTime` of its BOLD sidecar.
   strictly for `sub-01` `s01e02a`, then assert `runs.tsv`, `h5_trs == bold_volumes` and physio;
   video is not fetched there. It rewrites `runs.tsv` for the smoke run only. Checks: `pytest`
   (82 tests), `ruff`, `invoke run-smoke`, `invoke verify`.
-- **Not done yet, on purpose:** real fetch (Part 2), real bundle-building steps (Part 3), the
-  player and `serve` (Part 4), the demo bundle (Part 5). To check on real data in Part 3: that h5
-  column order equals sorted atlas labels, and that physio `StartTime 0` is the first volume.
+- **Part 3 (2026-12-05):** asset pipeline. Format `0.2.0` adds the stimulus-level
+  `stim/<segment>/gaze_model.{bin,json}` (DeepGaze MR, `kind: "model"`); run-level `gaze` stays
+  measured eye tracking (none for Friends). Shared helpers: `analysis/sources.py` (input paths),
+  `analysis/bundle_paths.py` (layout, run ids, `atomic_output`); `write_brain` /
+  `write_signal_block` take `name=` so bytes go to `<name>.tmp` then are renamed, and `write_json`
+  is atomic. One module per lane (`atlas`, `parcel_labels`, `brain`, `physio`, `run_meta`,
+  `video`, `annotations`, `index`, `alignment`), looped over the selection by `pipeline.py` /
+  `pipeline_stim.py`, cleaned by `pipeline_clean.py`. Tasks `fetch-template`,
+  `fetch-parcel-labels`, `run-atlas / -brain / -physio / -video / -events / -alignment / -index`
+  and their `clean-*`, all with `--subject --season --episode --smoke`; `run` and `clean` call
+  them in the body. `run-smoke` adds a third leg: the smoke run built into a temporary bundle and
+  validated (video and events only when the mkv is on disk). Decisions and facts:
+  - One atlas per subject (`atlas/sub-XX`) from that subject's dseg; all six dsegs share the same
+    1134 labels (max 1176), and `run-atlas` checks each against `cneuromod2026_parcels.tsv`.
+  - Physprep has no sampling-rate sidecar: `physio.py` falls back to 1000 Hz, `StartTime` 0, and
+    `physio_s` equals `(volumes - 1) x TR` to 12 ms for s01e02a. `scr_recovery` events are not
+    kept. At 50 Hz the ECG trace loses its QRS shape (R peaks are kept as events): decide in Part 4.
+  - ffmpeg here is 4.4 (no `-fps_mode`): the command uses `-vsync cfr`. `scale=-2:480` would keep
+    720 wide with SAR 8:9, so the filter is `scale=trunc(oh*dar/2)*2:480,setsar=1` -> 640x480.
+    The duration check compares video streams (AAC padding stretches the container).
+    s01e02a: 97 s and 76.5 MB for the full encode; output 718.756 s vs 718.751 s source.
+  - DeepGaze `maxpeak_coord.tsv` has one row fewer than the frame count (21539 vs 21540): allowed.
+  - Alignment, sub-01 season 1 (`run-alignment --subject 01 --season 1`, 48 runs, 21 s): every
+    run `ok`; `best_lag_s` -0.5 to +1.25 s (median 0), `peak_r` 0.38 to 0.64 (median 0.49);
+    `dur_physio_bold_s` 0.012 s on every run with physio.
+    s01e02a: `best_lag_s` -0.25, `peak_r` 0.62 (the earlier ad-hoc check gave 0.75 with a
+    different regressor), bold - video -0.57 s. Sign: `best_lag_s > 0` = the video started after
+    the first volume, pinned by `test_sign_video_started_after_first_volume`.
+  - h5 column order = sorted dseg labels holds (`n_columns` check in `run-atlas`).
+  Checks: `pytest`, `ruff`, `invoke run-smoke` (with and without the smoke mkv), `invoke verify`,
+  `invoke run --subject 01 --episode s01e02a` then `validate-bundle`; a second `run` builds
+  nothing; `clean-physio` then `run` rebuilds physio only; cneuromod.all status unchanged.
+- **Not done yet, on purpose:** the player and `serve` (Part 4), the demo bundle (Part 5). Open:
+  alignment of the other five subjects, 50 Hz enough for ECG, the video budget for all 292
+  segments (about 22 GB at 77 MB each).
 
 ## Persona
 
@@ -101,14 +135,19 @@ uv run invoke fetch-timeseries                 # Install friends/timeseries; h5,
 uv run invoke fetch-physprep                   # Install friends/physprep; physio files of the selected runs only
 uv run invoke fetch-stimuli                    # Install friends.stimuli (nested); .mkv of the selected segments (guard: needs --season/--episode or --all)
 uv run invoke fetch-annotations                # Clone the public friends_annotations repo (about 530 MB)
-uv run invoke run                              # Stub (Part 3): full pipeline
-uv run invoke run --force                      # Clean everything first, then run
+uv run invoke fetch-template                   # ICBM152 T1 (nilearn) into source_data/nilearn/
+uv run invoke fetch-parcel-labels              # source_data/cneuromod2026_parcels.tsv (needs the smoke dseg)
+uv run invoke run --subject 01 --episode s01e02a  # Build the bundle for a selection (all steps, then index + validate)
+uv run invoke run --smoke                      # Only the smoke run, video cut to 60 s
+uv run invoke run --force ...                  # Clean the selection's outputs first, then run
+uv run invoke run-atlas                        # One step (also run-brain, -physio, -video, -events, -alignment, -index)
+uv run invoke clean-physio --subject 01        # Remove one step's outputs for a selection (all without flags)
 uv run invoke run-fixture                      # Regenerate tests/fixtures/bundle/ (--video re-encodes the mp4)
 uv run invoke validate-bundle --bundle PATH    # Validate a bundle; non-zero exit on problems
 uv run invoke run-smoke                        # Fixture leg, plus a real-data leg for sub-01 s01e02a when its h5 is local
 uv run invoke verify                           # Check code, config, data and docs still agree
-uv run invoke clean                            # Remove computed outputs (never tests/fixtures/)
-uv run invoke clean-source                     # Remove the cneuromod.all symlink, the annotations clone and runs/availability.tsv
+uv run invoke clean                            # Remove computed outputs, selection or all (never tests/fixtures/)
+uv run invoke clean-source                     # Remove the cneuromod.all symlink, annotations clone, nilearn assets, runs/availability.tsv
 uv run invoke clean-cneuromod                  # Remove only the symlink (never follows it)
 uv run invoke clean-annotations                # Remove only the annotations clone
 uv run invoke --list                           # Show all available tasks

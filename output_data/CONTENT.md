@@ -6,7 +6,32 @@ binaries; a format change bumps `FORMAT_VERSION`, this spec and the fixture in o
 
 ## Contents of this folder
 
-- `bundle/` — the full bundle built by the pipeline (Part 3). Ignored by git.
+- `bundle/` — the full bundle built by `invoke run` for the fetched selection. Ignored by git.
+  What the Friends pipeline puts in it (all within the format below):
+  - `atlas/sub-XX/`: one atlas per subject, from that subject's cneuromod2026 `dseg` (1134
+    parcels, 2 mm grid); `bg.png` is the ICBM152 T1 resampled to the dseg field of view at 1 mm
+    (about 3.5 MB per subject). Column `i` of `brain.bin` is the `i`-th sorted atlas label.
+  - `stim/sNNeMMx/`: `video.mp4` re-encoded from the `.mkv` (640x480 square pixels, CRF 26, one
+    keyframe per second, AAC 96k; frame 0 kept, no trimming; about 77 MB per segment);
+    `events.json` with tracks `scenes` (manual segmentation, merged by scene, location in the
+    label), `shots` (PySceneDetect cuts) and `speech` (Speech2Text sentences, label = the
+    dialogue text); `gaze_model.*` from DeepGaze MR `maxpeak_coord.tsv` (one sample per frame).
+  - `sub-XX/sNNeMMx/`: `brain.bin` (parcel timeseries z-scored per parcel within the run,
+    `dt_s` = `RepetitionTime`, about 0.55 MB), `physio.bin` (PPG, ECG, RSP, EDA from physprep,
+    1000 -> 50 Hz with `resample_poly`, events from the `_corrected` peaks when present; about
+    0.29 MB plus the events in `meta.json`; absent for runs without physprep), `meta.json`.
+- `alignment.tsv` — written by `run-alignment`, one row per run it has seen (rows are added,
+  never recomputed; `clean-alignment` removes them). Ignored by git (per-run, derived from
+  registered-access data). Columns: `subject session segment tr n_volumes`; durations
+  `bold_s` (`n_volumes x tr`), `video_s` (ffprobe of the `.mkv`), `physio_s` (samples / 1000 Hz),
+  `dur_bold_video_s`, `dur_physio_bold_s` (`physio_s - (n_volumes - 1) x tr`); the lag scan
+  `best_lag_s`, `peak_r`; `status` (`ok`, `flagged`, `inconclusive`) and `flags`. Lag scan: word
+  intervals of the transcript convolved with a double-gamma HRF, sampled at mid-TR, correlated
+  with the mean of the 30 parcels that correlate best at any lag, over -8 to +8 s in 0.25 s
+  steps. `best_lag_s > 0` means the brain responds later than `t_video = t_bold` predicts (the
+  video started after the first volume). Flags: `bold_video_gap` (more than 2 TR),
+  `physio_gap` (more than 1 s), `lag` (more than 1 TR); `peak_r < 0.3` is `inconclusive`, not a
+  failure. Empty cells mean the input was absent. Flagged runs are still built.
 - `demo/` — the compressed demo bundle (Part 5). Ignored by git until then.
 - `PROVENANCE.json` — what produced the outputs: project commit, environment, input manifest
   and output checksums. Written by `invoke run`; changes on every run, by design.

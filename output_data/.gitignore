@@ -3,6 +3,12 @@
 bundle/
 demo/
 
+# Per-run report derived from registered-access data (run-alignment).
+alignment.tsv
+
+# Interrupted writes (every output goes to <name>.tmp, then is renamed).
+*.tmp
+
 # Guard: no step writes these here, but a stray volume must never be committed.
 *.nii
 *.nii.gz

@@ -29,6 +29,23 @@ friends:
   seasons: [1, 2, 3, 4, 5, 6]         # season 7: no events, no timeseries
   annotation_tracks: [manual_segmentation, Speech2Text, TSVpyscene, DeepgazeMr]
   smoke: {subject: "01", segment: s01e02a}
+  event_tracks: [scenes, shots, speech]  # tracks of stim/<segment>/events.json
+  gaze_model: DeepgazeMr                  # annotation track behind stim/<segment>/gaze_model.*
+
+# Small public assets built from nilearn downloads by their own fetch tasks (not by
+# airoh's fetch_data: there is no single URL); see source_data/CONTENT.md.
+files:
+  parcel_labels: {output_file: source_data/cneuromod2026_parcels.tsv}
+  template_t1: {output_dir: source_data/nilearn}
+
+# Bundle building (`invoke run`); format spec in output_data/CONTENT.md.
+bundle:
+  dir: output_data/bundle
+  clip_z: 4.0
+  physio: {rate_hz: 50, channels: [PPG, ECG, RSP, EDA]}
+  video: {height: 480, crf: 26, preset: medium, gop_s: 1, audio_bitrate: 96k, smoke_seconds: 60}
+  alignment: {max_lag_tr: 1.0, min_peak_r: 0.3, max_duration_gap_tr: 2.0}
+  alignment_file: output_data/alignment.tsv
 
 # provenance records
 #
@@ -59,4 +76,17 @@ verify:
     - physprep/sub-XX/ses-YYY/func
     - ses-YYY/ses-YYY_task-sNNeMMx_timeseries
     - timeseries/timeseries/cneuromod2026/sub-XX
+    # Bundle layout patterns (spec and README) and files inside nilearn's cache / annotations.
+    - <subject>/<run>/brain.bin
+    - <subject>/<run>/physio.bin
+    - stim/<segment>/events.json
+    - stim/<segment>/video.mp4
+    - stim/<segment>/gaze_model.json
+    - atlas/<subject>
+    - atlas/<id>/parcels.json
+    - atlas/sub-XX
+    - stim/sNNeMMx
+    - sub-XX/sNNeMMx
+    - maxpeak_coord.tsv
+    - icbm152_2009/mni_icbm152_nlin_sym_09a/mni_icbm152_t1_tal_nlin_sym_09a.nii.gz
   max_tracked_bytes: 10485760

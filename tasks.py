@@ -301,6 +301,53 @@ def fetch_annotations(c, source=None):
         print(f"   {track}: {'found' if found else 'MISSING'}")
 
 
+def _asset_path(c, name):
+    entry = c.config.get("files", {})[name]
+    return Path(entry.get("output_file") or entry.get("output_dir"))
+
+
+@task
+def fetch_parcel_labels(c):
+    """
+    Write source_data/cneuromod2026_parcels.tsv (atlas_label, name, network).
+
+    Cortical names from nilearn's Schaefer 2018 (1000 parcels, 7 networks), then
+    subcortex_Tian_<n> (1001-1050) and cerebellum_Nettekoven_<n> (above 1050),
+    restricted to the labels of the smoke subject's dseg and checked against the
+    expected per-network counts. Needs that dseg (`fetch-timeseries`) and network
+    access for nilearn (cached under source_data/nilearn). No-op if present.
+    """
+    from analysis.parcel_labels import write_parcel_labels
+    from analysis.sources import dseg_path
+
+    target = _asset_path(c, "parcel_labels")
+    if target.is_file():
+        print(f"🫧 {target} already there.")
+        return
+    friends = c.config.get("friends", {})
+    subject = f"sub-{friends.get('smoke', {}).get('subject', '01')}"
+    dseg = dseg_path(_friends_root(c), subject, friends.get("parcellation", "cneuromod2026"))
+    if dseg is None:
+        print(f"🛑 No dseg for {subject}: run `invoke fetch-timeseries --subject "
+              f"{subject[4:]}` first.")
+        return
+    write_parcel_labels(target, _asset_path(c, "template_t1"), dseg_path=dseg)
+    print(f"📝 {target} written from {dseg.name}")
+
+
+@task
+def fetch_template(c):
+    """
+    Download the ICBM152 2009 T1 template (nilearn) into source_data/nilearn/.
+
+    The symmetric 09a template, used only as the atlas background under an
+    asymmetric 09c parcellation: a cosmetic mismatch. No-op if cached.
+    """
+    from analysis.parcel_labels import fetch_template as fetch_icbm152
+
+    print(f"📥 template T1: {fetch_icbm152(_asset_path(c, 'template_t1'))}")
+
+
 @task(help={
     **_SELECTION_HELP,
     "source": "Existing cneuromod.all checkout to symlink.",
@@ -328,6 +375,8 @@ def fetch(c, subject=None, season=None, episode=None, source=None,
     fetch_physprep(c, subject=subject, season=season, episode=episode, strict=strict)
     fetch_stimuli(c, subject=subject, season=season, episode=episode, all_=all_, strict=strict)
     fetch_annotations(c, source=annotations_source)
+    fetch_template(c)
+    fetch_parcel_labels(c)
 
     runs = _selected_runs(c, subject, season, episode)
     rows = availability_rows(
@@ -344,21 +393,160 @@ def fetch(c, subject=None, season=None, episode=None, source=None,
 # --------------------------------------------------------------------------- #
 # Pipeline
 # --------------------------------------------------------------------------- #
-@task(help={"force": "Delete every computed output first, then run from scratch."})
-def run(c, force=False):
-    """
-    Full pipeline (stub: Part 3 adds the bundle-building steps).
+def _settings(c, smoke=False, bundle=None):
+    """The steps' settings from invoke.yaml (bundle dir overridable for run-smoke)."""
+    from analysis.pipeline import Settings
 
-    Does not call `run-fixture`: the fixture is a tracked test asset, not a
-    computed output.
+    friends, cfg = c.config.get("friends", {}), c.config.get("bundle", {})
+    return Settings(
+        bundle=Path(bundle or cfg.get("dir", "output_data/bundle")),
+        friends_root=_friends_root(c), annotations_root=_annotations_dir(c),
+        parcellation=friends.get("parcellation", "cneuromod2026"),
+        labels_tsv=_asset_path(c, "parcel_labels"),
+        template_dir=_asset_path(c, "template_t1"),
+        alignment_file=Path(cfg.get("alignment_file", "output_data/alignment.tsv")),
+        clip_z=float(cfg.get("clip_z", 4.0)), physio=dict(cfg.get("physio", {})),
+        video=dict(cfg.get("video", {})), alignment=dict(cfg.get("alignment", {})),
+        event_tracks=tuple(friends.get("event_tracks", ("scenes", "shots", "speech"))),
+        gaze_track=friends.get("gaze_model", "DeepgazeMr"), smoke=smoke,
+    )
+
+
+def _step_runs(c, subject=None, season=None, episode=None, smoke=False):
+    """Selected runs (--smoke = the friends.smoke subject and segment) and their run ids."""
+    from analysis.bundle_paths import run_ids
+
+    if smoke:
+        smoke_cfg = c.config.get("friends", {}).get("smoke", {})
+        subject, season, episode = smoke_cfg["subject"], None, smoke_cfg["segment"]
+    runs = _selected_runs(c, subject, season, episode)
+    return runs, run_ids(runs)
+
+
+_STEP_HELP = {**_SELECTION_HELP,
+              "smoke": "Only the friends.smoke run (sub-01 s01e02a), video cut to 60 s."}
+
+
+def _report(counts, step):
+    print(f"✅ {counts.line(step)}")
+    return counts
+
+
+@task(help=_STEP_HELP)
+def run_atlas(c, subject=None, season=None, episode=None, smoke=False, bundle=None):
+    """
+    Build atlas/<subject>/ (labels.png, bg.png, parcels.json) from each subject's dseg.
+    """
+    from analysis.pipeline import atlas_step
+
+    runs, _ = _step_runs(c, subject, season, episode, smoke)
+    subjects = sorted({run.subject for run in runs})
+    return _report(atlas_step(_settings(c, smoke, bundle), subjects), "run-atlas")
+
+
+@task(help=_STEP_HELP)
+def run_brain(c, subject=None, season=None, episode=None, smoke=False, bundle=None):
+    """
+    Build <subject>/<run>/brain.bin: z-scored parcel timeseries on acquisition time.
+    """
+    from analysis.pipeline import brain_step
+
+    runs, ids = _step_runs(c, subject, season, episode, smoke)
+    return _report(brain_step(_settings(c, smoke, bundle), runs, ids), "run-brain")
+
+
+@task(help=_STEP_HELP)
+def run_physio(c, subject=None, season=None, episode=None, smoke=False, bundle=None):
+    """
+    Build <subject>/<run>/physio.bin (PPG ECG RSP EDA at 50 Hz, QC, peak events).
+    """
+    from analysis.pipeline import physio_step
+
+    runs, ids = _step_runs(c, subject, season, episode, smoke)
+    return _report(physio_step(_settings(c, smoke, bundle), runs, ids), "run-physio")
+
+
+@task(help=_STEP_HELP)
+def run_video(c, subject=None, season=None, episode=None, smoke=False, bundle=None):
+    """
+    Encode stim/<segment>/video.mp4 (640x480 H.264) for segments whose mkv is on disk.
+    """
+    from analysis.pipeline import video_step
+    from analysis.selection import segments_of
+
+    runs, _ = _step_runs(c, subject, season, episode, smoke)
+    return _report(video_step(_settings(c, smoke, bundle), segments_of(runs)), "run-video")
+
+
+@task(help=_STEP_HELP)
+def run_events(c, subject=None, season=None, episode=None, smoke=False, bundle=None):
+    """
+    Build stim/<segment>/events.json and gaze_model.* (needs video.mp4).
+    """
+    from analysis.pipeline_stim import events_step
+    from analysis.selection import segments_of
+
+    runs, _ = _step_runs(c, subject, season, episode, smoke)
+    return _report(events_step(_settings(c, smoke, bundle), segments_of(runs)), "run-events")
+
+
+@task(help={**_STEP_HELP, "strict": "Exit 1 if any run is flagged."})
+def run_alignment(c, subject=None, season=None, episode=None, smoke=False, strict=False):
+    """
+    Add the selected runs to output_data/alignment.tsv (durations, speech-BOLD lag).
+    """
+    from analysis.fetch_friends import read_tsv
+    from analysis.pipeline_stim import alignment_step
+
+    settings = _settings(c, smoke)
+    runs, _ = _step_runs(c, subject, season, episode, smoke)
+    counts = _report(alignment_step(settings, runs), "run-alignment")
+    if strict and settings.alignment_file.is_file():
+        wanted = {(r.subject, r.session, r.segment) for r in runs}
+        flagged = [row for row in read_tsv(settings.alignment_file)
+                   if (row["subject"], row["session"], row["segment"]) in wanted
+                   and row["status"] == "flagged"]
+        if flagged:
+            print(f"❌ --strict: {len(flagged)} flagged run(s)")
+            sys.exit(1)
+    return counts
+
+
+@task(help={"bundle": "Bundle directory (default: bundle.dir in invoke.yaml)."})
+def run_index(c, bundle=None):
+    """
+    Rewrite index.json from the bundle on disk, then validate the whole bundle.
+    """
+    from analysis.pipeline_stim import index_step
+
+    problems = index_step(_settings(c, bundle=bundle))
+    for problem in problems:
+        print(f"PROBLEM: {problem}")
+    if problems:
+        sys.exit(1)
+    print("✅ run-index: index.json written, bundle valid.")
+
+
+@task(help={**_STEP_HELP, "force": "Clean the selection's outputs first, then run."})
+def run(c, subject=None, season=None, episode=None, smoke=False, force=False):
+    """
+    Full pipeline: atlas, brain, physio, video, events, alignment, index.
+
+    Steps are called in the body (not pre=), so the flags reach each of them.
+    Does not call `run-fixture`: the fixture is a tracked test asset.
     """
     from airoh.provenance import record_run
 
+    selection = {"subject": subject, "season": season, "episode": episode, "smoke": smoke}
     if force:
-        print("--force: removing every computed output before running")
-        clean(c)
-    print("TODO: no pipeline steps yet (Part 3 adds them).")
-    record_run(c, tasks="")
+        print("--force: removing the selection's outputs before running")
+        clean(c, subject=subject, season=season, episode=episode, smoke=smoke)
+    for step in (run_atlas, run_brain, run_physio, run_video, run_events):
+        step(c, **selection)
+    run_alignment(c, **selection)
+    run_index(c)
+    record_run(c, tasks="run-atlas run-brain run-physio run-video run-events "
+                        "run-alignment run-index")
 
 
 @task(help={"video": "Also re-encode the two fixture videos (depends on the ffmpeg build)."})
@@ -395,8 +583,12 @@ def validate_bundle(c, bundle):
 @task
 def run_smoke(c):
     """
-    Smoke test: build the fixture into a temp dir, validate it, and compare it
-    byte for byte with the committed one (video.mp4 excluded).
+    Smoke test: fixture leg, then a real-data leg when sub-01's h5 is local.
+
+    Fixture leg: rebuild the fixture into a temp dir, validate it and compare it
+    byte for byte with the committed one (video.mp4 excluded). Real-data leg:
+    check the fetched smoke run, then build it (run --smoke) into a temp bundle
+    and validate it; video and events only when the smoke mkv is on disk.
     """
     import tempfile
 
@@ -475,7 +667,40 @@ def _smoke_real_data(c):
         print(f"PROBLEM: {problem}")
     if problems:
         sys.exit(1)
+    _smoke_bundle(c)
     print("Real-data leg complete.")
+
+
+def _smoke_bundle(c):
+    """Build the smoke run into a temporary bundle (alignment row included) and validate it.
+
+    Without the smoke segment's mkv, only atlas, brain and physio are built and checked.
+    """
+    import tempfile
+
+    from analysis.fetch_friends import read_tsv, video_present
+    from analysis.pipeline_stim import alignment_step, index_step
+
+    segment = c.config.get("friends", {})["smoke"]["segment"]
+    has_video = video_present(_friends_root(c), segment)
+    with tempfile.TemporaryDirectory() as tmp:
+        steps = [run_atlas, run_brain, run_physio] + ([run_video, run_events] if has_video else [])
+        built = [step(c, smoke=True, bundle=tmp) for step in steps]
+        settings = _settings(c, smoke=True, bundle=tmp)
+        settings.alignment_file = Path(tmp) / "alignment.tsv"
+        alignment_step(settings, _step_runs(c, smoke=True)[0])
+        rows = read_tsv(settings.alignment_file) if settings.alignment_file.is_file() else []
+        problems = [f"{step.__name__}: nothing built" for step, counts in zip(steps, built)
+                    if counts.built == 0] + index_step(settings)
+        problems += [f"alignment {row['segment']}: {row['status']} {row['flags']}"
+                     for row in rows if row["status"] != "ok"]
+    if not has_video:
+        print(f"   no mkv for {segment}: video, events and gaze_model not built or checked.")
+    for problem in problems:
+        print(f"PROBLEM: {problem}")
+    if problems:
+        sys.exit(1)
+    print("Smoke bundle built and valid.")
 
 
 @task(help={
@@ -497,12 +722,119 @@ def verify(c, skip=None, strict=False):
 # --------------------------------------------------------------------------- #
 # Clean
 # --------------------------------------------------------------------------- #
+def _clean_selection(c, subject, season, episode, smoke):
+    """(runs, ids) for a selection, or (None, None) for "everything" (no flags)."""
+    if not (subject or season or episode or smoke):
+        return None, None
+    return _step_runs(c, subject, season, episode, smoke)
+
+
+def _bundle_dir(c):
+    return Path(c.config.get("bundle", {}).get("dir", "output_data/bundle"))
+
+
+@task(help=_STEP_HELP)
+def clean_atlas(c, subject=None, season=None, episode=None, smoke=False):
+    """
+    Remove atlas/<subject>/ for the selection (all atlases without flags).
+    """
+    from analysis.pipeline_clean import clean_atlas as remove
+
+    runs, _ = _clean_selection(c, subject, season, episode, smoke)
+    subjects = None if runs is None else sorted({run.subject for run in runs})
+    print(f"🧹 clean-atlas: {remove(_bundle_dir(c), subjects)} removed")
+
+
+def _clean_lane(c, lane, filename, selection):
+    from analysis.pipeline_clean import clean_lane
+
+    runs, ids = _clean_selection(c, *selection)
+    print(f"🧹 clean-{lane}: {clean_lane(_bundle_dir(c), lane, filename, runs, ids)} removed")
+
+
+@task(help=_STEP_HELP)
+def clean_brain(c, subject=None, season=None, episode=None, smoke=False):
+    """
+    Remove brain.bin and its meta.json entry for the selection.
+    """
+    _clean_lane(c, "brain", "brain.bin", (subject, season, episode, smoke))
+
+
+@task(help=_STEP_HELP)
+def clean_physio(c, subject=None, season=None, episode=None, smoke=False):
+    """
+    Remove physio.bin and the `physio` key of meta.json for the selection.
+    """
+    _clean_lane(c, "physio", "physio.bin", (subject, season, episode, smoke))
+
+
+def _clean_segments(c, selection):
+    from analysis.selection import segments_of
+
+    runs, _ = _clean_selection(c, *selection)
+    return None if runs is None else segments_of(runs)
+
+
+@task(help=_STEP_HELP)
+def clean_video(c, subject=None, season=None, episode=None, smoke=False):
+    """
+    Remove stim/<segment>/video.mp4 for the selection's segments.
+    """
+    from analysis.pipeline_clean import clean_video as remove
+
+    segments = _clean_segments(c, (subject, season, episode, smoke))
+    print(f"🧹 clean-video: {remove(_bundle_dir(c), segments)} removed")
+
+
+@task(help=_STEP_HELP)
+def clean_events(c, subject=None, season=None, episode=None, smoke=False):
+    """
+    Remove events.json and gaze_model.* for the selection's segments.
+    """
+    from analysis.pipeline_clean import clean_events as remove
+
+    segments = _clean_segments(c, (subject, season, episode, smoke))
+    print(f"🧹 clean-events: {remove(_bundle_dir(c), segments)} segment(s) cleaned")
+
+
+@task(help=_STEP_HELP)
+def clean_alignment(c, subject=None, season=None, episode=None, smoke=False):
+    """
+    Remove the selection's rows from alignment.tsv (the whole file without flags).
+    """
+    from analysis.pipeline_clean import clean_alignment as remove
+
+    runs, _ = _clean_selection(c, subject, season, episode, smoke)
+    path = Path(c.config.get("bundle", {}).get("alignment_file", "output_data/alignment.tsv"))
+    print(f"🧹 clean-alignment: {remove(path, runs)} row(s) removed")
+
+
 @task
-def clean(c):
+def clean_index(c):
     """
-    Remove all computed outputs (stub). Never touches tests/fixtures/.
+    Remove index.json (rewritten by every run-index).
     """
-    print("TODO: no outputs to clean yet (Part 3 adds them).")
+    from analysis.pipeline_clean import clean_index as remove
+
+    print(f"🧹 clean-index: {remove(_bundle_dir(c))} removed")
+
+
+@task(help=_STEP_HELP)
+def clean(c, subject=None, season=None, episode=None, smoke=False):
+    """
+    Remove computed outputs (the selection's, or all of them without flags).
+
+    Never touches tests/fixtures/ or source_data/.
+    """
+    from analysis.pipeline_clean import prune_empty
+
+    selection = {"subject": subject, "season": season, "episode": episode, "smoke": smoke}
+    for step in (clean_atlas, clean_brain, clean_physio, clean_video, clean_events,
+                 clean_alignment):
+        step(c, **selection)
+    clean_index(c)
+    if _bundle_dir(c).is_dir():
+        prune_empty(_bundle_dir(c))
 
 
 def _remove_source(c, name, is_clone):
@@ -532,11 +864,15 @@ def clean_annotations(c):
 @task
 def clean_source(c):
     """
-    Remove all downloaded source data: both datasets and the derived listings.
+    Remove all downloaded source data: datasets, nilearn assets, derived listings.
 
     Never drops or removes anything inside the shared cneuromod.all checkout.
     """
+    import shutil
+
     clean_cneuromod(c)
     clean_annotations(c)
+    _asset_path(c, "parcel_labels").unlink(missing_ok=True)
+    shutil.rmtree(_asset_path(c, "template_t1"), ignore_errors=True)
     for listing in (_runs_tsv(c), _availability_tsv(c)):
         listing.unlink(missing_ok=True)

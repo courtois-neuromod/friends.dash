@@ -2,6 +2,10 @@
 cneuromod.all
 friends_annotations
 
+# Public nilearn assets, fetched once by fetch-template / fetch-parcel-labels.
+nilearn/
+cneuromod2026_parcels.tsv
+
 # Derived by `invoke fetch`, regenerated each time.
 runs.tsv
 availability.tsv

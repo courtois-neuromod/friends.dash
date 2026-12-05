@@ -1,34 +1,102 @@
 {
-  "command": "/home/pbellec/git/friends.dash/.venv/bin/invoke run",
+  "command": "/home/pbellec/git/friends.dash/.venv/bin/invoke run --subject 01 --episode s01e02a",
   "environment": {
     "lockfiles": {
-      "uv.lock": "a3a8f761fcf1bb32ed74455b0feefad3331d239940e2ca0d6547c84828359ade"
+      "uv.lock": "56b7a88df24917022e0bc77a354ba44a4d501963151dd4379391f28ebf6efe64"
     },
     "packages": {
       "airoh": "0.6.0",
+      "brainsprite": "0.15.2.dev23+gab16f74ca",
+      "h5py": "3.16.0",
       "invoke": "3.0.3",
+      "nibabel": "5.5.0",
+      "nilearn": "0.14.1",
       "numpy": "2.4.4",
+      "pandas": "3.1.2",
       "pillow": "12.2.0",
       "pytest": "9.2.0",
-      "ruff": "0.17.6"
+      "ruff": "0.17.6",
+      "scipy": "1.18.1"
     },
     "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
     "python": "3.14.0"
   },
   "inputs": {
-    "assets": {},
+    "assets": {
+      "cneuromod_all": {
+        "commit": "0e3a8f6f6ea134c16060486de485848e1931c24d",
+        "resolved_path": "/home/pbellec/git/cneuromod.all",
+        "sha256": null
+      },
+      "friends_annotations": {
+        "commit": "3e5f108b913f1843fb58b543883f66a50d9a90ae",
+        "resolved_path": "/home/pbellec/git/friends.dash/source_data/friends_annotations",
+        "sha256": null
+      }
+    },
     "manifest_file": "source_data/MANIFEST.json",
-    "manifest_sha256": "3ae89b8110544998beacd3b62c27e7ae4ab2a359b8c4164a29d4eaa35ce7eb93"
+    "manifest_sha256": "ea8fc24ee59dc3c3f80ba472b2c68cc4feeefd7fbbcb696fd8962276608069fc"
   },
-  "outputs": {},
-  "recorded_at": "2026-12-05T15:24:28+00:00",
+  "outputs": {
+    "alignment.tsv": {
+      "sha256": "82e19e1da16cac8e85bbcf79a880f7b0f5d0895196520b55f43a02a9183b3bbd",
+      "size_bytes": 214
+    },
+    "bundle/atlas/sub-01/bg.png": {
+      "sha256": "c638f5a513feb534156f0c2b7e511c5d6bfd38c9c63af74ca731d276a4cbd650",
+      "size_bytes": 3460191
+    },
+    "bundle/atlas/sub-01/labels.png": {
+      "sha256": "538e486143751341b5a277588883ef9bdc63c25e40c2f2c6b7337052d7179332",
+      "size_bytes": 135930
+    },
+    "bundle/atlas/sub-01/parcels.json": {
+      "sha256": "000e2de1e6e3ba4acc8da0a3a8dd9194ae42fb59907e21ceaf8bb45807332027",
+      "size_bytes": 193511
+    },
+    "bundle/index.json": {
+      "sha256": "1b1952a088185a792ab850f7917c3c85a39201700d6620b5bb8ea7775b35c0e6",
+      "size_bytes": 822
+    },
+    "bundle/stim/s01e02a/events.json": {
+      "sha256": "bed668c70a0da7877f9eed77bff6a407870371258804941f6f9ff061ec0fd18f",
+      "size_bytes": 42964
+    },
+    "bundle/stim/s01e02a/gaze_model.bin": {
+      "sha256": "3153f605c90f82774fd2f8d33af6eb31f5d3db4da6057467830dce32618b86fb",
+      "size_bytes": 129234
+    },
+    "bundle/stim/s01e02a/gaze_model.json": {
+      "sha256": "1a4141a03103cdd44f837a60262486ab147cbce29089a940719c4a2a3a9d2c8e",
+      "size_bytes": 503
+    },
+    "bundle/stim/s01e02a/video.mp4": {
+      "sha256": "d67acd42b994e7c38df746b5eb3d52ae8935c5c980c83360d5008e8e1d29179a",
+      "size_bytes": 76539829
+    },
+    "bundle/sub-01/s01e02a/brain.bin": {
+      "sha256": "e3f35107ee74f716cf899da454a666314c984a26dfad7c64bd9c5715b70a497e",
+      "size_bytes": 546588
+    },
+    "bundle/sub-01/s01e02a/meta.json": {
+      "sha256": "eb46bc8306c471f0fa7e1a60db5ee9ff6b7c1555c95e9c328f197b46e3e462b5",
+      "size_bytes": 27487
+    },
+    "bundle/sub-01/s01e02a/physio.bin": {
+      "sha256": "cd5f2e867682fc319e499d693efc5a08fbf114716247b755059dbb927c8eb7ce",
+      "size_bytes": 286688
+    }
+  },
+  "recorded_at": "2026-12-05T19:28:41+00:00",
   "repository": {
     "branch": "main",
-    "commit": "f3ea225a62851ad7eb4b53c3953f91d45e1cb897",
+    "commit": "ff56277284588cfe9747fe2dad7039e85da96c67",
     "dirty": true,
-    "remote": null,
+    "remote": "git@github.com:courtois-neuromod/friends.dash.git",
     "toplevel": "/home/pbellec/git/friends.dash"
   },
   "schema": "airoh/provenance/1",
-  "tasks": null
+  "tasks": [
+    "run-atlas run-brain run-physio run-video run-events run-alignment run-index"
+  ]
 }
