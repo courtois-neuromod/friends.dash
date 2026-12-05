@@ -1,0 +1,124 @@
+{
+ "duration_s": 15.0,
+ "tracks": [
+  {
+   "events": [
+    {
+     "duration_s": 1.0,
+     "label": "Scene 5 \u00b7 outside",
+     "onset_s": 0.0
+    },
+    {
+     "duration_s": 14.0,
+     "label": "Scene 6 \u00b7 coffee shop",
+     "onset_s": 1.0
+    }
+   ],
+   "id": "scenes",
+   "kind": "interval",
+   "label": "Scenes"
+  },
+  {
+   "events": [
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 0.9695
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 1.55225
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 2.213
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 3.474
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 4.09125
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 4.69125
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 5.64775
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 6.36075
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 7.50875
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 8.874
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 9.64775
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 11.24775
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 11.9175
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 12.387
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 13.02175
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 13.2565
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 13.5695
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 13.95225
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 14.587
+    }
+   ],
+   "id": "shots",
+   "kind": "point",
+   "label": "Shot cuts"
+  }
+ ]
+}

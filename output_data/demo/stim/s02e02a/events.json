@@ -1,0 +1,99 @@
+{
+ "duration_s": 15.0,
+ "tracks": [
+  {
+   "events": [
+    {
+     "duration_s": 0.75,
+     "label": "Scene 4 \u00b7 outside",
+     "onset_s": 0.0
+    },
+    {
+     "duration_s": 14.25,
+     "label": "Scene 5 \u00b7 coffee shop",
+     "onset_s": 0.75
+    }
+   ],
+   "id": "scenes",
+   "kind": "interval",
+   "label": "Scenes"
+  },
+  {
+   "events": [
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 1.5415
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 5.3955
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 5.9045
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 7.97325
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 8.699
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 9.13275
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 9.34125
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 10.3925
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 11.20175
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 11.48525
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 12.695
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 12.94525
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 13.91275
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 14.647
+    }
+   ],
+   "id": "shots",
+   "kind": "point",
+   "label": "Shot cuts"
+  }
+ ]
+}

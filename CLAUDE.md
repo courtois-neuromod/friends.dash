@@ -9,7 +9,7 @@ sessions: video, parcellated BOLD, physiology, gaze and annotations on one clock
 [`airoh`](https://pypi.org/project/airoh/) project (an [`invoke`](https://www.pyinvoke.org/)
 pipeline). All inputs are registered-access CNeuroMod data.
 
-**Status (Parts 0 to 5 done; the demo itself awaits review before it is committed):** the bundle
+**Status (Parts 0 to 5 done):** the bundle
 format (`0.3.0`), its validator and a small synthetic fixture exist; `fetch` retrieves everything
 for a selection (cneuromod.all link, run list, parcel timeseries, physio, video, annotations,
 nilearn template and parcel names); `run` builds the bundle for a selection under
@@ -172,10 +172,10 @@ from the `RepetitionTime` of its BOLD sidecar.
   - Demo HR row reads 62 to 76 bpm at `time_scale` 4 (PPG peaks, real-time intervals).
   Checks: `pytest` (217 tests), `ruff`, `invoke run-smoke`, `invoke verify`,
   `validate-bundle` on the demo, headless Chrome on `serve --demo` and on a 2x fixture copy.
-- **Not done yet, on purpose:** committing `output_data/demo/` (it is still gitignored: it
-  publishes sub-03 data and blurred footage, so it waits for an explicit go-ahead after the
-  clips are reviewed), cneuromod.dash integration (Part 6). Open: alignment of the other four
-  subjects, the video budget for all 292 segments (about 22 GB at 77 MB each).
+  The demo is tracked in git (`output_data/demo/`, go-ahead from Lune on 2026-12-05 after
+  reviewing the clips); `output_data/.gitignore` no longer ignores it.
+- **Not done yet, on purpose:** cneuromod.dash integration (Part 6). Open: alignment of the
+  other four subjects, the video budget for all 292 segments (about 22 GB at 77 MB each).
 
 ## Persona
 

@@ -1,0 +1,104 @@
+{
+ "duration_s": 15.0,
+ "tracks": [
+  {
+   "events": [
+    {
+     "duration_s": 15.0,
+     "label": "Scene 5 \u00b7 apartment (Monica & Rachel)",
+     "onset_s": 0.0
+    }
+   ],
+   "id": "scenes",
+   "kind": "interval",
+   "label": "Scenes"
+  },
+  {
+   "events": [
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 0.03525
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 1.203
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 2.91325
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 3.85575
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 5.299
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 6.784
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 7.126
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 7.71825
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 8.69425
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 8.8945
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 9.08625
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 9.5785
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 10.613
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 11.6975
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 12.9655
+    },
+    {
+     "duration_s": 0.0,
+     "label": "cut",
+     "onset_s": 14.3585
+    }
+   ],
+   "id": "shots",
+   "kind": "point",
+   "label": "Shot cuts"
+  }
+ ]
+}

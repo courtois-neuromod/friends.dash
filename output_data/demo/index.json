@@ -1,0 +1,215 @@
+{
+ "format_version": "0.3.0",
+ "kind": "demo",
+ "runs": [
+  {
+   "lanes": {
+    "brain": true,
+    "gaze": false,
+    "physio": true
+   },
+   "path": "sub-03/s01e02a",
+   "run": "s01e02a",
+   "segment": "s01e02a",
+   "session": "ses-001",
+   "subject": "sub-03"
+  },
+  {
+   "lanes": {
+    "brain": true,
+    "gaze": false,
+    "physio": true
+   },
+   "path": "sub-03/s02e02a",
+   "run": "s02e02a",
+   "segment": "s02e02a",
+   "session": "ses-014",
+   "subject": "sub-03"
+  },
+  {
+   "lanes": {
+    "brain": true,
+    "gaze": false,
+    "physio": true
+   },
+   "path": "sub-03/s03e02a",
+   "run": "s03e02a",
+   "segment": "s03e02a",
+   "session": "ses-028",
+   "subject": "sub-03"
+  },
+  {
+   "lanes": {
+    "brain": true,
+    "gaze": false,
+    "physio": true
+   },
+   "path": "sub-03/s04e02a",
+   "run": "s04e02a",
+   "segment": "s04e02a",
+   "session": "ses-040",
+   "subject": "sub-03"
+  },
+  {
+   "lanes": {
+    "brain": true,
+    "gaze": false,
+    "physio": true
+   },
+   "path": "sub-03/s05e02a",
+   "run": "s05e02a",
+   "segment": "s05e02a",
+   "session": "ses-053",
+   "subject": "sub-03"
+  },
+  {
+   "lanes": {
+    "brain": true,
+    "gaze": false,
+    "physio": true
+   },
+   "path": "sub-03/s06e02a",
+   "run": "s06e02a",
+   "segment": "s06e02a",
+   "session": "ses-070",
+   "subject": "sub-03"
+  }
+ ],
+ "seasons": [
+  {
+   "id": "s01",
+   "label": "Season 1",
+   "segments": [
+    "s01e02a"
+   ]
+  },
+  {
+   "id": "s02",
+   "label": "Season 2",
+   "segments": [
+    "s02e02a"
+   ]
+  },
+  {
+   "id": "s03",
+   "label": "Season 3",
+   "segments": [
+    "s03e02a"
+   ]
+  },
+  {
+   "id": "s04",
+   "label": "Season 4",
+   "segments": [
+    "s04e02a"
+   ]
+  },
+  {
+   "id": "s05",
+   "label": "Season 5",
+   "segments": [
+    "s05e02a"
+   ]
+  },
+  {
+   "id": "s06",
+   "label": "Season 6",
+   "segments": [
+    "s06e02a"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "duration_s": 15.0,
+   "events": "stim/s01e02a/events.json",
+   "fps": 30.0,
+   "gaze_model": "stim/s01e02a/gaze_model.json",
+   "has_audio": false,
+   "height": 240,
+   "id": "s01e02a",
+   "label": "Episode 2, part a",
+   "season": "s01",
+   "source_start_s": 197.0,
+   "video": "stim/s01e02a/video.mp4",
+   "width": 320
+  },
+  {
+   "duration_s": 15.0,
+   "events": "stim/s02e02a/events.json",
+   "fps": 30.0,
+   "gaze_model": "stim/s02e02a/gaze_model.json",
+   "has_audio": false,
+   "height": 240,
+   "id": "s02e02a",
+   "label": "Episode 2, part a",
+   "season": "s02",
+   "source_start_s": 120.0,
+   "video": "stim/s02e02a/video.mp4",
+   "width": 320
+  },
+  {
+   "duration_s": 15.0,
+   "events": "stim/s03e02a/events.json",
+   "fps": 30.0,
+   "gaze_model": "stim/s03e02a/gaze_model.json",
+   "has_audio": false,
+   "height": 240,
+   "id": "s03e02a",
+   "label": "Episode 2, part a",
+   "season": "s03",
+   "source_start_s": 560.0,
+   "video": "stim/s03e02a/video.mp4",
+   "width": 320
+  },
+  {
+   "duration_s": 15.0,
+   "events": "stim/s04e02a/events.json",
+   "fps": 30.0,
+   "gaze_model": "stim/s04e02a/gaze_model.json",
+   "has_audio": false,
+   "height": 240,
+   "id": "s04e02a",
+   "label": "Episode 2, part a",
+   "season": "s04",
+   "source_start_s": 215.0,
+   "video": "stim/s04e02a/video.mp4",
+   "width": 320
+  },
+  {
+   "duration_s": 15.0,
+   "events": "stim/s05e02a/events.json",
+   "fps": 30.0,
+   "gaze_model": "stim/s05e02a/gaze_model.json",
+   "has_audio": false,
+   "height": 240,
+   "id": "s05e02a",
+   "label": "Episode 2, part a",
+   "season": "s05",
+   "source_start_s": 422.0,
+   "video": "stim/s05e02a/video.mp4",
+   "width": 320
+  },
+  {
+   "duration_s": 15.0,
+   "events": "stim/s06e02a/events.json",
+   "fps": 30.0,
+   "gaze_model": "stim/s06e02a/gaze_model.json",
+   "has_audio": false,
+   "height": 240,
+   "id": "s06e02a",
+   "label": "Episode 2, part a",
+   "season": "s06",
+   "source_start_s": 142.0,
+   "video": "stim/s06e02a/video.mp4",
+   "width": 320
+  }
+ ],
+ "subjects": [
+  {
+   "atlas": "atlas/sub-03",
+   "id": "sub-03"
+  }
+ ],
+ "time_scale": 4
+}

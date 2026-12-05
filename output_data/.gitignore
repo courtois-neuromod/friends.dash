@@ -1,7 +1,6 @@
-# The full bundle and the demo bundle are built by the pipeline (the demo becomes
-# tracked in Part 5).
+# The full bundle is built by the pipeline from registered-access data: never tracked.
+# demo/ (the small public demo bundle, `invoke run-demo`) IS tracked.
 bundle/
-demo/
 
 # The built player (rebuilt from player/ by `serve` and `run-player`).
 player/
