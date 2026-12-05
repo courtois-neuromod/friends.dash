@@ -7,6 +7,7 @@ A format change bumps FORMAT_VERSION, the spec and the fixture in one commit.
 
 import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -35,9 +36,16 @@ def _round_floats(obj):
 
 
 def write_json(path, obj):
-    """Write JSON with sorted keys, rounded floats and a trailing newline."""
+    """Write JSON with sorted keys, rounded floats and a trailing newline.
+
+    Written to `<name>.tmp` then renamed, so an interrupted write never leaves a file that
+    looks complete.
+    """
     text = json.dumps(_round_floats(obj), sort_keys=True, indent=1, allow_nan=False)
-    Path(path).write_text(text + "\n")
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text + "\n")
+    os.replace(tmp, path)
 
 
 def _stable(value):
@@ -57,14 +65,18 @@ def quantize_brain(z, clip_z=DEFAULT_CLIP_Z):
     return q.astype(BRAIN_DTYPE), scale
 
 
-def write_brain(path, z, start_s, dt_s, clip_z=DEFAULT_CLIP_Z):
-    """Write brain.bin frame-major and return its meta.json `brain` descriptor."""
+def write_brain(path, z, start_s, dt_s, clip_z=DEFAULT_CLIP_Z, name=None):
+    """Write brain.bin frame-major and return its meta.json `brain` descriptor.
+
+    `name` is the file name recorded in the descriptor (default: the name of `path`); pass the
+    final name when `path` is a temporary file renamed afterwards.
+    """
     if not dt_s > 0:
         raise ValueError(f"dt_s must be positive, got {dt_s!r}")
     q, scale = quantize_brain(z, clip_z)
     Path(path).write_bytes(q.astype("<i1").tobytes())
     return {
-        "file": Path(path).name,
+        "file": name or Path(path).name,
         "dtype": BRAIN_DTYPE,
         "n_frames": int(q.shape[0]),
         "n_parcels": int(q.shape[1]),
@@ -98,11 +110,12 @@ def _channel_scaling(values, scale, offset):
     return scale, _stable((low + high) / 2)
 
 
-def write_signal_block(path, channels, start_s, rate_hz):
+def write_signal_block(path, channels, start_s, rate_hz, name=None):
     """Write a planar int16 block and return its descriptor.
 
     `channels` is a list of dicts: name, unit, values, and optionally scale, offset
     (auto-fitted when scale is absent) and any extra keys (e.g. qc) copied to the descriptor.
+    `name` is the file name recorded in the descriptor, as in `write_brain`.
     """
     n_samples = len(channels[0]["values"])
     planes, entries = [], []
@@ -117,7 +130,7 @@ def write_signal_block(path, channels, start_s, rate_hz):
         entries.append({**extra, "scale": scale, "offset": offset})
     Path(path).write_bytes(np.concatenate(planes).tobytes())
     return {
-        "file": Path(path).name,
+        "file": name or Path(path).name,
         "dtype": SIGNAL_DTYPE,
         "n_samples": n_samples,
         "start_s": float(start_s),
