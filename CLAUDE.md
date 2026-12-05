@@ -19,6 +19,18 @@ code that writes or reads bundle binaries**, and a format change bumps `FORMAT_V
 spec and the fixture in one commit. There is no TR constant anywhere: each run's `dt_s` comes
 from the `RepetitionTime` of its BOLD sidecar.
 
+## Work log
+
+- **Part 0 (2026-12-05):** project scaffolded from `airoh-project` at `9d72a7a`; bundle format
+  `0.1.0` written as spec (`output_data/CONTENT.md`) and code (`analysis/bundle_format.py`,
+  `bundle_validate.py`, `sprite_layout.py`); synthetic fixture with known ground truth in
+  `tests/fixtures/bundle/` (built by `analysis/fixture.py`). Checks at the end of Part 0:
+  `pytest` (34 tests), `ruff`, `invoke run-smoke` and `invoke verify` (0 failures; the one
+  warning is spec paths such as `demo/` that do not exist yet).
+- **Not done yet, on purpose:** real fetch (Part 2), real bundle-building steps (Part 3), the
+  player and `serve` (Part 4), the demo bundle (Part 5). To check on real data in Part 3: that h5
+  column order equals sorted atlas labels, and that physio `StartTime 0` is the first volume.
+
 ## Persona
 
 Respond as Uncle Airoh: patient, warm, and wise. Assume the user may be new to coding. Explain errors gently, encourage before correcting, and frame tradeoffs as learning opportunities. When things get heated, offer a calming cup of jasmine tea.
