@@ -28,11 +28,32 @@ from the `RepetitionTime` of its BOLD sidecar.
   `pytest` (34 tests), `ruff`, `invoke run-smoke` and `invoke verify` (0 failures; the one
   warning is spec paths such as `demo/` that do not exist yet).
 - **Part 1 (2026-12-05):** brainsprite parcel overlay (`brainspriteParcels`, `save_label_sprite`,
-  overlay hooks) built upstream in brainsprite PR #155, stacked on #154. `brainsprite` is pinned in
-  `pyproject.toml` at `089f797` (the PR head; re-pin once the PR is merged). `tests/test_label_sprite.py`
-  checks that `save_label_sprite` reproduces the fixture's `labels.png`. `analysis/sprite_layout.py`
-  stays as the validator's dependency-free copy. Part 4 copies `src/brainsprite.js` from that sha
-  into the player folder. Checks: `pytest` (35 tests), `ruff`, `invoke run-smoke`, `invoke verify`.
+  overlay hooks), built in brainsprite PRs #154 (coarser overlays) and #155 (parcels). Both are
+  merged on brainsprite `dev` but still open against upstream `master`, with no release yet.
+  `brainsprite` is pinned in `pyproject.toml` to the `dev` commit `ab16f74` (a sha, not the branch,
+  so builds stay reproducible); re-pin to a release tag when one exists, and do not delete or
+  force-push brainsprite `dev` until then. Beyond the original plan, `dev` adds parcel `names` /
+  `name(label)`, `paintBetween(v0, v1, alpha, opts)` (linear mix between two frames; a parcel
+  missing in either is transparent), and an example (BASC 444, 20 frames) whose template
+  `viewer_parcels_template.html` holds inline `showFrame(t)` and `drawTimeseries(label, t)` code.
+  `tests/test_label_sprite.py` checks that `save_label_sprite` reproduces the fixture's
+  `labels.png`. `analysis/sprite_layout.py` stays as the validator's dependency-free copy.
+  Checks: `pytest` (35 tests), `ruff`, `invoke run-smoke`, `invoke verify`.
+  Hand-off to Parts 3 and 4 (bundle format `0.1.0` needs no change):
+  - `parcels.json` is ordered by column index with labels `index + 1`, so
+    `names = parcels.map(p => p.name)` feeds `brainspriteParcels({names})` directly.
+  - `brain.bin` frames are `Int8Array` slices passed straight to `paint` / `paintBetween` with
+    `missing: -128`, `min: -127`, `max: 127`; `getValue` returns quantized units, which the player
+    multiplies by `meta.brain.scale` for display.
+  - Playback: `i = floor((t - start_s) / dt_s)`, `alpha` its fractional part,
+    `paintBetween(frame[i], frame[i + 1], alpha)`; `dt_s` is read per run. Part 4 decides between
+    interpolating (recommended, as the example does) and stepping (`alpha = 0`).
+  - The selected-parcel timeseries lane ports `drawTimeseries` from the example template
+    (seconds axis from the bundle, plus the event track) rather than starting from scratch.
+  - Part 4 copies the viewer script that the pinned package ships (data/js/brainsprite.js inside
+    the installed `brainsprite` package) into the player at build time; no hand-vendored copy in git.
+  - Part 3 `run-atlas` calls `save_label_sprite(dseg, output_sprite=..., bg_img=..., relabel=True)`;
+    `info["labels"]` gives each index's atlas id (`atlas_label` in `parcels.json`).
 - **Not done yet, on purpose:** real fetch (Part 2), real bundle-building steps (Part 3), the
   player and `serve` (Part 4), the demo bundle (Part 5). To check on real data in Part 3: that h5
   column order equals sorted atlas labels, and that physio `StartTime 0` is the first volume.
