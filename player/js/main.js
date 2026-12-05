@@ -3,6 +3,7 @@ import { h } from "./dom.js";
 import { fetchJSON, fetchBuffer, decodeBrain, decodeSignalBlock } from "./bundle.js";
 import { parseState, serializeState, resolveSelection } from "./state.js";
 import { createTransport } from "./transport.js";
+import { timeScaleOf } from "./timeline.js";
 import { createSelectors } from "./selectors.js";
 import { createVideoLane } from "./lanes/video.js";
 import { createBrainLane } from "./lanes/brain.js";
@@ -59,6 +60,12 @@ async function boot() {
   config.lanes = { video: true, brain: true, physio: true, parcel: true, ...(config.lanes || {}) };
   document.title = config.title || document.title;
   $("title").textContent = config.title || "Player";
+  const timeScale = timeScaleOf(index);
+  const notice = $("demo-notice");
+  if (index.kind === "demo") {
+    notice.textContent = `Demo: video blurred, silent and played ${timeScale}x faster; data compressed to match.`;
+    notice.hidden = false;
+  }
 
   const state = {
     speed: config.default_speed || 1,
@@ -161,7 +168,10 @@ async function boot() {
         events: quiet(cachedJSON(segment.events)),
         parcels: quiet(cachedJSON(`${subject.atlas.replace(/\/$/, "")}/parcels.json`)),
       };
-      const ctx = { index, segment, run, meta, atlas: subject.atlas, config, bundleUrl: base.href, url, data, state, api };
+      // state.shift and the hash stay in real seconds; shiftBundleS() is the offset in bundle
+      // seconds (video clock) that the brain and parcel lanes apply.
+      const shiftBundleS = () => (state.shift || 0) / timeScale;
+      const ctx = { index, segment, run, meta, atlas: subject.atlas, config, bundleUrl: base.href, url, data, state, api, timeScale, shiftBundleS };
       const results = await Promise.allSettled(order.map((k) => lanes[k].load(ctx)));
       if (my !== token) return;
       results.forEach((r, i) => {

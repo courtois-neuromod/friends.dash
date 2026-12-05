@@ -1,6 +1,7 @@
 // Transport: play / pause / speed / seek bar / time readout / keyboard.
 // The <video> is the master clock; lanes are drawn from here.
 import { h, fmtTime } from "./dom.js";
+import { realTime } from "./timeline.js";
 
 // hooks: {onDraw(t), onSettle(t), onSpeed(x)}
 export function createTransport(root, video, config, hooks) {
@@ -18,9 +19,11 @@ export function createTransport(root, video, config, hooks) {
     speeds.map((s) => h("option", { value: String(s), text: `${s}x` })));
   const bar = h("input", { type: "range", class: "seekbar", min: 0, max: 1, step: "any", value: 0, "aria-label": "Seek" });
   const readout = h("span", { class: "time-readout", text: "00:00.0 / 00:00" });
+  // A single configured speed is not a choice: no selector, the rate is that entry.
+  const speedLabel = h("label", { class: "speed", hidden: speeds.length < 2 }, "Speed ", speedSel);
   root.replaceChildren(
     playBtn, bar, readout,
-    h("label", { class: "speed" }, "Speed ", speedSel),
+    speedLabel,
     h("span", { class: "hint", text: "space: play/pause, ← →: ±5 s" }),
   );
 
@@ -31,8 +34,7 @@ export function createTransport(root, video, config, hooks) {
   function updateReadout(t) {
     let s = `${fmtTime(t, 1)} / ${fmtTime(duration, 0)}`;
     if (index && index.time_scale !== undefined && index.time_scale !== 1 && segment) {
-      const src = (segment.source_start_s || 0) + t * index.time_scale;
-      s += `  (source ${fmtTime(src, 1)})`;
+      s += `  (source ${fmtTime(realTime(t, index, segment), 1)})`;
     }
     readout.textContent = s;
   }
@@ -108,6 +110,7 @@ export function createTransport(root, video, config, hooks) {
       frame(t); // immediate feedback; the video catches up on `seeked`
     },
     setSpeed(x) {
+      if (speeds.length === 1) x = speeds[0];
       if (!(x > 0)) return;
       video.defaultPlaybackRate = x;
       video.playbackRate = x;
@@ -152,7 +155,7 @@ export function createTransport(root, video, config, hooks) {
     if ((e.key === " " || e.code === "Space") && e.target && e.target.tagName !== "SELECT") e.preventDefault();
   });
 
-  api.setSpeed(config.default_speed || 1);
+  api.setSpeed(speeds.length === 1 ? speeds[0] : config.default_speed || 1);
   setPlayLabel();
   return api;
 }

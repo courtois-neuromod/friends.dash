@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { frameAt, sampleAt, windowRange, heartRate, activeAt, pointsIn } from "../../player/js/timeline.js";
+import { frameAt, sampleAt, windowRange, heartRate, activeAt, pointsIn, realTime, timeScaleOf } from "../../player/js/timeline.js";
 
 const index = JSON.parse(readFileSync(new URL("../fixtures/bundle/index.json", import.meta.url), "utf8"));
 void index;
@@ -103,4 +103,21 @@ test("pointsIn is [t0, t1)", () => {
   assert.deepEqual(pointsIn(pts, 1, 3).map((p) => p.onset_s), [1, 2]);
   assert.deepEqual(pointsIn(pts, 1.5, 1.6), []);
   assert.deepEqual(pointsIn(pts, -5, 100).length, 5);
+});
+
+test("realTime: source_start_s + t * time_scale, with defaults", () => {
+  assert.equal(realTime(10, { time_scale: 4 }, { source_start_s: 132 }), 172);
+  assert.equal(realTime(10, { time_scale: 1 }, { source_start_s: 5 }), 15);
+  assert.equal(realTime(10, {}, { source_start_s: 5 }), 15);
+  assert.equal(realTime(10, { time_scale: 2 }, undefined), 20);
+  assert.equal(realTime(10, undefined, null), 10);
+  assert.equal(realTime(10, { time_scale: 0 }, { source_start_s: 1 }), 11);
+});
+
+test("timeScaleOf: finite number > 0, else 1", () => {
+  assert.equal(timeScaleOf({ time_scale: 4 }), 4);
+  assert.equal(timeScaleOf({ time_scale: 0.5 }), 0.5);
+  for (const bad of [0, -2, NaN, Infinity, "4", null, undefined]) assert.equal(timeScaleOf({ time_scale: bad }), 1, String(bad));
+  assert.equal(timeScaleOf({}), 1);
+  assert.equal(timeScaleOf(undefined), 1);
 });

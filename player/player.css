@@ -13,6 +13,8 @@ button { cursor: pointer; }
 button:hover { background: #2f3440; }
 .btn.small { padding: 1px 6px; font-size: 12px; }
 .error { background: #4a1f1f; border: 1px solid #a33; color: #fcc; padding: 8px 12px; margin: 6px 0; border-radius: 4px; }
+.demo-notice { color: var(--accent); font-size: 13px; margin: 0 0 8px; }
+.demo-notice[hidden] { display: none; }
 .status { color: var(--dim); margin: 4px 0; }
 #top { display: flex; gap: 12px; align-items: flex-start; }
 #mount-video { flex: 1 1 54%; min-width: 0; }

@@ -23,6 +23,15 @@ export function niceTicks(min, max, maxTicks = 10) {
   return { ticks, step, format: makeFormat(span, step) };
 }
 
+// Ticks for a bundle-time axis [tMin, tMax] labelled in real stimulus time, real = offset +
+// t * scale (a time-compressed bundle). Ticks are nice numbers of REAL seconds; `ticks` holds
+// their bundle times (where to draw them) and `labels` the text. offset 0, scale 1 gives
+// exactly niceTicks.
+export function realAxisTicks(tMin, tMax, { offset = 0, scale = 1, maxTicks = 10 } = {}) {
+  const { ticks, format } = niceTicks(offset + tMin * scale, offset + tMax * scale, maxTicks);
+  return { ticks: ticks.map((v) => (v - offset) / scale), labels: ticks.map(format) };
+}
+
 function makeFormat(span, step) {
   if (span >= 60) {
     return (v) => {
@@ -68,7 +77,7 @@ export function drawPolyline(ctx, xs, ys, xMap, yMap) {
 // Frame, optional zero line, seconds ticks along the bottom and optional y labels.
 // box = {left, top, right, bottom}; opts = {tMin, tMax, yMin, yMax, color, zeroLine, maxTicks}.
 export function drawAxes(ctx, box, opts) {
-  const { tMin, tMax, yMin, yMax, color = "#888", zeroLine = false, maxTicks = 10 } = opts;
+  const { tMin, tMax, yMin, yMax, color = "#888", zeroLine = false, maxTicks = 10, realTime = null } = opts;
   const xMap = (t) => box.left + ((box.right - box.left) * (t - tMin)) / (tMax - tMin);
   const yMap = (v) => box.bottom - ((box.bottom - box.top) * (v - yMin)) / (yMax - yMin);
   ctx.save();
@@ -82,15 +91,16 @@ export function drawAxes(ctx, box, opts) {
     ctx.lineTo(box.right, yMap(0));
     ctx.stroke();
   }
-  const { ticks, format } = niceTicks(tMin, tMax, maxTicks);
+  // realTime {offset, scale}: label the ticks in real stimulus time (time-compressed bundle).
+  const { ticks, labels } = realAxisTicks(tMin, tMax, { ...(realTime || {}), maxTicks });
   ctx.textAlign = "center";
-  for (const v of ticks) {
+  ticks.forEach((v, i) => {
     ctx.beginPath();
     ctx.moveTo(xMap(v), box.bottom);
     ctx.lineTo(xMap(v), box.bottom + 4);
     ctx.stroke();
-    ctx.fillText(format(v), xMap(v), box.bottom + 16);
-  }
+    ctx.fillText(labels[i], xMap(v), box.bottom + 16);
+  });
   if (Number.isFinite(yMin) && Number.isFinite(yMax)) {
     ctx.textAlign = "right";
     ctx.fillText(String(Number(yMax.toPrecision(3))), box.left - 4, box.top + 4);

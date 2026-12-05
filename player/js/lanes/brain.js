@@ -126,7 +126,8 @@ export function createBrainLane() {
       lastT = t;
       if (!ctx || !data || !entry) return;
       const st = ctx.state;
-      const shift = st.shift || 0;
+      const shift = st.shift || 0; // real seconds, as shown
+      const shiftB = ctx.shiftBundleS(); // bundle seconds, as applied
       const step = !!st.step;
       if (interpCb.checked === step) interpCb.checked = !step;
       if (shiftCb.checked !== (shift !== 0)) shiftCb.checked = shift !== 0;
@@ -136,7 +137,7 @@ export function createBrainLane() {
       }
       // A volume is pinned at its frame centre (as the parcel plot's markers): step mode shows
       // the volume being acquired at t, interpolation mixes the two centres around t.
-      const tb = t - shift;
+      const tb = t - shiftB;
       let f = frameAt(tb, data.start_s, data.dt_s, data.nFrames, { step: true });
       if (f.inside && !step) {
         const tc = Math.max(tb - data.dt_s / 2, data.start_s);

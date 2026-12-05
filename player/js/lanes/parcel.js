@@ -1,7 +1,7 @@
 // Parcel timeseries + event tracks over the whole run, on one shared time axis.
 import { h, ellipsis } from "../dom.js";
 import { fitCanvas, drawAxes, drawPolyline, drawCursor } from "../plot.js";
-import { activeAt, pointsIn } from "../timeline.js";
+import { activeAt, pointsIn, realTime } from "../timeline.js";
 
 const LEFT = 130;
 const RIGHT_PAD = 14;
@@ -32,6 +32,10 @@ export function createParcelLane() {
   let readoutRows = [];
   let lastText = [];
 
+  // A time-compressed bundle shows real stimulus time; a normal one keeps bundle time.
+  function compressed() { return ctx.timeScale !== 1; }
+  function shown(t) { return compressed() ? realTime(t, ctx.index, ctx.segment) : t; }
+
   function validParcel() {
     const p = ctx.state.parcel;
     return brain && Number.isInteger(p) && p >= 0 && p < brain.nParcels ? p : null;
@@ -51,7 +55,7 @@ export function createParcelLane() {
     g.font = "12px sans-serif";
     const box = { left: LEFT, right: width - RIGHT_PAD, top: PLOT_TOP, bottom: PLOT_TOP + PLOT_H };
     const clip = brain ? brain.scale * 127 : 4;
-    const { xMap, yMap } = drawAxes(g, box, { tMin, tMax, yMin: -clip, yMax: clip, color: "#8a8e97", zeroLine: true });
+    const { xMap, yMap } = drawAxes(g, box, { tMin, tMax, yMin: -clip, yMax: clip, color: "#8a8e97", zeroLine: true, realTime: compressed() ? { offset: realTime(0, ctx.index, ctx.segment), scale: ctx.timeScale } : null });
     g.fillStyle = "#d8dce3";
     g.textAlign = "left";
     let title = "no brain data for this run";
@@ -146,8 +150,8 @@ export function createParcelLane() {
     const inRow = row >= 0 && row < tracks.length && (y - geom.trackTop) - row * (TRACK_H + TRACK_GAP) <= TRACK_H;
     const item = inRow && x >= LEFT && x <= geom.box.right ? itemAt(row, t, x) : null;
     if (!item) { tooltip.hidden = true; return; }
-    const dur = tracks[row].kind === "interval" ? `, ${item.duration_s.toFixed(2)} s` : "";
-    tooltip.textContent = `${ellipsis(item.label, 160)} (${item.onset_s.toFixed(2)} s${dur})`;
+    const dur = tracks[row].kind === "interval" ? `, ${(item.duration_s * ctx.timeScale).toFixed(2)} s` : "";
+    tooltip.textContent = `${ellipsis(item.label, 160)} (${shown(item.onset_s).toFixed(2)} s${dur})`;
     tooltip.style.left = `${Math.min(x + 12, geom.width - 200)}px`;
     tooltip.style.top = `${y + 14}px`;
     tooltip.hidden = false;
@@ -207,8 +211,8 @@ export function createParcelLane() {
       if (xt >= box.left && xt <= box.right) { g.moveTo(xt, trackTop - 4); g.lineTo(xt, height); g.stroke(); }
       g.restore();
       // brain cursor, shifted
-      const shift = ctx.state.shift || 0;
-      const tb = t - shift;
+      const shift = ctx.state.shift || 0; // real seconds, as shown
+      const tb = t - ctx.shiftBundleS();
       drawCursor(g, box, xMap, tb);
       if (p !== null && brain) {
         const pos = (tb - brain.start_s) / brain.dt_s - 0.5; // frame centres
@@ -231,7 +235,7 @@ export function createParcelLane() {
       g.fillStyle = "#fa4";
       g.font = "12px monospace";
       g.textAlign = "right";
-      g.fillText(shift ? `t=${t.toFixed(1)} s, brain t-${shift}` : `t=${t.toFixed(1)} s`, box.right, 16);
+      g.fillText(shift ? `t=${shown(t).toFixed(1)} s, brain t-${shift}` : `t=${shown(t).toFixed(1)} s`, box.right, 16);
       // current item per track
       tracks.forEach((tr, k) => {
         let txt = "";

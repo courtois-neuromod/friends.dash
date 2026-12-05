@@ -84,7 +84,7 @@ export function createPhysioLane() {
           row.label = `HR (bpm, ${suffix})`;
           row.events = [[name, "#e5736a"]];
           row.qcFrom = [channel];
-          row.hr = heartRate(events[name]);
+          row.hr = heartRate(events[name], { timeScale: c.timeScale });
           row.range = robustRange(row.hr.bpm);
         }
         row.qc = qcOf(row);
@@ -96,7 +96,8 @@ export function createPhysioLane() {
     draw(t) {
       lastT = t;
       if (!ctx || !block || element.hidden) return;
-      const half = ctx.config.physio_window_s ?? 10;
+      const halfReal = ctx.config.physio_window_s ?? 10; // real seconds (axis labels)
+      const half = halfReal / ctx.timeScale; // bundle seconds (drawing)
       const { ctx: g, width, height } = fitCanvas(canvas);
       g.clearRect(0, 0, width, height);
       const right = width - 10;
@@ -176,9 +177,9 @@ export function createPhysioLane() {
       g.stroke();
       g.fillStyle = "#8a8e97";
       g.textAlign = "left";
-      g.fillText(`${(-half)} s`, LEFT, height - 1);
+      g.fillText(`${(-halfReal)} s`, LEFT, height - 1);
       g.textAlign = "right";
-      g.fillText(`+${half} s`, right, height - 1);
+      g.fillText(`+${halfReal} s`, right, height - 1);
     },
     unload() {
       ctx = null;
