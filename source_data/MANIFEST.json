@@ -1,5 +1,44 @@
 {
-  "assets": {},
-  "recorded_at": "2026-12-05T15:24:28+00:00",
+  "assets": {
+    "cneuromod_all": {
+      "datalad_id": "8d29aa4a-b016-4e8e-ac87-fa9b8b8a9359",
+      "declared_source": "../cneuromod.all",
+      "exists": true,
+      "git": {
+        "branch": "main",
+        "commit": "0e3a8f6f6ea134c16060486de485848e1931c24d",
+        "dirty": true,
+        "remote": "git@github.com:courtois-neuromod/cneuromod.all.git",
+        "toplevel": "/home/pbellec/git/cneuromod.all"
+      },
+      "is_symlink": true,
+      "mode": "symlink",
+      "mtime": "2026-12-02T15:23:58+00:00",
+      "path": "source_data/cneuromod.all",
+      "resolved_path": "/home/pbellec/git/cneuromod.all",
+      "sha256": null,
+      "size_bytes": null
+    },
+    "friends_annotations": {
+      "datalad_id": "e7e48d4e-0741-46ba-a257-f8015d6b0d35",
+      "declared_source": "https://github.com/courtois-neuromod/friends_annotations",
+      "exists": true,
+      "git": {
+        "branch": "main",
+        "commit": "3e5f108b913f1843fb58b543883f66a50d9a90ae",
+        "dirty": false,
+        "remote": "git@github.com:courtois-neuromod/friends_annotations",
+        "toplevel": "/home/pbellec/git/friends.dash/source_data/friends_annotations"
+      },
+      "is_symlink": false,
+      "mode": "datalad",
+      "mtime": "2026-12-05T19:01:18+00:00",
+      "path": "source_data/friends_annotations",
+      "resolved_path": "/home/pbellec/git/friends.dash/source_data/friends_annotations",
+      "sha256": null,
+      "size_bytes": null
+    }
+  },
+  "recorded_at": "2026-12-05T19:04:56+00:00",
   "schema": "airoh/manifest/1"
 }

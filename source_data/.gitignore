@@ -1,11 +1,19 @@
-# Registered-access CNeuroMod data, fetched by `invoke fetch` (Part 2).
+# Registered-access CNeuroMod data, fetched by `invoke fetch`.
 cneuromod.all
+friends_annotations
 
-# Guard: raw volumes, timeseries and videos must never be committed.
+# Derived by `invoke fetch`, regenerated each time.
+runs.tsv
+availability.tsv
+.fetch_failures.json
+
+# Guard: raw volumes, timeseries, physio and videos must never be committed.
 *.nii
 *.nii.gz
 *.h5
 *.mkv
+*.mp4
+*.tsv.gz
 
 # Provenance is tracked: it records what the inputs actually were.
 !MANIFEST.json

@@ -10,6 +10,26 @@ output_data_dir: output_data
 # A tracked test asset, not a computed output: `clean` never touches it.
 fixture_dir: tests/fixtures/bundle
 
+# Registered-access CNeuroMod data, retrieved by `invoke fetch` (see source_data/CONTENT.md).
+#
+# `source:` is resolved against the directory `invoke` runs from (the project
+# root), so ../cneuromod.all is the sibling checkout ~/git/cneuromod.all.
+datasets:
+  cneuromod_all:
+    url: https://github.com/courtois-neuromod/cneuromod.all
+    output_dir: source_data/cneuromod.all
+    source: ../cneuromod.all
+  friends_annotations:
+    url: https://github.com/courtois-neuromod/friends_annotations
+    output_dir: source_data/friends_annotations
+
+friends:
+  dataset: friends                    # top-level folder in cneuromod.all
+  parcellation: cneuromod2026
+  seasons: [1, 2, 3, 4, 5, 6]         # season 7: no events, no timeseries
+  annotation_tracks: [manual_segmentation, Speech2Text, TSVpyscene, DeepgazeMr]
+  smoke: {subject: "01", segment: s01e02a}
+
 # provenance records
 #
 # Written by `fetch` and `run` (see airoh.provenance). Both are git-tracked.
@@ -22,5 +42,21 @@ provenance_hash_max_bytes: 104857600
 verify:
   skip_checks: []
   # ruff.toml: CLAUDE.md mentions it conditionally (only non-uv projects have it).
-  ignore_paths: [ruff.toml]
+  # Paths named in docs that are patterns, or exist only after fetch / in other repos.
+  ignore_paths:
+    - ruff.toml
+    - .fetch_failures.json
+    - friends/bids
+    - friends/bids/stimuli
+    - friends/physprep
+    - friends/timeseries
+    - stimuli/sN/friends_sNNeMMx.mkv
+    - courtois-neuromod/friends_annotations
+    - sourcedata/friends.stimuli
+    - bids/stimuli/sN/friends_sNNeMMx.mkv
+    - bids/sub-XX/ses-YYY/func/*_task-sNNeMMx_bold.json
+    - bids/task-sNNeMMx_events.tsv
+    - physprep/sub-XX/ses-YYY/func
+    - ses-YYY/ses-YYY_task-sNNeMMx_timeseries
+    - timeseries/timeseries/cneuromod2026/sub-XX
   max_tracked_bytes: 10485760

@@ -9,8 +9,9 @@ sessions: video, parcellated BOLD, physiology, gaze and annotations on one clock
 [`airoh`](https://pypi.org/project/airoh/) project (an [`invoke`](https://www.pyinvoke.org/)
 pipeline). All inputs are registered-access CNeuroMod data.
 
-**Status (Parts 0 and 1):** the bundle format, its validator and a small synthetic fixture exist; no
-real data is read yet. `fetch` and `run` are stubs (Parts 2 and 3).
+**Status (Parts 0, 1 and 2 done):** the bundle format, its validator and a small synthetic
+fixture exist, and `fetch` retrieves everything Part 3 reads for a selection (cneuromod.all link,
+run list, parcel timeseries, physio, video, annotations). `run` is a stub (Part 3).
 
 ## Bundle format
 
@@ -54,6 +55,28 @@ from the `RepetitionTime` of its BOLD sidecar.
     the installed `brainsprite` package) into the player at build time; no hand-vendored copy in git.
   - Part 3 `run-atlas` calls `save_label_sprite(dseg, output_sprite=..., bg_img=..., relabel=True)`;
     `info["labels"]` gives each index's atlas id (`atlas_label` in `parcels.json`).
+- **Part 2 (2026-12-05):** fetch. Config (`datasets:`, `friends:` in `invoke.yaml`); tasks
+  `fetch-cneuromod`, `fetch-runs`, `fetch-timeseries`, `fetch-physprep`, `fetch-stimuli`,
+  `fetch-annotations`, umbrella `fetch`, `clean-cneuromod`, `clean-annotations`, `clean-source`;
+  logic in `analysis/fetch_friends.py` on top of `analysis/selection.py`; `h5py` added. Decisions:
+  `_install_subdataset_once` is used instead of airoh's `install_subdataset`, whose
+  `datalad update --merge` on an installed subdataset would move pins in the user's shared
+  cneuromod.all checkout; `source: ../cneuromod.all` is resolved against the cwd. `availability.tsv`
+  (gitignored) holds `yes` / `partial` / `no` per segment over the selected runs for timeseries,
+  physio and video (`annotations` over tracks); a git-annex symlink whose target is missing counts
+  as absent; `unknown` appears only when a lane was not checked. `runs.tsv` gains `h5_trs`
+  (TR count of the run's h5 key), filled only for subjects whose h5 is present; it matched
+  `bold_volumes` for sub-01. Season 7 is excluded (BOLD but no events, no timeseries): 1654 runs in
+  seasons 1-6. Physio exists for 1620 of 1898 BOLD runs; a run with no physprep entry is reported as
+  "no physio", not a failure, and only the selected runs' explicit paths are requested.
+  `fetch-stimuli` refuses (exit 0, size estimate) with no `--season` / `--episode` unless `--all`,
+  and installs the nested `friends/bids/stimuli` without recursion or content; video paths are
+  `stimuli/sN/friends_sNNeMMx.mkv`. Failed content retrievals are cached in
+  `source_data/.fetch_failures.json`. `run-smoke` keeps its fixture leg and adds a real-data leg
+  (skipped with a message if the smoke subject's h5 is absent): fetch runs, timeseries and physio
+  strictly for `sub-01` `s01e02a`, then assert `runs.tsv`, `h5_trs == bold_volumes` and physio;
+  video is not fetched there. It rewrites `runs.tsv` for the smoke run only. Checks: `pytest`
+  (82 tests), `ruff`, `invoke run-smoke`, `invoke verify`.
 - **Not done yet, on purpose:** real fetch (Part 2), real bundle-building steps (Part 3), the
   player and `serve` (Part 4), the demo bundle (Part 5). To check on real data in Part 3: that h5
   column order equals sorted atlas labels, and that physio `StartTime 0` is the first volume.
@@ -71,15 +94,23 @@ uv sync
 ## Common Commands
 
 ```bash
-uv run invoke fetch                            # Stub (Part 2): retrieve sources, record the manifest
+uv run invoke fetch --subject 01 --season 1    # Retrieve sources for a selection; writes runs.tsv, availability.tsv, MANIFEST.json
+uv run invoke fetch-cneuromod                  # Symlink ~/git/cneuromod.all into source_data/ (--source PATH)
+uv run invoke fetch-runs                       # Install friends/bids (no content), write source_data/runs.tsv
+uv run invoke fetch-timeseries                 # Install friends/timeseries; h5, dseg, mask of the selected subjects; fills h5_trs
+uv run invoke fetch-physprep                   # Install friends/physprep; physio files of the selected runs only
+uv run invoke fetch-stimuli                    # Install friends.stimuli (nested); .mkv of the selected segments (guard: needs --season/--episode or --all)
+uv run invoke fetch-annotations                # Clone the public friends_annotations repo (about 530 MB)
 uv run invoke run                              # Stub (Part 3): full pipeline
 uv run invoke run --force                      # Clean everything first, then run
 uv run invoke run-fixture                      # Regenerate tests/fixtures/bundle/ (--video re-encodes the mp4)
 uv run invoke validate-bundle --bundle PATH    # Validate a bundle; non-zero exit on problems
-uv run invoke run-smoke                        # Rebuild the fixture, validate it, compare with the committed one
+uv run invoke run-smoke                        # Fixture leg, plus a real-data leg for sub-01 s01e02a when its h5 is local
 uv run invoke verify                           # Check code, config, data and docs still agree
 uv run invoke clean                            # Remove computed outputs (never tests/fixtures/)
-uv run invoke clean-source                     # Remove downloaded source data
+uv run invoke clean-source                     # Remove the cneuromod.all symlink, the annotations clone and runs/availability.tsv
+uv run invoke clean-cneuromod                  # Remove only the symlink (never follows it)
+uv run invoke clean-annotations                # Remove only the annotations clone
 uv run invoke --list                           # Show all available tasks
 uv run pytest                                  # Unit tests
 uv run ruff check .                            # Lint
