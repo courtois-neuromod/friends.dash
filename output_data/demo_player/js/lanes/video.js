@@ -1,13 +1,23 @@
-// Video lane: <video> (master clock) + overlay canvas with model and measured gaze.
+// Video lane: <video> (master clock) + overlay canvas with model and measured gaze, and DOM
+// overlays for the annotation tracks (subtitle, scene chip, shot-cut flash).
 import { h } from "../dom.js";
 import { fitCanvas } from "../plot.js";
-import { sampleAt } from "../timeline.js";
+import { activeAt, flashAt, sampleAt, trackColor } from "../timeline.js";
+
+// Track of each overlay role (config.video_events overrides). The flash lasts FLASH_S real seconds.
+const VIDEO_EVENTS = { subtitle: "speech", label: "scenes", flash: "shots" };
+const FLASH_S = 0.5;
 
 export function createVideoLane() {
   const video = h("video", { playsinline: true, preload: "auto", muted: true, class: "video" });
   video.muted = true;
   const overlay = h("canvas", { class: "video-overlay" });
-  const box = h("div", { class: "video-box" }, video, overlay);
+  const sceneEl = h("div", { class: "video-scene", hidden: true });
+  const subtitleEl = h("div", { class: "video-subtitle", hidden: true });
+  const cutEl = h("div", { class: "video-cut", hidden: true }, h("span", { class: "video-cut-badge", text: "CUT" }));
+  // Sized to the displayed frame (not the letterbox) in draw(), so the overlays sit on the picture.
+  const frameEl = h("div", { class: "video-frame" }, cutEl, sceneEl, subtitleEl);
+  const box = h("div", { class: "video-box" }, video, frameEl, overlay); // gaze markers on top
 
   const muteBtn = h("button", { type: "button", class: "btn small", text: "Sound: off", hidden: true });
   const modelCb = h("input", { type: "checkbox", checked: true });
@@ -16,7 +26,9 @@ export function createVideoLane() {
   const measuredCb = h("input", { type: "checkbox", checked: true });
   const measuredLegend = h("label", { class: "legend legend-measured", hidden: true },
     measuredCb, h("span", { class: "marker marker-measured" }), h("span", { text: "eye tracking" }));
-  const header = h("div", { class: "lane-header" }, h("h2", { text: "Video" }), muteBtn, modelLegend, measuredLegend);
+  const annotCb = h("input", { type: "checkbox", checked: true });
+  const annotLegend = h("label", { class: "legend legend-annotations", hidden: true }, annotCb, h("span", { text: "annotations" }));
+  const header = h("div", { class: "lane-header" }, h("h2", { text: "Video" }), muteBtn, modelLegend, measuredLegend, annotLegend);
   const element = h("div", { class: "lane lane-video" }, header, box);
 
   let ctx = null;
@@ -24,6 +36,9 @@ export function createVideoLane() {
   let gaze = null;
   let lastT = 0;
   let src = null;
+  let roles = {}; // {subtitle, label, flash}: {events, color} of the track playing that role
+  let shown = { subtitle: null, label: null }; // text last written, to touch the DOM on change only
+  let frameKey = "";
   const ro = new ResizeObserver(() => lane.draw(lastT));
 
   muteBtn.addEventListener("click", () => {
@@ -33,6 +48,49 @@ export function createVideoLane() {
   });
   modelCb.addEventListener("change", () => lane.draw(lastT));
   measuredCb.addEventListener("change", () => lane.draw(lastT));
+  annotCb.addEventListener("change", () => lane.draw(lastT));
+
+  // Tracks by overlay role, after the same config.tracks filter as the parcel lane, so that
+  // a track keeps the colour of its row there.
+  function pickRoles(events, config) {
+    const want = config.tracks;
+    const tracks = ((events && events.tracks) || []).filter((tr) => !want || want.includes(tr.id));
+    const map = { ...VIDEO_EVENTS, ...(config.video_events || {}) };
+    const out = {};
+    for (const [role, id] of Object.entries(map)) {
+      const k = tracks.findIndex((tr) => tr.id === id);
+      if (!id || k < 0) continue;
+      const evs = [...tracks[k].events].sort((a, b) => a.onset_s - b.onset_s);
+      out[role] = { events: evs, color: trackColor(k) };
+    }
+    return out;
+  }
+
+  function setText(el, role, item) {
+    const text = item ? item.label || "" : "";
+    if (shown[role] === text) return;
+    shown[role] = text;
+    el.textContent = text;
+    el.hidden = !text;
+  }
+
+  function drawAnnotations(t) {
+    const on = annotCb.checked;
+    setText(subtitleEl, "subtitle", on && roles.subtitle ? activeAt(roles.subtitle.events, t) : null);
+    setText(sceneEl, "label", on && roles.label ? activeAt(roles.label.events, t) : null);
+    const a = on && roles.flash ? flashAt(roles.flash.events, t, FLASH_S / (ctx.timeScale || 1)) : 0;
+    cutEl.hidden = !(a > 0);
+    if (a > 0) cutEl.style.opacity = a.toFixed(3);
+  }
+
+  function clearAnnotations() {
+    roles = {};
+    shown = { subtitle: null, label: null };
+    for (const el of [sceneEl, subtitleEl, cutEl]) { el.hidden = true; }
+    sceneEl.textContent = "";
+    subtitleEl.textContent = "";
+    annotLegend.hidden = true;
+  }
 
   // Rectangle of the displayed frame inside the element box (object-fit: contain).
   function frameRect(w, h2) {
@@ -53,7 +111,13 @@ export function createVideoLane() {
       element.hidden = c.config.lanes && c.config.lanes.video === false;
       box.style.aspectRatio = `${seg.width} / ${seg.height}`;
       muteBtn.hidden = !seg.has_audio;
-      const [gm, g] = await Promise.all([c.data.gazeModel, c.data.gaze]);
+      const [gm, g, ev] = await Promise.all([c.data.gazeModel, c.data.gaze,
+        Promise.resolve(c.data.events).catch(() => null)]); // no events: the video plays without overlays
+      roles = pickRoles(ev, c.config);
+      for (const [role, el] of [["subtitle", subtitleEl], ["label", sceneEl], ["flash", cutEl]]) {
+        if (roles[role]) el.style.setProperty("--track-color", roles[role].color);
+      }
+      annotLegend.hidden = !(roles.subtitle || roles.label || roles.flash);
       gazeModel = gm;
       gaze = g;
       modelLegend.hidden = !gazeModel;
@@ -81,9 +145,15 @@ export function createVideoLane() {
     draw(t) {
       lastT = t;
       if (!ctx) return;
+      drawAnnotations(t);
       const { ctx: g2, width, height } = fitCanvas(overlay);
       g2.clearRect(0, 0, width, height);
       const r = frameRect(width, height);
+      const key = `${r.x.toFixed(1)},${r.y.toFixed(1)},${r.w.toFixed(1)},${r.h.toFixed(1)}`;
+      if (key !== frameKey) {
+        frameKey = key;
+        Object.assign(frameEl.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+      }
       const point = (block, label) => {
         const x = sampleAt(t, block, "x");
         const y = sampleAt(t, block, "y");
@@ -118,6 +188,7 @@ export function createVideoLane() {
       ctx = null;
       gazeModel = null;
       gaze = null;
+      clearAnnotations();
       overlay.getContext("2d").clearRect(0, 0, overlay.width, overlay.height);
     },
   };

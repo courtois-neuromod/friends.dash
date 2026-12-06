@@ -105,6 +105,23 @@ export function activeAt(items, t) {
   return null;
 }
 
+// Flash level of a point track at t: 1 at the latest event at or before t, falling linearly
+// to 0 at `hold` seconds after it; 0 before the first event or once the hold is over. It
+// depends on t only, so a paused or seeked frame shows the same state as during playback.
+export function flashAt(items, t, hold) {
+  const k = lastAtOrBefore(items, t);
+  if (k < 0 || !(hold > 0)) return 0;
+  const age = t - items[k].onset_s;
+  return age < hold ? 1 - age / hold : 0;
+}
+
+// Colour of event track k (its rank among the tracks shown), shared by the parcel lane's rows
+// and the video lane's overlays so that both read as the same data.
+export const TRACK_COLORS = ["#6aa9ff", "#f0b45a", "#7fd18b", "#d98cd9", "#e5736a", "#5ee6ff"];
+export function trackColor(k) {
+  return TRACK_COLORS[((k % TRACK_COLORS.length) + TRACK_COLORS.length) % TRACK_COLORS.length];
+}
+
 // Items with t0 <= onset_s < t1 (point tracks and ticks), sorted by onset.
 export function pointsIn(items, t0, t1) {
   const out = [];

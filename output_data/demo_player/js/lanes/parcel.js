@@ -1,7 +1,7 @@
 // Parcel timeseries + event tracks in the sliding window of the physio lane, centred on t.
 import { h, ellipsis } from "../dom.js";
 import { fitCanvas, drawPolyline, drawCursor } from "../plot.js";
-import { activeAt, pointsIn, realTime, tickerAt, tickerLayout, tickerTime, windowHalf, windowRange } from "../timeline.js";
+import { activeAt, pointsIn, realTime, tickerAt, tickerLayout, tickerTime, trackColor, windowHalf, windowRange } from "../timeline.js";
 
 // Same horizontal extent as the physio lane's rows, so both share one centre cursor.
 const LEFT = 150;
@@ -17,7 +17,6 @@ const TEXT_FONT = "13px sans-serif";
 const TRACK_GAP = 6;
 const AUDIO_H = 36;
 const AUDIO_COLOR = "#8fa3b8";
-const COLORS = ["#6aa9ff", "#f0b45a", "#7fd18b", "#d98cd9", "#e5736a", "#5ee6ff"];
 
 // Time of every sample and a fixed y range (0 to the 99th percentile), so the row does not
 // rescale as the window slides.
@@ -250,7 +249,7 @@ export function createParcelLane() {
       // event tracks
       tracks.forEach((tr, k) => {
         const y = trackTop + tr.top;
-        const color = COLORS[k % COLORS.length];
+        const color = trackColor(k);
         g.fillStyle = "#181b21";
         g.fillRect(LEFT, y, box.right - LEFT, tr.h);
         g.fillStyle = "#d8dce3";

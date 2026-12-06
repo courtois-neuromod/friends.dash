@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { frameAt, sampleAt, windowRange, heartRate, activeAt, pointsIn, realTime, timeScaleOf, windowHalf } from "../../player/js/timeline.js";
+import { frameAt, sampleAt, windowRange, heartRate, activeAt, pointsIn, realTime, timeScaleOf, windowHalf, flashAt, trackColor, TRACK_COLORS } from "../../player/js/timeline.js";
 
 const index = JSON.parse(readFileSync(new URL("../fixtures/bundle/index.json", import.meta.url), "utf8"));
 void index;
@@ -158,4 +158,27 @@ test("ticker: overlapping sentences never move the strip backwards", async () =>
     assert.ok(x >= prev - 1e-9, `t=${t}`);
     prev = x;
   }
+});
+
+test("flashAt: before, at, during and after a cut", () => {
+  const cuts = [{ onset_s: 2 }, { onset_s: 5 }];
+  assert.equal(flashAt(cuts, 1.9, 0.5), 0);
+  assert.equal(flashAt(cuts, 2, 0.5), 1);
+  close(flashAt(cuts, 2.25, 0.5), 0.5);
+  assert.equal(flashAt(cuts, 2.5, 0.5), 0);
+  assert.equal(flashAt(cuts, 4, 0.5), 0);
+  assert.equal(flashAt([], 3, 0.5), 0);
+  assert.equal(flashAt(cuts, 2.1, 0), 0);
+});
+
+test("flashAt: a second cut within the hold restarts the flash", () => {
+  const cuts = [{ onset_s: 2 }, { onset_s: 2.2 }];
+  close(flashAt(cuts, 2.1, 0.5), 0.8);
+  assert.equal(flashAt(cuts, 2.2, 0.5), 1);
+  close(flashAt(cuts, 2.45, 0.5), 0.5);
+});
+
+test("trackColor cycles through TRACK_COLORS", () => {
+  assert.equal(trackColor(0), TRACK_COLORS[0]);
+  assert.equal(trackColor(TRACK_COLORS.length + 1), TRACK_COLORS[1]);
 });

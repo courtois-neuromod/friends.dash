@@ -32,6 +32,13 @@ holds most of the left FFA (59% of sub-03's fLoc ROI, 49% of the Kanwisher group
 the parcel lane: each sentence is stretched over its speaking time so the text being said sits at
 the cursor (`tickerLayout` / `tickerAt` in `timeline.js`); that row's x axis is text, not time,
 and a click on it seeks to when the clicked text is said. The demo's `default_speed` is 0.25, which is 1x real time at `time_scale` 4.
+The video lane draws three annotation tracks over the picture, as DOM overlays sized to the
+displayed frame: the active sentence as a subtitle, the active scene as a chip (top left), and a
+`CUT` badge plus frame outline that fades over 0.5 real seconds after each shot cut (`flashAt`,
+a function of t only, so a paused frame shows the same state). `video_events` (default
+`{"subtitle": "speech", "label": "scenes", "flash": "shots"}`) maps each role to a track id;
+tracks are filtered by `tracks` first, and an overlay takes its row's colour in the parcel lane
+(`trackColor` in `timeline.js`). An `annotations` checkbox in the lane header turns them off.
 The brain lane has two views, switched by a `surface | volume` control and the `view` hash key:
 the fsaverage5 montage (`surf_*.png`, brainsprite's single-panel `view: "sagittal"` on a one-slice
 sprite) and the three-panel volume. `config.brain.default_view` is `"surface"`; an atlas without
@@ -213,6 +220,9 @@ from the `RepetitionTime` of its BOLD sidecar.
   `serve --demo` and `serve --fixture` (surface by default with parcel 174 under the crosshair,
   click selects, toggle and `#view=volume` survive reload, only the active view repaints, no
   console error, no off-site request).
+- **Video annotations (2026-12-06):** speech, scene and shot-cut overlays on the video
+  (`video_events`), coloured as their rows in the events lane; `flashAt` / `trackColor` in
+  `timeline.js`.
 - **Not done yet, on purpose:** cneuromod.dash integration (Part 6). Open: alignment of the
   other four subjects, the video budget for all 292 segments (about 22 GB at 77 MB each).
 
