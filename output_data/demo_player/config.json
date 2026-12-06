@@ -1,0 +1,37 @@
+{
+  "bundle": "bundle/",
+  "embedded": true,
+  "title": "CNeuroMod Friends player (demo)",
+  "selectors": [
+    "season"
+  ],
+  "speeds": [
+    0.25,
+    0.5,
+    1,
+    2
+  ],
+  "default_speed": 0.25,
+  "autoplay": true,
+  "default_parcel": 174,
+  "window_s": 10,
+  "hemodynamic_shift_s": 5,
+  "shift_by_default": true,
+  "brain": {
+    "interpolate": true,
+    "threshold_z": 0.5,
+    "opacity": 0.8
+  },
+  "lanes": {
+    "video": true,
+    "brain": true,
+    "physio": true,
+    "parcel": true
+  },
+  "tracks": [
+    "scenes",
+    "shots",
+    "speech"
+  ],
+  "brainsprite_version": "ab16f74"
+}

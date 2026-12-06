@@ -59,6 +59,7 @@ async function boot() {
   config.brain = { interpolate: true, threshold_z: 0.5, opacity: 0.8, ...(config.brain || {}) };
   config.lanes = { video: true, brain: true, physio: true, parcel: true, ...(config.lanes || {}) };
   document.title = config.title || document.title;
+  if (config.embedded === true) document.documentElement.dataset.embedded = ""; // iframe in cneuromod.dash
   $("title").textContent = config.title || "Player";
   const timeScale = timeScaleOf(index);
   const notice = $("demo-notice");

@@ -1,12 +1,17 @@
+import filecmp
 import json
 import re
 from pathlib import Path
 
 import pytest
+from invoke import Config
 
-from analysis.player_build import brainsprite_js_path, build_player
+from analysis.player_build import brainsprite_js_path, brainsprite_version, build_player
 
-REAL_PLAYER = Path(__file__).resolve().parent.parent / "player"
+ROOT = Path(__file__).resolve().parent.parent
+REAL_PLAYER = ROOT / "player"
+DEMO_PLAYER = ROOT / "output_data" / "demo_player"
+PINNED_BRAINSPRITE = "ab16f74"  # pyproject.toml pin
 
 
 @pytest.fixture
@@ -63,10 +68,10 @@ def test_missing_src(tmp_path):
 
 
 # --- rules on the real player/ sources ----------------------------------------------------------
-def _real_files(*suffixes):
-    if not (REAL_PLAYER / "index.html").is_file():
-        pytest.skip("player/index.html does not exist yet")
-    return [p for p in REAL_PLAYER.rglob("*") if p.is_file() and p.suffix in suffixes]
+def _real_files(*suffixes, root=REAL_PLAYER):
+    if not (root / "index.html").is_file():
+        pytest.skip(f"{root.name}/index.html does not exist yet")
+    return [p for p in root.rglob("*") if p.is_file() and p.suffix in suffixes]
 
 
 _URL = r"https?://"
@@ -80,12 +85,13 @@ _EXTERNAL = [
 ]
 
 
-def test_player_has_no_external_urls():
+@pytest.mark.parametrize("root", [REAL_PLAYER, DEMO_PLAYER], ids=["player", "demo_player"])
+def test_player_has_no_external_urls(root):
     """cneuromod.dash embeds the player: nothing may be loaded from another origin."""
     offenders = []
-    for path in _real_files(".html", ".js", ".mjs", ".css"):
+    for path in _real_files(".html", ".js", ".mjs", ".css", root=root):
         text = path.read_text()
-        offenders += [f"{path.relative_to(REAL_PLAYER)}: {m.group(0)}"
+        offenders += [f"{path.relative_to(root)}: {m.group(0)}"
                       for rx in _EXTERNAL for m in rx.finditer(text)]
     assert not offenders, offenders
 
@@ -100,3 +106,28 @@ def test_relative_imports_resolve():
             continue
         for target in _IMPORT.findall(path.read_text()):
             assert (path.parent / target).resolve().is_file(), f"{path}: {target}"
+
+
+# --- the tracked embedded demo player -----------------------------------------------------------
+def _same_tree(left, right):
+    """Relative paths that differ (missing on one side or different bytes)."""
+    names = lambda root: {p.relative_to(root) for p in root.rglob("*") if p.is_file()}  # noqa: E731
+    both = names(left) & names(right)
+    diff = sorted(names(left) ^ names(right))
+    return diff + sorted(p for p in both if not filecmp.cmp(left / p, right / p, shallow=False))
+
+
+def test_demo_player_is_up_to_date(tmp_path):
+    """output_data/demo_player/ is a tracked build of player/: it must not drift from its source."""
+    if not (DEMO_PLAYER / "index.html").is_file():
+        pytest.skip("output_data/demo_player is not built")
+    if not brainsprite_version().startswith(PINNED_BRAINSPRITE):
+        pytest.skip(f"installed brainsprite is not the pinned {PINNED_BRAINSPRITE}")
+    config = Config(project_location=str(ROOT))
+    config.load_project()
+    cfg = config
+    out = build_player(ROOT / cfg["player"]["src"], tmp_path / "demo_player", bundle_url="bundle/",
+                       config_overrides={**dict(cfg["demo"]["player"]), "embedded": True})
+    assert not _same_tree(out, DEMO_PLAYER), (
+        "output_data/demo_player is stale: run `invoke clean-demo-player && invoke run-demo-player`"
+    )

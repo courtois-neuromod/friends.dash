@@ -45,6 +45,14 @@ binaries; a format change bumps `FORMAT_VERSION`, this spec and the fixture in o
   and a generated `config.json` (bundle URL, brainsprite version). Ignored by git. `invoke serve`
   rebuilds it every time; `run-player` skips when it exists, so after editing `player/` use
   `clean-player` (or `serve`).
+- `demo_player/` — the embedded demo player, written by `invoke run-demo-player`: the top-level
+  `player/` plus the pinned `brainsprite.js` and a `config.json` made of the `demo.player`
+  overrides of `invoke.yaml`, `embedded: true` (title hidden, tight outer padding, for an
+  iframe), `bundle: "bundle/"` and `brainsprite_version`. About 170 kB, tracked, and rebuilt
+  byte for byte from `player/` (a test checks it). It expects the bundle at `bundle/` next to its
+  `index.html`, so it works only once `demo/` is placed there: cneuromod.dash copies
+  `demo_player/` to `site/<id>/` and `demo/` to `site/<id>/bundle/`, then embeds
+  `site/<id>/index.html` in an iframe. `run` and `clean` never touch it.
 - `PROVENANCE.json` — what produced the outputs: project commit, environment, input manifest
   and output checksums. Written by `invoke run`; changes on every run, by design.
 

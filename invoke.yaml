@@ -54,6 +54,7 @@ bundle:
 # (first `scenes` onset at or after `propose_after_s`); pin the printed value here after review.
 demo:
   dir: output_data/demo
+  player_dir: output_data/demo_player   # built demo player (`invoke run-demo-player`), tracked
   subjects: ["03"]
   clip_s: 60                    # real seconds per clip
   time_scale: 4                 # played 4x faster: a 15 s video
@@ -126,6 +127,8 @@ verify:
     - maxpeak_coord.tsv
     # The demo bundle exists only after `invoke run-demo` (git-tracked once released).
     - output_data/demo
+    - output_data/demo_player
+    - demo_player
     - demo
     - icbm152_2009/mni_icbm152_nlin_sym_09a/mni_icbm152_t1_tal_nlin_sym_09a.nii.gz
   max_tracked_bytes: 10485760

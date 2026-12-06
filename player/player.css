@@ -3,6 +3,9 @@
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; }
 body { min-width: 640px; }
 #app { max-width: 1500px; margin: 0 auto; padding: 10px 16px 30px; }
+/* embedded (config.embedded): the host page names the player and owns the outer spacing */
+[data-embedded] #title { display: none; }
+[data-embedded] #app { padding: 4px 6px 10px; }
 header { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-bottom: 8px; }
 h1 { font-size: 18px; margin: 0; font-weight: 600; }
 h2 { font-size: 13px; margin: 0; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); }

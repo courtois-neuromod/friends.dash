@@ -692,6 +692,39 @@ def clean_demo(c, demo=None):
     print(f"🧹 clean-demo: {'removed' if existed else 'nothing to remove'}")
 
 
+@task
+def run_demo_player(c):
+    """
+    Build the embedded demo player (demo.player_dir, output_data/demo_player).
+
+    The player/ sources plus the pinned brainsprite.js and a config.json made of the
+    `demo.player` overrides and `embedded: true`, bundle URL `bundle/`. A tracked release
+    artifact: cneuromod.dash copies it to site/<id>/ and the demo bundle to site/<id>/bundle/.
+    Idempotent by existence (`clean-demo-player` first to rebuild). NOT part of `run` or `clean`.
+    """
+    from analysis.player_build import build_player
+
+    cfg, demo_cfg = _player_cfg(c), _demo_cfg(c)
+    out = Path(demo_cfg.get("player_dir", "output_data/demo_player"))
+    if (out / "index.html").is_file():
+        print(f"🫧 run-demo-player: {out} already built (clean-demo-player to rebuild).")
+        return
+    build_player(cfg["src"], out, bundle_url="bundle/",
+                 config_overrides={**demo_cfg.get("player", {}), "embedded": True})
+    print(f"✅ run-demo-player: embedded demo player built in {out}")
+
+
+@task
+def clean_demo_player(c):
+    """Remove the embedded demo player (demo.player_dir). NOT called by `clean`."""
+    import shutil
+
+    out = Path(_demo_cfg(c).get("player_dir", "output_data/demo_player"))
+    existed = out.exists()
+    shutil.rmtree(out, ignore_errors=True)
+    print(f"🧹 clean-demo-player: {'removed' if existed else 'nothing to remove'}")
+
+
 @task(help={**_STEP_HELP, "force": "Clean the selection's outputs first, then run."})
 def run(c, subject=None, season=None, episode=None, smoke=False, force=False):
     """

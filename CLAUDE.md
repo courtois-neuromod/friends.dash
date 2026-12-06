@@ -9,13 +9,13 @@ sessions: video, parcellated BOLD, physiology, gaze and annotations on one clock
 [`airoh`](https://pypi.org/project/airoh/) project (an [`invoke`](https://www.pyinvoke.org/)
 pipeline). All inputs are registered-access CNeuroMod data.
 
-**Status (Parts 0 to 5 done):** the bundle
+**Status (Parts 0 to 5 done, Part 6 in progress: friends.dash side done):** the bundle
 format (`0.3.0`), its validator and a small synthetic fixture exist; `fetch` retrieves everything
 for a selection (cneuromod.all link, run list, parcel timeseries, physio, video, annotations,
 nilearn template and parcel names); `run` builds the bundle for a selection under
 `output_data/bundle/` plus the `output_data/alignment.tsv` report; the static player in `player/`
 plays a run with every lane on the video clock (`invoke serve`); `run-demo` cuts the small public
-demo bundle (`output_data/demo/`) out of the full bundle. Next: cneuromod.dash integration (Part 6).
+demo bundle (`output_data/demo/`) out of the full bundle. Next: cneuromod.dash integration (Part 6; `run-demo-player` builds what it embeds).
 
 ## Player
 
@@ -24,6 +24,7 @@ demo bundle (`output_data/demo/`) out of the full bundle. Next: cneuromod.dash i
 `timeline`, `state`, `plot`, `colormap`) are tested with `node --test` through
 `tests/test_player_js.py`; the UI (`main`, `transport`, `selectors`, `lanes/*`) is checked in a
 browser. Everything that differs between the full player and the demo goes in `config.json`.
+`config.embedded: true` (demo_player only) hides the `<h1>` and trims the outer padding for the cneuromod.dash iframe; nothing else changes.
 `autoplay` starts the first run loaded (the video is muted); `default_parcel` is the parcel shown
 when the address names none: column index 174, `7Networks_LH_DorsAttn_Post_3`, the parcel that
 holds most of the left FFA (59% of sub-03's fLoc ROI, 49% of the Kanwisher group parcel). `shift_by_default` starts with the brain display shifted by
@@ -181,6 +182,14 @@ from the `RepetitionTime` of its BOLD sidecar.
   `validate-bundle` on the demo, headless Chrome on `serve --demo` and on a 2x fixture copy.
   The demo is tracked in git (`output_data/demo/`, go-ahead from Lune on 2026-12-05 after
   reviewing the clips); `output_data/.gitignore` no longer ignores it.
+- **Part 6, friends.dash side (2026-12-05):** `embedded` config key (`data-embedded` on `<html>`,
+  CSS hides `#title`, tight padding); tasks `run-demo-player` / `clean-demo-player` build
+  `output_data/demo_player/` (172 kB, tracked) from `player/` + pinned brainsprite + `demo.player`
+  overrides + `embedded: true`, `bundle: "bundle/"`; `demo.player_dir` in `invoke.yaml`.
+  cneuromod.dash copies `demo_player/` to `site/<id>/` and `demo/` to `site/<id>/bundle/`.
+  `tests/test_player_build.py` rebuilds it into tmp and compares byte for byte (skipped if the
+  installed brainsprite is not the pinned `ab16f74`), and applies the no-third-party rule to it.
+  After editing `player/` or `demo.player`: `clean-demo-player && run-demo-player`.
 - **Not done yet, on purpose:** cneuromod.dash integration (Part 6). Open: alignment of the
   other four subjects, the video budget for all 292 segments (about 22 GB at 77 MB each).
 
@@ -217,6 +226,8 @@ uv run invoke run-smoke                        # Fixture leg, plus a real-data l
 uv run invoke verify                           # Check code, config, data and docs still agree
 uv run invoke run-demo                         # Public demo bundle from the full bundle (--strict: fail if a clip is skipped); not part of run
 uv run invoke clean-demo                       # Remove output_data/demo/ (not part of clean)
+uv run invoke run-demo-player                  # Embedded demo player into output_data/demo_player/ (tracked; not part of run)
+uv run invoke clean-demo-player                # Remove output_data/demo_player/ (not part of clean)
 uv run invoke serve --demo                     # Serve the demo bundle with the demo.player overrides of invoke.yaml
 uv run invoke serve --fixture                  # Rebuild the player, serve it on localhost (next free port if busy; real bundle without --fixture)
 uv run invoke run-player                       # Build output_data/player/ (skips if present: use clean-player or serve after editing player/)

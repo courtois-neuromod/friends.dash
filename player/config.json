@@ -1,5 +1,6 @@
 {
   "bundle": "bundle/",
+  "embedded": false,
   "title": "CNeuroMod Friends player",
   "selectors": ["season", "segment", "subject", "run"],
   "speeds": [0.25, 0.5, 1, 1.5, 2],
