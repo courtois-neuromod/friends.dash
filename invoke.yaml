@@ -134,4 +134,6 @@ verify:
     - demo_player
     - demo
     - icbm152_2009/mni_icbm152_nlin_sym_09a/mni_icbm152_t1_tal_nlin_sym_09a.nii.gz
+    # A file of the brainsprite repository (the surface example analysis/surface.py ports).
+    - examples/plot_surf_parcels.py
   max_tracked_bytes: 10485760
