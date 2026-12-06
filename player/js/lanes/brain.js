@@ -50,7 +50,7 @@ export function createBrainLane() {
     h("label", { class: "opt", title: "Display-only delay between the stimulus and the BOLD response" }, shiftCb, shiftLabel));
   const box = h("div", { class: "brain-box" });
   const readout = h("div", { class: "brain-readout", text: "Click a parcel to select it." });
-  const element = h("div", { class: "lane lane-brain" }, header, note, box, readout);
+  const element = h("div", { class: "lane lane-brain" }, header, box, note, readout);
 
   let ctx = null;
   let entry = null;
@@ -59,10 +59,29 @@ export function createBrainLane() {
   let key = "";
   let lastT = 0;
   let shiftS = 5;
+  let shownParcel = null; // last selection the crosshair was checked against
 
   function validParcel() {
     const p = ctx.state.parcel;
     return Number.isInteger(p) && p >= 0 && p < data.nParcels ? p : null;
+  }
+
+  // Move the crosshair to a parcel's centroid when the selection did not come from a click
+  // (address or config.default_parcel), so that the highlighted parcel is in view. The sprite
+  // affines are axis-aligned (analysis/atlas.py), so the inverse is one division per axis.
+  function showParcel(p) {
+    const brain = entry.brain;
+    if (entry.parcels.pick(brain) === p + 1) return;
+    const c = entry.parcelList[p].centroid_mni;
+    const a = brain.affine;
+    if (!c || !a || !brain.numSlice) return;
+    ["X", "Y", "Z"].forEach((axis, i) => {
+      const v = Math.round((c[i] - a[i][3]) / a[i][i]);
+      if (!Number.isFinite(v)) return;
+      brain.numSlice[axis] = Math.min(Math.max(v, 0), brain.nbSlice[axis] - 1);
+      brain.coordinatesSlice[axis] = a[i][i] * brain.numSlice[axis] + a[i][3];
+    });
+    brain.refresh();
   }
 
   function onPick() {
@@ -133,24 +152,28 @@ export function createBrainLane() {
       if (shiftCb.checked !== (shift !== 0)) shiftCb.checked = shift !== 0;
       note.hidden = shift === 0;
       if (shift !== 0) {
-        note.textContent = `Display shifted by ${shift} s: the brain shown at video time t is the BOLD volume of t - ${shift} s (hemodynamic delay, display only).`;
+        note.textContent = `Display shifted by ${shift} s: the brain shown at video time t is the BOLD volume of t + ${shift} s (hemodynamic delay, display only).`;
       }
       // A volume is pinned at its frame centre (as the parcel plot's markers): step mode shows
       // the volume being acquired at t, interpolation mixes the two centres around t.
-      const tb = t - shiftB;
+      const tb = t + shiftB; // BOLD lags the stimulus: read the volume acquired shift s later
       let f = frameAt(tb, data.start_s, data.dt_s, data.nFrames, { step: true });
       if (f.inside && !step) {
         const tc = Math.max(tb - data.dt_s / 2, data.start_s);
         f = frameAt(tc, data.start_s, data.dt_s, data.nFrames);
       }
       const p = validParcel();
+      if (p !== shownParcel) {
+        shownParcel = p;
+        if (p !== null) showParcel(p);
+      }
       // A 1134-parcel paintBetween + refresh costs ~12 ms (real bundle): repaint only when the
       // frame changes or alpha moves by a 0.05 step (about 13 paints/s at 1x, TR 1.49 s).
       f = { ...f, alpha: Math.round(f.alpha * 20) / 20 };
       const k = `${f.inside ? `${f.i}|${f.alpha}` : "out"}|${p}|${thrQ}`;
       if (k !== key) {
         key = k;
-        const opts = { threshold: thrQ, highlight: p === null ? undefined : { label: p + 1, color: "#ffffff" } };
+        const opts = { threshold: thrQ };
         if (f.inside) {
           entry.parcels.paintBetween(data.frame(f.i), data.frame(f.next), f.alpha, opts);
         } else {
@@ -176,6 +199,7 @@ export function createBrainLane() {
       ctx = null;
       data = null;
       key = "";
+      shownParcel = null;
     },
   };
 

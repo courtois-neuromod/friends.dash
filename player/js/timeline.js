@@ -114,3 +114,70 @@ export function pointsIn(items, t0, t1) {
   }
   return out;
 }
+
+// ---- text ticker -----------------------------------------------------------
+// A text track drawn as a ticker: sentence i occupies [x, x + width) on one long strip, the
+// sentences separated by `gap`, and the strip moves so that the text being said is at the
+// cursor. Knots map time to strip position: a sentence's text spans its speaking time (linear
+// within it); a silence longer than `minPause` scrolls the gap; a shorter one (or an overlap)
+// folds the gap into the sentence. Outside the track the strip moves at `edgeSpeed` (px/s).
+// events: sorted [{onset_s, duration_s}], widths: px per event.
+export function tickerLayout(events, widths, { gap = 24, minPause = 0.3, edgeSpeed = 60 } = {}) {
+  const xs = [];
+  const knots = []; // [t, x], t strictly increasing
+  const push = (t, x) => {
+    const last = knots[knots.length - 1];
+    if (last && t <= last[0]) {
+      if (x > last[1]) last[1] = x; // same time: keep the furthest position (no jump back)
+      return;
+    }
+    knots.push([t, x]);
+  };
+  let x = 0;
+  events.forEach((ev, i) => {
+    xs.push(x);
+    push(ev.onset_s, x);
+    const end = ev.onset_s + (ev.duration_s || 0);
+    const next = events[i + 1];
+    if (!next || next.onset_s - end > minPause) push(end, x + widths[i]);
+    x += widths[i] + gap;
+  });
+  return { xs, widths: widths.slice(), knots, edgeSpeed };
+}
+
+// Strip position (px) at time t.
+export function tickerAt(layout, t) {
+  const k = layout.knots;
+  if (!k.length) return 0;
+  if (t <= k[0][0]) return k[0][1] - (k[0][0] - t) * layout.edgeSpeed;
+  const last = k[k.length - 1];
+  if (t >= last[0]) return last[1] + (t - last[0]) * layout.edgeSpeed;
+  let lo = 0;
+  let hi = k.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (k[mid][0] <= t) lo = mid; else hi = mid;
+  }
+  const [t0, x0] = k[lo];
+  const [t1, x1] = k[hi];
+  return x0 + ((x1 - x0) * (t - t0)) / (t1 - t0);
+}
+
+// Time at which strip position x reaches the cursor (inverse of tickerAt; the earliest time
+// for a position held still).
+export function tickerTime(layout, x) {
+  const k = layout.knots;
+  if (!k.length) return 0;
+  if (x <= k[0][1]) return k[0][0] - (k[0][1] - x) / layout.edgeSpeed;
+  const last = k[k.length - 1];
+  if (x >= last[1]) return last[0] + (x - last[1]) / layout.edgeSpeed;
+  let lo = 0;
+  let hi = k.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (k[mid][1] < x) lo = mid; else hi = mid;
+  }
+  const [t0, x0] = k[lo];
+  const [t1, x1] = k[hi];
+  return x1 === x0 ? t0 : t0 + ((t1 - t0) * (x - x0)) / (x1 - x0);
+}

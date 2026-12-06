@@ -1,4 +1,4 @@
-"""Release checks of a demo bundle: valid, silent, small, public (no path, no speech track)."""
+"""Release checks of a demo bundle: valid, silent, small, public (no path, configured tracks)."""
 
 import json
 from pathlib import Path
@@ -7,7 +7,6 @@ from analysis.bundle_validate import validate_bundle
 from analysis.video import probe as probe_video
 
 FORBIDDEN_TEXT = ("/home", "source_data")
-FORBIDDEN_TRACKS = ("speech",)
 
 
 def _check_index(index, cfg, problems):
@@ -40,7 +39,7 @@ def _check_json_file(path, cfg, problems):
     content = json.loads(text)
     tracks = content.get("tracks", []) if isinstance(content, dict) else []
     for track in tracks:
-        if track["id"] in FORBIDDEN_TRACKS or track["id"] not in cfg["event_tracks"]:
+        if track["id"] not in cfg["event_tracks"]:
             problems.append(f"{path}: track {track['id']!r} is not in demo.event_tracks")
 
 

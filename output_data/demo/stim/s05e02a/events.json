@@ -119,6 +119,153 @@
    "id": "shots",
    "kind": "point",
    "label": "Shot cuts"
+  },
+  {
+   "events": [
+    {
+     "duration_s": 0.44,
+     "label": "Oh, Rachel, sweetie, look.",
+     "onset_s": 0.975
+    },
+    {
+     "duration_s": 0.62,
+     "label": "Here's a really cute picture of you and Joey at the reception.",
+     "onset_s": 1.515
+    },
+    {
+     "duration_s": 0.36,
+     "label": "Oh, he's married.",
+     "onset_s": 2.135
+    },
+    {
+     "duration_s": 0.23,
+     "label": "Ross is married.",
+     "onset_s": 2.615
+    },
+    {
+     "duration_s": 0.08,
+     "label": "I can't.",
+     "onset_s": 2.845
+    },
+    {
+     "duration_s": 0.25,
+     "label": "I still can't believe it.",
+     "onset_s": 2.925
+    },
+    {
+     "duration_s": 1.39,
+     "label": "Oh, honey, sweetie, by the edges I mean, you know, I'm just gonna have to accept that.",
+     "onset_s": 3.2925
+    },
+    {
+     "duration_s": 0.06,
+     "label": "Oh.",
+     "onset_s": 4.6825
+    },
+    {
+     "duration_s": 0.71,
+     "label": "I mean, it's my fault, sweetie.",
+     "onset_s": 4.7425
+    },
+    {
+     "duration_s": 0.12,
+     "label": "Edges.",
+     "onset_s": 5.4725
+    },
+    {
+     "duration_s": 0.11,
+     "label": "Fingers.",
+     "onset_s": 5.6925
+    },
+    {
+     "duration_s": 0.13,
+     "label": "Smudgy.",
+     "onset_s": 5.8025
+    },
+    {
+     "duration_s": 0.2,
+     "label": "Oh my God.",
+     "onset_s": 5.9525
+    },
+    {
+     "duration_s": 0.2,
+     "label": "It's okay.",
+     "onset_s": 7.5125
+    },
+    {
+     "duration_s": 0.17,
+     "label": "That's okay.",
+     "onset_s": 7.7525
+    },
+    {
+     "duration_s": 0.48,
+     "label": "I know that you're very upset right now.",
+     "onset_s": 7.9225
+    },
+    {
+     "duration_s": 0.11,
+     "label": "Okay?",
+     "onset_s": 8.4025
+    },
+    {
+     "duration_s": 0.32,
+     "label": "I know that wasn't about me.",
+     "onset_s": 8.5125
+    },
+    {
+     "duration_s": 0.36,
+     "label": "I bet it was about her a little.",
+     "onset_s": 8.9125
+    },
+    {
+     "duration_s": 0.44,
+     "label": "You would stop thinking about Ross for one minute.",
+     "onset_s": 9.5325
+    },
+    {
+     "duration_s": 0.515,
+     "label": "You would notice that they were great guys everywhere.",
+     "onset_s": 9.9725
+    },
+    {
+     "duration_s": 0.66,
+     "label": "I mean look, Gunther.",
+     "onset_s": 10.5275
+    },
+    {
+     "duration_s": 0.86,
+     "label": "I mean he's nice.",
+     "onset_s": 11.2275
+    },
+    {
+     "duration_s": 0.22,
+     "label": "He's cute.",
+     "onset_s": 12.0875
+    },
+    {
+     "duration_s": 0.61,
+     "label": "Yeah, I guess Gunther is.",
+     "onset_s": 12.5075
+    },
+    {
+     "duration_s": 0.25,
+     "label": "What about that guy over there?",
+     "onset_s": 13.1175
+    },
+    {
+     "duration_s": 0.7,
+     "label": "Remember that is the guy that you flirted with at the counter that time.",
+     "onset_s": 13.8675
+    },
+    {
+     "duration_s": 0.0725,
+     "label": "Oh, I don't know.",
+     "onset_s": 14.9275
+    }
+   ],
+   "id": "speech",
+   "kind": "interval",
+   "label": "Speech"
   }
  ]
 }

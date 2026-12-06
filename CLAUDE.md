@@ -24,6 +24,13 @@ demo bundle (`output_data/demo/`) out of the full bundle. Next: cneuromod.dash i
 `timeline`, `state`, `plot`, `colormap`) are tested with `node --test` through
 `tests/test_player_js.py`; the UI (`main`, `transport`, `selectors`, `lanes/*`) is checked in a
 browser. Everything that differs between the full player and the demo goes in `config.json`.
+`autoplay` starts the first run loaded (the video is muted); `default_parcel` is the parcel shown
+when the address names none: column index 174, `7Networks_LH_DorsAttn_Post_3`, the parcel that
+holds most of the left FFA (59% of sub-03's fLoc ROI, 49% of the Kanwisher group parcel). `shift_by_default` starts with the brain display shifted by
+`hemodynamic_shift_s`. `text_tracks` (default `["speech"]`) are interval tracks drawn as a ticker in
+the parcel lane: each sentence is stretched over its speaking time so the text being said sits at
+the cursor (`tickerLayout` / `tickerAt` in `timeline.js`); that row's x axis is text, not time,
+and a click on it seeks to when the clicked text is said. The demo's `default_speed` is 0.25, which is 1x real time at `time_scale` 4.
 `brainsprite.js` is copied from the pinned package at build time, never committed. The video is
 the master clock; each lane is `{element, load(ctx), draw(t), unload()}` and `draw` gets bundle
 seconds only. `window.player = {state, lanes, t()}` is a debug hook for scripted checks.
@@ -159,8 +166,8 @@ from the `RepetitionTime` of its BOLD sidecar.
   time in the parcel lane, hides a single-entry speed selector and shows a notice for a demo.
   Decisions and facts:
   - Parameters (chosen by Lune, 2026-12-05): sub-03 only, 60 s clips played 4x (15 s),
-    320x240, Gaussian blur sigma 4, no audio, tracks `scenes` and `shots` (speech dropped: its
-    labels are the dialogue), one clip per season from `sNNe02a`.
+    320x240, Gaussian blur sigma 4, no audio, tracks `scenes`, `shots` and `speech` (the dialogue
+    text; added back by Lune on 2026-12-05, about 60 s of dialogue per clip), one clip per season from `sNNe02a`.
   - `run-demo` reads the full bundle only (the 2 mm atlas background is the exception: dseg and
     template). It is not part of `run` / `clean`: a tracked release artifact, like the fixture.
     A partial build still writes the index: `clean-demo` before rebuilding.

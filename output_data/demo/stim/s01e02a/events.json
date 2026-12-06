@@ -99,6 +99,113 @@
    "id": "shots",
    "kind": "point",
    "label": "Shot cuts"
+  },
+  {
+   "events": [
+    {
+     "duration_s": 0.84,
+     "label": "Oh, looks like she didn't leave in such a hurry after all.",
+     "onset_s": 0.355
+    },
+    {
+     "duration_s": 0.94,
+     "label": "Oh, I think this is the episode of Three's Company where there's some kind of misunderstanding.",
+     "onset_s": 1.275
+    },
+    {
+     "duration_s": 0.38,
+     "label": "Then I've already seen this one.",
+     "onset_s": 3.155
+    },
+    {
+     "duration_s": 0.22,
+     "label": "Are you through with that?",
+     "onset_s": 4.17
+    },
+    {
+     "duration_s": 0.58,
+     "label": "Yeah, sorry, the swallowing slowed me down.",
+     "onset_s": 4.65
+    },
+    {
+     "duration_s": 0.4,
+     "label": "Whose little ball of paper is this?",
+     "onset_s": 5.65
+    },
+    {
+     "duration_s": 0.26,
+     "label": "Oh, that would be mine.",
+     "onset_s": 6.15
+    },
+    {
+     "duration_s": 1.38,
+     "label": "See, I wrote a note to myself and then I realized I didn't need the note, so I balled it up and now I wish I was dead.",
+     "onset_s": 6.41
+    },
+    {
+     "duration_s": 0.38,
+     "label": "She already fluffed that pillow.",
+     "onset_s": 8.35
+    },
+    {
+     "duration_s": 0.13,
+     "label": "Monica.",
+     "onset_s": 8.73
+    },
+    {
+     "duration_s": 0.23,
+     "label": "You know you already fluffed.",
+     "onset_s": 8.86
+    },
+    {
+     "duration_s": 0.18,
+     "label": "But it's fine.",
+     "onset_s": 9.09
+    },
+    {
+     "duration_s": 0.27,
+     "label": "Look, I'M sorry, guys.",
+     "onset_s": 9.71
+    },
+    {
+     "duration_s": 0.63,
+     "label": "I just don't want to give them any more ammunition than they already have.",
+     "onset_s": 9.98
+    },
+    {
+     "duration_s": 1.04,
+     "label": "Yes, and we all know how cruel a parent can be about the flatness of a child's pillow.",
+     "onset_s": 10.67
+    },
+    {
+     "duration_s": 0.24,
+     "label": "Would you relax?",
+     "onset_s": 12.11
+    },
+    {
+     "duration_s": 0.37,
+     "label": "You do this every time they come.",
+     "onset_s": 12.35
+    },
+    {
+     "duration_s": 0.23,
+     "label": "The place looks great.",
+     "onset_s": 12.72
+    },
+    {
+     "duration_s": 0.54,
+     "label": "You got a beautiful lasagna here.",
+     "onset_s": 12.95
+    },
+    {
+     "duration_s": 0.74,
+     "label": "That looks good enough to avoid touching.",
+     "onset_s": 13.49
+    }
+   ],
+   "id": "speech",
+   "kind": "interval",
+   "label": "Speech"
   }
  ]
 }

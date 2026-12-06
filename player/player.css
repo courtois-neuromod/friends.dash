@@ -13,13 +13,19 @@ button { cursor: pointer; }
 button:hover { background: #2f3440; }
 .btn.small { padding: 1px 6px; font-size: 12px; }
 .error { background: #4a1f1f; border: 1px solid #a33; color: #fcc; padding: 8px 12px; margin: 6px 0; border-radius: 4px; }
-.demo-notice { color: var(--accent); font-size: 13px; margin: 0 0 8px; }
+.demo-notice { color: var(--accent); font-size: 13px; }
 .demo-notice[hidden] { display: none; }
 .status { color: var(--dim); margin: 4px 0; }
 /* One column, in reading order; on a wide screen the video, brain and transport sit on the
    left, the transport and the signal lanes on the right. */
 #layout { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 12px; align-items: start; }
-@media (min-width: 1200px) { #layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+@media (min-width: 1200px) {
+  #layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; }
+  /* Same height for both columns: the last panel of the shorter one stretches to the bottom. */
+  #col-stimulus, #col-signals { display: flex; flex-direction: column; }
+  #col-stimulus > .mount:last-child, #col-signals > .mount:last-child { flex: 1 1 auto; display: flex; flex-direction: column; }
+  #col-stimulus > .mount:last-child > .lane, #col-signals > .mount:last-child > .lane { flex: 1 1 auto; }
+}
 .lane { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; }
 .lane[hidden], .mount[hidden] { display: none; }
 .lane-header { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; flex-wrap: wrap; }
@@ -35,7 +41,7 @@ button:hover { background: #2f3440; }
 .brain-canvas { display: block; width: 100%; }
 .brain-canvas[hidden] { display: none; }
 .brain-readout { margin-top: 6px; font-family: monospace; min-height: 1.4em; }
-.note { color: var(--accent); font-size: 12px; margin-bottom: 4px; }
+.note { color: var(--accent); font-size: 12px; margin-top: 4px; }
 #transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; }
 .seekbar { flex: 1 1 200px; min-width: 0; accent-color: var(--accent); }
 .btn.play { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 30px; padding: 0; }

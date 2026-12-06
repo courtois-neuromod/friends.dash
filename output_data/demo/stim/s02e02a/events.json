@@ -94,6 +94,173 @@
    "id": "shots",
    "kind": "point",
    "label": "Shot cuts"
+  },
+  {
+   "events": [
+    {
+     "duration_s": 0.34,
+     "label": "Rachel, do you have any muffins left?",
+     "onset_s": 0.825
+    },
+    {
+     "duration_s": 0.16,
+     "label": "Uh, yeah.",
+     "onset_s": 1.165
+    },
+    {
+     "duration_s": 0.28,
+     "label": "I forget which ones.",
+     "onset_s": 1.325
+    },
+    {
+     "duration_s": 0.19,
+     "label": "Oh, you're busy.",
+     "onset_s": 1.605
+    },
+    {
+     "duration_s": 0.09,
+     "label": "That's okay.",
+     "onset_s": 1.795
+    },
+    {
+     "duration_s": 0.14,
+     "label": "I'll get it.",
+     "onset_s": 1.885
+    },
+    {
+     "duration_s": 0.39,
+     "label": "Oh, anyone else want one?",
+     "onset_s": 2.025
+    },
+    {
+     "duration_s": 0.12,
+     "label": "No, thank you.",
+     "onset_s": 2.415
+    },
+    {
+     "duration_s": 0.21,
+     "label": "Not well, thanks.",
+     "onset_s": 2.535
+    },
+    {
+     "duration_s": 0.31,
+     "label": "Oh, you're losing your apron.",
+     "onset_s": 2.845
+    },
+    {
+     "duration_s": 0.19,
+     "label": "Here, let me get it.",
+     "onset_s": 3.155
+    },
+    {
+     "duration_s": 0.45,
+     "label": "Oh, there you go.",
+     "onset_s": 3.425
+    },
+    {
+     "duration_s": 0.15,
+     "label": "Thank you.",
+     "onset_s": 3.875
+    },
+    {
+     "duration_s": 0.24,
+     "label": "What a bitch.",
+     "onset_s": 4.645
+    },
+    {
+     "duration_s": 0.29,
+     "label": "Oh, listen, you guys.",
+     "onset_s": 5.905
+    },
+    {
+     "duration_s": 1.025,
+     "label": "I have this friend at Bloomingdale's who's cool and he wants to abuse his discount.",
+     "onset_s": 6.195
+    },
+    {
+     "duration_s": 0.68,
+     "label": "So anyone who wants to come with me and take advantage of it.",
+     "onset_s": 7.32
+    },
+    {
+     "duration_s": 0.21,
+     "label": "No, I can't.",
+     "onset_s": 8.02
+    },
+    {
+     "duration_s": 0.49,
+     "label": "I have to take my grandmother to the vet.",
+     "onset_s": 8.23
+    },
+    {
+     "duration_s": 0.55,
+     "label": "Okay, I'll go with you.",
+     "onset_s": 9.52
+    },
+    {
+     "duration_s": 0.09,
+     "label": "Great.",
+     "onset_s": 10.07
+    },
+    {
+     "duration_s": 0.16,
+     "label": "Okay.",
+     "onset_s": 10.42
+    },
+    {
+     "duration_s": 0.18,
+     "label": "Hi, honey.",
+     "onset_s": 11.02
+    },
+    {
+     "duration_s": 0.28,
+     "label": "Hey, sweetums.",
+     "onset_s": 11.2
+    },
+    {
+     "duration_s": 0.3,
+     "label": "And hello to the rest.",
+     "onset_s": 11.74
+    },
+    {
+     "duration_s": 0.96,
+     "label": "Hey, Monica.",
+     "onset_s": 12.12
+    },
+    {
+     "duration_s": 0.14,
+     "label": "What are you doing?",
+     "onset_s": 13.08
+    },
+    {
+     "duration_s": 0.34,
+     "label": "You can't go shopping with her.",
+     "onset_s": 13.37
+    },
+    {
+     "duration_s": 0.24,
+     "label": "What about Rachel?",
+     "onset_s": 13.71
+    },
+    {
+     "duration_s": 0.37,
+     "label": "This is gonna be a problem, isn't it?",
+     "onset_s": 14.09
+    },
+    {
+     "duration_s": 0.18,
+     "label": "Oh, come on.",
+     "onset_s": 14.46
+    },
+    {
+     "duration_s": 0.36,
+     "label": "You're going to Bloomingdale's with Julie.",
+     "onset_s": 14.64
+    }
+   ],
+   "id": "speech",
+   "kind": "interval",
+   "label": "Speech"
   }
  ]
 }

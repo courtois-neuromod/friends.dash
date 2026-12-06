@@ -94,6 +94,188 @@
    "id": "shots",
    "kind": "point",
    "label": "Shot cuts"
+  },
+  {
+   "events": [
+    {
+     "duration_s": 0.26,
+     "label": "He's seeing someone.",
+     "onset_s": 1.8
+    },
+    {
+     "duration_s": 0.42,
+     "label": "I can't believe he's seeing someone.",
+     "onset_s": 2.22
+    },
+    {
+     "duration_s": 0.34,
+     "label": "Monica, you don't know that.",
+     "onset_s": 2.64
+    },
+    {
+     "duration_s": 0.32,
+     "label": "Well, whose voice was that?",
+     "onset_s": 3.02
+    },
+    {
+     "duration_s": 0.31975,
+     "label": "Maybe it was his sister's.",
+     "onset_s": 3.36
+    },
+    {
+     "duration_s": 0.36025,
+     "label": "You know, maybe it was his daughter's.",
+     "onset_s": 3.67975
+    },
+    {
+     "duration_s": 0.2,
+     "label": "Michelle.",
+     "onset_s": 4.46
+    },
+    {
+     "duration_s": 0.28,
+     "label": "Of course it was.",
+     "onset_s": 4.8
+    },
+    {
+     "duration_s": 0.15,
+     "label": "Michelle?",
+     "onset_s": 5.08
+    },
+    {
+     "duration_s": 0.33,
+     "label": "Did it sound like Michelle?",
+     "onset_s": 5.23
+    },
+    {
+     "duration_s": 0.48,
+     "label": "I cannot remember her.",
+     "onset_s": 5.78
+    },
+    {
+     "duration_s": 0.21,
+     "label": "Great, Great.",
+     "onset_s": 6.785
+    },
+    {
+     "duration_s": 0.24,
+     "label": "It's starting to rain.",
+     "onset_s": 6.995
+    },
+    {
+     "duration_s": 0.37,
+     "label": "That'll make it easier to get a cab.",
+     "onset_s": 7.235
+    },
+    {
+     "duration_s": 0.26,
+     "label": "It was Michelle.",
+     "onset_s": 8.045
+    },
+    {
+     "duration_s": 0.52,
+     "label": "Yeah, it was definitely Michelle.",
+     "onset_s": 8.305
+    },
+    {
+     "duration_s": 0.5,
+     "label": "Okay, Pheebs, you go with Monica.",
+     "onset_s": 8.865
+    },
+    {
+     "duration_s": 0.19,
+     "label": "Try on her green dress.",
+     "onset_s": 9.365
+    },
+    {
+     "duration_s": 0.42,
+     "label": "If that doesn't work, you can wear my gray silk one.",
+     "onset_s": 9.555
+    },
+    {
+     "duration_s": 0.1,
+     "label": "Oh, God.",
+     "onset_s": 9.975
+    },
+    {
+     "duration_s": 0.19,
+     "label": "Unless I wear it.",
+     "onset_s": 10.075
+    },
+    {
+     "duration_s": 0.09025,
+     "label": "You don't.",
+     "onset_s": 10.32475
+    },
+    {
+     "duration_s": 0.27,
+     "label": "You don't know what you're wearing.",
+     "onset_s": 10.415
+    },
+    {
+     "duration_s": 0.7,
+     "label": "Well, honey, I'm just trying to look nice for your big night.",
+     "onset_s": 10.685
+    },
+    {
+     "duration_s": 0.14,
+     "label": "Yeah, which.",
+     "onset_s": 11.405
+    },
+    {
+     "duration_s": 0.61,
+     "label": "Which we have to leave for in exactly 12 minutes.",
+     "onset_s": 11.545
+    },
+    {
+     "duration_s": 0.51,
+     "label": "All right, come on, I'll just pick something out for you.",
+     "onset_s": 12.155
+    },
+    {
+     "duration_s": 0.04,
+     "label": "Look.",
+     "onset_s": 12.8225
+    },
+    {
+     "duration_s": 0.06,
+     "label": "There.",
+     "onset_s": 12.8625
+    },
+    {
+     "duration_s": 0.07,
+     "label": "There.",
+     "onset_s": 12.9225
+    },
+    {
+     "duration_s": 0.19,
+     "label": "That looks good.",
+     "onset_s": 12.9925
+    },
+    {
+     "duration_s": 0.36,
+     "label": "Ross, that's a towel.",
+     "onset_s": 13.2225
+    },
+    {
+     "duration_s": 0.15,
+     "label": "Okay.",
+     "onset_s": 14.0625
+    },
+    {
+     "duration_s": 0.63,
+     "label": "You will notice that I am fully dressed.",
+     "onset_s": 14.2125
+    },
+    {
+     "duration_s": 0.1575,
+     "label": "I, in turn, have noticed that you are not.",
+     "onset_s": 14.8425
+    }
+   ],
+   "id": "speech",
+   "kind": "interval",
+   "label": "Speech"
   }
  ]
 }

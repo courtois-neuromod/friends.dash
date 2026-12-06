@@ -74,6 +74,128 @@
    "id": "shots",
    "kind": "point",
    "label": "Shot cuts"
+  },
+  {
+   "events": [
+    {
+     "duration_s": 0.58,
+     "label": "Dumb drunken bitch.",
+     "onset_s": 0.635
+    },
+    {
+     "duration_s": 0.16,
+     "label": "Thank you.",
+     "onset_s": 2.415
+    },
+    {
+     "duration_s": 0.12,
+     "label": "Thanks.",
+     "onset_s": 2.695
+    },
+    {
+     "duration_s": 0.26,
+     "label": "Now, here's a question.",
+     "onset_s": 3.535
+    },
+    {
+     "duration_s": 0.87,
+     "label": "Where'd you guys get the finest oak east of the Mississippi?",
+     "onset_s": 3.855
+    },
+    {
+     "duration_s": 0.85,
+     "label": "Uh, first, you tell us where you got the prettiest lace in all the land.",
+     "onset_s": 4.725
+    },
+    {
+     "duration_s": 0.28,
+     "label": "I'm reading your ad.",
+     "onset_s": 5.895
+    },
+    {
+     "duration_s": 0.24,
+     "label": "Looks good, huh?",
+     "onset_s": 6.255
+    },
+    {
+     "duration_s": 0.12,
+     "label": "Yeah.",
+     "onset_s": 6.535
+    },
+    {
+     "duration_s": 0.42,
+     "label": "Stunning entertainment center.",
+     "onset_s": 6.895
+    },
+    {
+     "duration_s": 0.1,
+     "label": "Fine.",
+     "onset_s": 7.42
+    },
+    {
+     "duration_s": 0.46,
+     "label": "Fine Italian craftsmanship.",
+     "onset_s": 8.02
+    },
+    {
+     "duration_s": 0.19,
+     "label": "Oh, my God.",
+     "onset_s": 9.08
+    },
+    {
+     "duration_s": 0.51,
+     "label": "You guys are selling the entertainment center?",
+     "onset_s": 9.27
+    },
+    {
+     "duration_s": 0.09,
+     "label": "Why?",
+     "onset_s": 9.8
+    },
+    {
+     "duration_s": 0.25,
+     "label": "I love that thing.",
+     "onset_s": 9.89
+    },
+    {
+     "duration_s": 0.18,
+     "label": "You want it?",
+     "onset_s": 10.18
+    },
+    {
+     "duration_s": 0.16,
+     "label": "Oh, no.",
+     "onset_s": 10.38
+    },
+    {
+     "duration_s": 0.33975,
+     "label": "Uh, Geppetto.",
+     "onset_s": 11.12
+    },
+    {
+     "duration_s": 0.32,
+     "label": "$5,000?",
+     "onset_s": 11.92
+    },
+    {
+     "duration_s": 0.24,
+     "label": "Are you insane?",
+     "onset_s": 12.44
+    },
+    {
+     "duration_s": 0.62,
+     "label": "Hey, the ad alone cost 300 bucks.",
+     "onset_s": 12.94
+    },
+    {
+     "duration_s": 0.88,
+     "label": "All right, look, I'm changing it to $50 or your best offer.",
+     "onset_s": 13.8025
+    }
+   ],
+   "id": "speech",
+   "kind": "interval",
+   "label": "Speech"
   }
  ]
 }

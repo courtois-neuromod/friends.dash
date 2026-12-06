@@ -37,8 +37,8 @@ binaries; a format change bumps `FORMAT_VERSION`, this spec and the fixture in o
   (one per season), `clip_s` real seconds each, `time_scale`, the video size and blur, and the
   event tracks kept. Each clip is a silent, blurred, time-compressed `video.mp4`; the brain,
   physio, gaze-model and event lanes are cut to the same window and relabelled to the same clock
-  (see "Time-compressed bundles" below). The `speech` track (dialogue text) is dropped, and the
-  `source` of each `meta.json` holds dataset commits and the clip window only, no file path. It
+  (see "Time-compressed bundles" below). Only the `demo.event_tracks` are kept (the `speech` track, the
+  dialogue text of each 60 s clip, included), and the `source` of each `meta.json` holds dataset commits and the clip window only, no file path. It
   is public and meant to be tracked by git; `run-demo` checks it against the limits of the
   `demo:` block before finishing. `run` and `clean` never touch it.
 - `player/` — the built front end: a copy of the top-level `player/` source plus `brainsprite.js`

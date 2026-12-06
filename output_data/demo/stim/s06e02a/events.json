@@ -184,6 +184,58 @@
    "id": "shots",
    "kind": "point",
    "label": "Shot cuts"
+  },
+  {
+   "events": [
+    {
+     "duration_s": 0.64,
+     "label": "You know, when we move in together, can I get a gumball machine?",
+     "onset_s": 10.255
+    },
+    {
+     "duration_s": 0.12,
+     "label": "Of course.",
+     "onset_s": 10.9875
+    },
+    {
+     "duration_s": 0.34,
+     "label": "Joey wouldn't let you have one?",
+     "onset_s": 11.3275
+    },
+    {
+     "duration_s": 0.62,
+     "label": "No, when it comes to sweets, he's surprisingly strict.",
+     "onset_s": 11.7475
+    },
+    {
+     "duration_s": 0.48,
+     "label": "Have you figured out a way to tell him you're moving out?",
+     "onset_s": 12.8675
+    },
+    {
+     "duration_s": 0.15,
+     "label": "No, no.",
+     "onset_s": 13.3475
+    },
+    {
+     "duration_s": 0.43,
+     "label": "I keep trying, you know, And I can get out.",
+     "onset_s": 13.4975
+    },
+    {
+     "duration_s": 0.3,
+     "label": "Joey, I have to.",
+     "onset_s": 13.9475
+    },
+    {
+     "duration_s": 0.7525,
+     "label": "But then I lose my nerve and I always finish with go to the bathroom.",
+     "onset_s": 14.2475
+    }
+   ],
+   "id": "speech",
+   "kind": "interval",
+   "label": "Speech"
   }
  ]
 }

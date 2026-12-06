@@ -229,7 +229,7 @@ def test_demo_meta_and_events_are_public(demo):
 
 @needs_ffmpeg
 @pytest.mark.parametrize("tamper,expected", [
-    ("path", "source_data"), ("speech", "speech"), ("big", "max_file_bytes"),
+    ("path", "source_data"), ("track", "not in demo.event_tracks"), ("big", "max_file_bytes"),
     ("config", "time_scale")])
 def test_check_demo_reports_release_problems(demo, tmp_path, tamper, expected):
     copy = tmp_path / "demo"
@@ -240,10 +240,10 @@ def test_check_demo_reports_release_problems(demo, tmp_path, tamper, expected):
         meta = json.loads(meta_path.read_text())
         meta["source"]["brain"] = {"h5": "source_data/x.h5"}
         meta_path.write_text(json.dumps(meta))
-    elif tamper == "speech":
+    elif tamper == "track":
         path = copy / "stim/s01e01a/events.json"
         events = json.loads(path.read_text())
-        events["tracks"].append({"id": "speech", "label": "S", "kind": "interval", "events": []})
+        events["tracks"].append({"id": "extra", "label": "X", "kind": "interval", "events": []})
         path.write_text(json.dumps(events))
     elif tamper == "big":
         cfg["max_file_bytes"] = 1000

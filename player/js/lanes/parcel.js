@@ -1,7 +1,7 @@
 // Parcel timeseries + event tracks in the sliding window of the physio lane, centred on t.
 import { h, ellipsis } from "../dom.js";
 import { fitCanvas, drawPolyline, drawCursor } from "../plot.js";
-import { activeAt, pointsIn, realTime, windowHalf, windowRange } from "../timeline.js";
+import { activeAt, pointsIn, realTime, tickerAt, tickerLayout, tickerTime, windowHalf, windowRange } from "../timeline.js";
 
 // Same horizontal extent as the physio lane's rows, so both share one centre cursor.
 const LEFT = 150;
@@ -9,6 +9,11 @@ const RIGHT_PAD = 10;
 const PLOT_TOP = 26;
 const PLOT_H = 120;
 const TRACK_H = 16;
+// Text tracks (config.text_tracks, default the speech track): the labels run as a ticker, each
+// sentence stretched over its speaking time so that the text being said is at the cursor. The x
+// axis of that row is text, not time (timeline.js tickerLayout).
+const TEXT_H = 22;
+const TEXT_FONT = "13px sans-serif";
 const TRACK_GAP = 6;
 const AUDIO_H = 36;
 const AUDIO_COLOR = "#8fa3b8";
@@ -56,7 +61,7 @@ export function createParcelLane() {
   function audioRowH() { return audio ? AUDIO_H + TRACK_GAP : 0; }
 
   function canvasHeight() {
-    return PLOT_TOP + PLOT_H + 34 + audioRowH() + tracks.length * (TRACK_H + TRACK_GAP) + 4;
+    return PLOT_TOP + PLOT_H + 34 + audioRowH() + tracks.reduce((s, tr) => s + tr.h + TRACK_GAP, 0) + 4;
   }
 
   function timeAt(ev) {
@@ -65,8 +70,20 @@ export function createParcelLane() {
     return { x, y: ev.clientY - r.top, t: geom.x0 + ((x - LEFT) / (geom.box.right - LEFT)) * (geom.x1 - geom.x0) };
   }
 
+  // Sentence under pixel x of a text row, and the strip position there.
+  function tickerHit(tr, x) {
+    if (!tr.ticker) return null;
+    const pos = tr.tickerAt0 + (x - geom.cursorX);
+    const L = tr.ticker;
+    for (let i = 0; i < L.xs.length; i++) {
+      if (pos >= L.xs[i] && pos < L.xs[i] + L.widths[i]) return { ev: tr.events[i], pos };
+    }
+    return { ev: null, pos };
+  }
+
   function itemAt(row, t, x) {
     const tr = tracks[row];
+    if (tr.text) { const hit = tickerHit(tr, x); return hit && hit.ev; }
     if (tr.kind === "interval") return activeAt(tr.events, t);
     const tol = (5 / (geom.box.right - LEFT)) * (geom.x1 - geom.x0);
     const hits = pointsIn(tr.events, t - tol, t + tol);
@@ -75,15 +92,19 @@ export function createParcelLane() {
 
   canvas.addEventListener("click", (ev) => {
     if (!geom || !ctx) return;
-    const { x, t } = timeAt(ev);
+    const { x, y } = timeAt(ev);
+    let { t } = timeAt(ev);
     if (x < LEFT || x > geom.box.right) return;
+    // On a text row, a click seeks to when the text under the pointer is said.
+    const tr = tracks.find((r) => y >= geom.trackTop + r.top && y <= geom.trackTop + r.top + r.h);
+    if (tr && tr.text) { const hit = tickerHit(tr, x); if (hit) t = tickerTime(tr.ticker, hit.pos); }
     ctx.api.seek(Math.min(Math.max(t, 0), tEnd));
   });
   canvas.addEventListener("mousemove", (ev) => {
     if (!geom || !ctx) return;
     const { x, y, t } = timeAt(ev);
-    const row = Math.floor((y - geom.trackTop) / (TRACK_H + TRACK_GAP));
-    const inRow = row >= 0 && row < tracks.length && (y - geom.trackTop) - row * (TRACK_H + TRACK_GAP) <= TRACK_H;
+    const row = tracks.findIndex((tr) => y >= geom.trackTop + tr.top && y <= geom.trackTop + tr.top + tr.h);
+    const inRow = row >= 0;
     const item = inRow && x >= LEFT && x <= geom.box.right ? itemAt(row, t, x) : null;
     if (!item) { tooltip.hidden = true; return; }
     const dur = tracks[row].kind === "interval" ? `, ${(item.duration_s * ctx.timeScale).toFixed(2)} s` : "";
@@ -106,14 +127,18 @@ export function createParcelLane() {
       audio = env && env.channels.rms ? prepareAudio(env) : null;
       parcelList = atlasInfo ? atlasInfo.parcels : [];
       const want = c.config.tracks;
+      const textIds = c.config.text_tracks || ["speech"];
       tracks = (events.tracks || [])
         .filter((tr) => !want || want.includes(tr.id))
         .map((tr) => {
           // n: rank in the track (alternating shades); maxDur: how far back an interval that
           // still reaches into the window can start.
           const evs = [...tr.events].sort((a, b2) => a.onset_s - b2.onset_s).map((ev, n) => ({ ...ev, n }));
-          return { ...tr, events: evs, maxDur: evs.reduce((m, ev) => Math.max(m, ev.duration_s || 0), 0) };
+          const text = tr.kind === "interval" && textIds.includes(tr.id);
+          return { ...tr, events: evs, maxDur: evs.reduce((m, ev) => Math.max(m, ev.duration_s || 0), 0), text, h: text ? TEXT_H : TRACK_H };
         });
+      let top = 0;
+      for (const tr of tracks) { tr.top = top; top += tr.h + TRACK_GAP; }
       tEnd = c.segment.duration_s;
       readouts.replaceChildren();
       readoutRows = tracks.map((tr) => {
@@ -136,7 +161,7 @@ export function createParcelLane() {
       const xMap = (v) => box.left + ((box.right - box.left) * (v - x0)) / (x1 - x0);
       const audioTop = box.bottom + 30;
       const trackTop = audioTop + audioRowH();
-      geom = { width, box, trackTop, x0, x1 };
+      geom = { width, box, trackTop, x0, x1, cursorX: xMap(t) };
       const p = validParcel();
       const clip = brain ? brain.scale * 127 : 4;
       const yMap = (v) => box.bottom - ((box.bottom - box.top) * (v + clip)) / (2 * clip);
@@ -224,18 +249,49 @@ export function createParcelLane() {
       }
       // event tracks
       tracks.forEach((tr, k) => {
-        const y = trackTop + k * (TRACK_H + TRACK_GAP);
+        const y = trackTop + tr.top;
         const color = COLORS[k % COLORS.length];
         g.fillStyle = "#181b21";
-        g.fillRect(LEFT, y, box.right - LEFT, TRACK_H);
+        g.fillRect(LEFT, y, box.right - LEFT, tr.h);
         g.fillStyle = "#d8dce3";
         g.textAlign = "right";
         g.fillText(ellipsis(tr.label || tr.id, 20), LEFT - 6, y + 12);
         g.save();
         g.beginPath();
-        g.rect(LEFT, y, box.right - LEFT, TRACK_H);
+        g.rect(LEFT, y, box.right - LEFT, tr.h);
         g.clip();
-        if (tr.kind === "interval") {
+        if (tr.text) {
+          g.font = TEXT_FONT;
+          // Strip layout in CSS px, measured once per track (widths do not depend on the canvas).
+          if (!tr.ticker) {
+            const widths = tr.events.map((ev) => g.measureText(ev.label || "").width);
+            tr.ticker = tickerLayout(tr.events, widths, { gap: 28, edgeSpeed: 60 * ctx.timeScale });
+          }
+          const L = tr.ticker;
+          const cx = xMap(t);
+          const at = tickerAt(L, t);
+          tr.tickerAt0 = at;
+          const ty = y + TEXT_H / 2;
+          g.textAlign = "left";
+          g.textBaseline = "middle";
+          for (let i = 0; i < L.xs.length; i++) {
+            const xa = cx + L.xs[i] - at;
+            const xb = xa + L.widths[i];
+            if (xb < LEFT || xa > box.right) continue;
+            const ev = tr.events[i];
+            const active = t >= ev.onset_s && t < ev.onset_s + ev.duration_s;
+            if (active) {
+              g.fillStyle = color;
+              g.globalAlpha = 0.35;
+              g.fillRect(xa - 3, y + 2, L.widths[i] + 6, TEXT_H - 4);
+              g.globalAlpha = 1;
+            }
+            // said text (left of the cursor) dimmer than what is still to come
+            g.fillStyle = active ? "#ffffff" : xb <= cx ? "#6b7380" : "#aab2bf";
+            g.fillText(ev.label, xa, ty);
+          }
+          g.textBaseline = "alphabetic";
+        } else if (tr.kind === "interval") {
           g.fillStyle = color;
           for (const ev of pointsIn(tr.events, x0 - tr.maxDur, x1)) {
             const xa = xMap(ev.onset_s);
@@ -265,7 +321,7 @@ export function createParcelLane() {
       g.stroke();
       // brain cursor, shifted: the volume shown by the brain viewer
       const shift = ctx.state.shift || 0; // real seconds, as shown
-      const tb = t - ctx.shiftBundleS();
+      const tb = t + ctx.shiftBundleS(); // BOLD lags the stimulus
       if (shift) drawCursor(g, box, xMap, tb, "rgba(255, 170, 68, 0.6)");
       if (p !== null && brain) {
         const pos = (tb - brain.start_s) / brain.dt_s - 0.5; // frame centres
@@ -286,7 +342,7 @@ export function createParcelLane() {
       g.fillStyle = "#fa4";
       g.font = "12px monospace";
       g.textAlign = "right";
-      g.fillText(shift ? `t=${shown(t).toFixed(1)} s, brain t-${shift}` : `t=${shown(t).toFixed(1)} s`, box.right, 16);
+      g.fillText(shift ? `t=${shown(t).toFixed(1)} s, brain t+${shift}` : `t=${shown(t).toFixed(1)} s`, box.right, 16);
       // current item per track
       tracks.forEach((tr, k) => {
         let txt = "";

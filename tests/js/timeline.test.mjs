@@ -128,3 +128,34 @@ test("windowHalf", () => {
   assert.deepEqual(windowHalf({ physio_window_s: 6 }), { real: 6, bundle: 6 });
   assert.deepEqual(windowHalf({ window_s: 0 }, 2), { real: 10, bundle: 5 });
 });
+
+test("ticker: text spans its speaking time, pauses scroll the gap", async () => {
+  const { tickerLayout, tickerAt, tickerTime } = await import("../../player/js/timeline.js");
+  // sentence 0: 1-3 s, 100 px; long pause; sentence 1: 5-6 s, 50 px; sentence 2 starts at 6.1 s
+  const evs = [{ onset_s: 1, duration_s: 2 }, { onset_s: 5, duration_s: 1 }, { onset_s: 6.1, duration_s: 1 }];
+  const L = tickerLayout(evs, [100, 50, 30], { gap: 20, minPause: 0.3, edgeSpeed: 10 });
+  assert.deepEqual(L.xs, [0, 120, 190]);
+  close(tickerAt(L, 1), 0);
+  close(tickerAt(L, 2), 50); // middle of sentence 0 at the middle of its time
+  close(tickerAt(L, 3), 100);
+  close(tickerAt(L, 4), 110); // the 20 px gap scrolls during the 2 s pause
+  close(tickerAt(L, 5), 120);
+  // 0.1 s pause < minPause: sentence 1 and its gap span 5 to 6.1 s
+  close(tickerAt(L, 6.1), 190);
+  close(tickerAt(L, 7.1), 220);
+  close(tickerAt(L, 0), -10); // edges at edgeSpeed
+  close(tickerAt(L, 8.1), 230);
+  for (const t of [0.5, 1.7, 3.5, 5.4, 6.5, 9]) close(tickerTime(L, tickerAt(L, t)), t);
+});
+
+test("ticker: overlapping sentences never move the strip backwards", async () => {
+  const { tickerLayout, tickerAt } = await import("../../player/js/timeline.js");
+  const evs = [{ onset_s: 0, duration_s: 3 }, { onset_s: 1, duration_s: 1 }, { onset_s: 1, duration_s: 1 }];
+  const L = tickerLayout(evs, [40, 40, 40], { gap: 10 });
+  let prev = -Infinity;
+  for (let t = -1; t < 5; t += 0.05) {
+    const x = tickerAt(L, t);
+    assert.ok(x >= prev - 1e-9, `t=${t}`);
+    prev = x;
+  }
+});

@@ -63,13 +63,14 @@ async function boot() {
   const timeScale = timeScaleOf(index);
   const notice = $("demo-notice");
   if (index.kind === "demo") {
-    notice.textContent = `Demo: video blurred, silent and played ${timeScale}x faster; data compressed to match.`;
+    notice.textContent = `Demo: video blurred, silent and stored ${timeScale}x faster than real time.`;
     notice.hidden = false;
   }
 
   const state = {
     speed: config.default_speed || 1,
-    shift: 0,
+    // The display shift starts on when config.shift_by_default is set (the address can turn it off).
+    shift: config.shift_by_default ? config.hemodynamic_shift_s ?? 5 : 0,
     step: config.brain.interpolate === false ? 1 : 0,
   };
   const lanes = {
@@ -141,8 +142,14 @@ async function boot() {
   const dirOf = (p) => p.slice(0, p.lastIndexOf("/") + 1);
 
   let token = 0;
+  let started = false; // config.autoplay applies to the first run loaded only
+  let resumePending = false; // a load that will resume playback is in flight
   async function loadSelection(selection, t0) {
     const my = ++token;
+    // A run change keeps playing if it was; the first load plays when config.autoplay is set
+    // (the video starts muted, which is what lets browsers allow it).
+    const resume = resumePending || (started ? !video.paused : config.autoplay === true);
+    resumePending = resume;
     setStatus("Loading...");
     const segChanged = state.seg !== undefined && selection.seg !== state.seg;
     const keepT = t0 !== undefined ? t0 : segChanged ? 0 : video.currentTime;
@@ -190,7 +197,11 @@ async function boot() {
       transport.redraw();
       writeHash();
       setStatus("");
+      started = true;
+      resumePending = false;
+      if (resume) transport.play();
     } catch (e) {
+      if (my === token) resumePending = false;
       showError(`Could not load ${selection.sub}/${selection.seg}: ${e.message}`);
       setStatus("");
     }
@@ -200,7 +211,11 @@ async function boot() {
     const { state: raw } = parseState(location.hash, console.warn);
     for (const k of ["speed", "shift", "step", "parcel"]) {
       if (raw[k] !== undefined) state[k] = raw[k];
-      else if (k === "parcel") delete state.parcel;
+      else if (k === "parcel") {
+        // No parcel in the address: config.default_parcel (a brain.bin column index), if any.
+        if (Number.isInteger(config.default_parcel) && config.default_parcel >= 0) state.parcel = config.default_parcel;
+        else delete state.parcel;
+      }
     }
     const { selection } = resolveSelection(raw, index, console.warn);
     const same = selection.sub === state.sub && selection.seg === state.seg && selection.run === state.run;

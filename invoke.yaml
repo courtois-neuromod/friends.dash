@@ -66,7 +66,7 @@ demo:
     - {segment: s05e02a, start_s: 422}
     - {segment: s06e02a, start_s: 142}
   video: {width: 320, height: 240, blur_sigma: 4, fps: 30, crf: 30, preset: slow}
-  event_tracks: [scenes, shots]  # the speech track (dialogue text) is never published
+  event_tracks: [scenes, shots, speech]  # speech: the dialogue text of each clip
   bg_voxel_mm: 2.0
   max_file_bytes: 2000000
   max_total_bytes: 6000000
@@ -74,7 +74,8 @@ demo:
     title: "CNeuroMod Friends player (demo)"
     selectors: [season]
     speeds: [0.25, 0.5, 1, 2]     # video rates: 1x, 2x, 4x and 8x real time at time_scale 4
-    tracks: [scenes, shots]
+    default_speed: 0.25           # start at 1x real time
+    tracks: [scenes, shots, speech]
 
 # Player front end (`invoke run-player` / `serve`): static files built from `src` into `dir`.
 player:
