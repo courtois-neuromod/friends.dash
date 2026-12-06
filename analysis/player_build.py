@@ -7,8 +7,15 @@ from pathlib import Path
 
 
 def brainsprite_js_path():
-    """The brainsprite.js shipped in the installed `brainsprite` package."""
-    return Path(str(resources.files("brainsprite") / "data" / "js" / "brainsprite.js"))
+    """The viewer script shipped in the installed `brainsprite` package.
+
+    `brainsprite.js` when the package has it (a development build), else `brainsprite.min.js`
+    (what a release ships; brainsprite's own Python makes the same choice). The player serves
+    either as `brainsprite.js`.
+    """
+    js_dir = Path(str(resources.files("brainsprite") / "data" / "js"))
+    full = js_dir / "brainsprite.js"
+    return full if full.is_file() else js_dir / "brainsprite.min.js"
 
 
 def brainsprite_version():

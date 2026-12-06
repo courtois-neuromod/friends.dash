@@ -147,6 +147,38 @@ def _check_sprite(png_path, sprite, where, problems):
     return Image.open(png_path)
 
 
+def _decode_png(image):
+    """Stored values (0 = background) of a label PNG."""
+    return unpack_labels(np.asarray(image.convert("RGBA"))) + 1
+
+
+def _check_surface(atlas_dir, surface, n_parcels, where, problems):
+    """The optional `surface` block: two one-slice sprites and a centre per parcel."""
+    if not _need(surface, ["sprite", "mesh", "views", "centers"], where, problems):
+        return
+    labels = _check_sprite(atlas_dir / "surf_labels.png", surface["sprite"], f"{where} labels",
+                           problems)
+    _check_sprite(atlas_dir / "surf_bg.png", surface["sprite"], f"{where} bg", problems)
+    centers = surface["centers"]
+    if not isinstance(centers, list) or len(centers) != n_parcels:
+        problems.append(f"{where}: centers must list one entry per parcel ({n_parcels})")
+        return
+    if labels is None:
+        return
+    values = _decode_png(labels)
+    if values.min() < 0 or values.max() > n_parcels:
+        problems.append(f"{where}: surf_labels.png values fall outside 0..{n_parcels}")
+    height, width = values.shape
+    for index, centre in enumerate(centers):
+        if centre is None:
+            continue
+        ok = (isinstance(centre, list) and len(centre) == 2
+              and all(isinstance(v, int) and not isinstance(v, bool) for v in centre)
+              and 0 <= centre[0] < width and 0 <= centre[1] < height)
+        if not ok or values[height - 1 - centre[1], centre[0]] != index + 1:
+            problems.append(f"{where}: centre of parcel {index} ({centre}) is not in that parcel")
+
+
 def _check_atlas(root, atlas_path, problems):
     """Validate one atlas directory; return its number of parcels (or None)."""
     atlas_dir = root / atlas_path
@@ -166,9 +198,12 @@ def _check_atlas(root, atlas_path, problems):
     else:
         problems.append(f"{atlas_path}: missing key 'bg_sprite'")
     if labels is not None:
-        values = set(np.unique(unpack_labels(np.asarray(labels.convert("RGBA")))) + 1)
+        values = set(np.unique(_decode_png(labels)))
         if values != set(range(n_parcels + 1)):
             problems.append(f"{atlas_path}: labels.png values are not exactly 0..{n_parcels}")
+    if "surface" in parcels:
+        _check_surface(atlas_dir, parcels["surface"], n_parcels, f"{atlas_path} surface",
+                       problems)
     return n_parcels
 
 

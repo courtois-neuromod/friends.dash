@@ -11,7 +11,7 @@ from analysis.player_build import brainsprite_js_path, brainsprite_version, buil
 ROOT = Path(__file__).resolve().parent.parent
 REAL_PLAYER = ROOT / "player"
 DEMO_PLAYER = ROOT / "output_data" / "demo_player"
-PINNED_BRAINSPRITE = "ab16f74"  # pyproject.toml pin
+PINNED_BRAINSPRITE = "7ea4e77"  # pyproject.toml pin
 
 
 @pytest.fixture

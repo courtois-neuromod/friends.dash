@@ -159,3 +159,40 @@ def test_demo_bundle_must_have_no_audio(copy, has_audio, ok):
     problems = validate_bundle(copy)
     assert (problems == []) == ok
     assert ok or any("a demo bundle must have no audio" in p for p in problems)
+
+
+SURFACE = ("atlas", "synthetic", "parcels.json")
+
+
+def test_fixture_has_a_surface_with_absent_parcels():
+    surface = json.loads(FIXTURE.joinpath(*SURFACE).read_text())["surface"]
+    assert any(c is None for c in surface["centers"])
+    assert any(c is not None for c in surface["centers"])
+
+
+def test_atlas_without_surface_is_valid(copy):
+    _edit_json(copy.joinpath(*SURFACE), lambda parcels: parcels.pop("surface"))
+    for name in ("surf_bg.png", "surf_labels.png"):
+        (copy / "atlas" / "synthetic" / name).unlink()
+    assert validate_bundle(copy) == []
+
+
+def test_surface_centre_outside_its_parcel(copy):
+    def change(parcels):
+        centers = parcels["surface"]["centers"]
+        centers[0], centers[1] = centers[1], centers[0]
+
+    _edit_json(copy.joinpath(*SURFACE), change)
+    problems = validate_bundle(copy)
+    assert any("centre of parcel 0" in p for p in problems)
+    assert any("centre of parcel 1" in p for p in problems)
+
+
+def test_surface_centers_length(copy):
+    _edit_json(copy.joinpath(*SURFACE), lambda parcels: parcels["surface"]["centers"].pop())
+    assert any("centers" in p for p in validate_bundle(copy))
+
+
+def test_surface_missing_picture(copy):
+    (copy / "atlas" / "synthetic" / "surf_bg.png").unlink()
+    assert any("surf_bg.png" in p for p in validate_bundle(copy))

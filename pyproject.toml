@@ -5,7 +5,7 @@ requires-python = ">=3.11"
 dependencies = [
     "airoh[datalad]>=0.6.0",
     "invoke",
-    "brainsprite @ git+https://github.com/brainsprite/brainsprite@ab16f74cab978d2b497ba7f483076ce12bac0063",
+    "brainsprite @ git+https://github.com/brainsprite/brainsprite@7ea4e7762cba128b2bbc12098953cdd12583c486",
     "nibabel",
     "numpy",
     "pillow",
@@ -15,6 +15,7 @@ dependencies = [
     "scipy>=1.17.1",
     "pandas>=3.1.2",
     "nilearn>=0.14.1",
+    "matplotlib>=3.11",
 ]
 
 [tool.pytest.ini_options]

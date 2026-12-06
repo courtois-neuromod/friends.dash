@@ -33,9 +33,9 @@ def make_inputs(tmp_path, tsv_labels=LABELS):
     return dseg
 
 
-def build(tmp_path, **kwargs):
+def build(tmp_path, surface=False, **kwargs):
     return build_atlas(tmp_path / "dseg.nii.gz", tmp_path / "t1.nii.gz",
-                       tmp_path / "labels.tsv", tmp_path / "atlas", **kwargs)
+                       tmp_path / "labels.tsv", tmp_path / "atlas", surface=surface, **kwargs)
 
 
 def test_column_order_png_and_validation(tmp_path):
@@ -135,3 +135,14 @@ def test_column_count_mismatch_raises(tmp_path):
     make_inputs(tmp_path)
     with pytest.raises(ValueError, match="columns"):
         build(tmp_path, n_columns=5)
+
+
+def test_build_demo_atlas_copies_the_surface_pictures(tmp_path):
+    make_inputs(tmp_path)
+    build(tmp_path)
+    for name in ("surf_bg.png", "surf_labels.png"):
+        (tmp_path / "atlas" / name).write_bytes(name.encode())
+    build_demo_atlas(tmp_path / "atlas", tmp_path / "demo", tmp_path / "dseg.nii.gz",
+                     tmp_path / "t1.nii.gz", 2.0)
+    for name in ("surf_bg.png", "surf_labels.png"):
+        assert (tmp_path / "demo" / name).read_bytes() == name.encode()

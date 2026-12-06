@@ -31,6 +31,7 @@ class Settings:
     event_tracks: tuple = ("scenes", "shots", "speech")
     gaze_track: str = "DeepgazeMr"
     audio_rate_hz: float = 50.0
+    surface: dict = field(default_factory=dict)
     smoke: bool = False
 
 
@@ -89,7 +90,8 @@ def atlas_step(settings, subjects):
             skip_input(counts, subject, "dseg")
         else:
             n_columns = h5_columns(h5_file) if h5_file else None
-            build_atlas(dseg, t1, settings.labels_tsv, out_dir, n_columns=n_columns)
+            build_atlas(dseg, t1, settings.labels_tsv, out_dir, n_columns=n_columns,
+                        surface=settings.surface)
             counts.built += 1
     return counts
 

@@ -10,7 +10,7 @@
   "window_s": 10,
   "hemodynamic_shift_s": 5,
   "shift_by_default": true,
-  "brain": {"interpolate": true, "threshold_z": 0.5, "opacity": 0.8},
+  "brain": {"interpolate": true, "threshold_z": 0.5, "opacity": 0.8, "default_view": "surface"},
   "lanes": {"video": true, "brain": true, "physio": true, "parcel": true},
   "tracks": null
 }

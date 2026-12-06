@@ -10,7 +10,7 @@ sessions: video, parcellated BOLD, physiology, gaze and annotations on one clock
 pipeline). All inputs are registered-access CNeuroMod data.
 
 **Status (Parts 0 to 5 done, Part 6 in progress: friends.dash side done):** the bundle
-format (`0.3.0`), its validator and a small synthetic fixture exist; `fetch` retrieves everything
+format (`0.5.0`), its validator and a small synthetic fixture exist; `fetch` retrieves everything
 for a selection (cneuromod.all link, run list, parcel timeseries, physio, video, annotations,
 nilearn template and parcel names); `run` builds the bundle for a selection under
 `output_data/bundle/` plus the `output_data/alignment.tsv` report; the static player in `player/`
@@ -32,7 +32,14 @@ holds most of the left FFA (59% of sub-03's fLoc ROI, 49% of the Kanwisher group
 the parcel lane: each sentence is stretched over its speaking time so the text being said sits at
 the cursor (`tickerLayout` / `tickerAt` in `timeline.js`); that row's x axis is text, not time,
 and a click on it seeks to when the clicked text is said. The demo's `default_speed` is 0.25, which is 1x real time at `time_scale` 4.
-`brainsprite.js` is copied from the pinned package at build time, never committed. The video is
+The brain lane has two views, switched by a `surface | volume` control and the `view` hash key:
+the fsaverage5 montage (`surf_*.png`, brainsprite's single-panel `view: "sagittal"` on a one-slice
+sprite) and the three-panel volume. `config.brain.default_view` is `"surface"`; an atlas without
+a `surface` block offers the volume only. Each view has its own parcel painter and viewer, made on
+first use; only the view on screen is painted. A parcel with a null `surface.centers` entry
+(subcortex, cerebellum) is flagged in the readout.
+`brainsprite.js` is copied from the pinned package at build time (`brainsprite.min.js` when the
+package has no unminified copy, as from `a9b4331` on), never committed in `player/`. The video is
 the master clock; each lane is `{element, load(ctx), draw(t), unload()}` and `draw` gets bundle
 seconds only. `window.player = {state, lanes, t()}` is a debug hook for scripted checks.
 
@@ -188,10 +195,24 @@ from the `RepetitionTime` of its BOLD sidecar.
   overrides, `bundle: "bundle/"`; `demo.player_dir` in `invoke.yaml`.
   cneuromod.dash copies `demo_player/` to `site/<id>/` and `demo/` to `site/<id>/bundle/`.
   `tests/test_player_build.py` rebuilds it into tmp and compares byte for byte (skipped if the
-  installed brainsprite is not the pinned `ab16f74`), and applies the no-third-party rule to it.
+  installed brainsprite is not the pinned sha, `tests/test_player_build.py`), and applies the no-third-party rule to it.
   After editing `player/` or `demo.player`: `clean-demo-player && run-demo-player`.
   Then the same day: cneuromod.dash links to the demo (a button on the friends card) instead of
   framing it, so `demo_player/` is built without `embedded` (title shown); the key stays available.
+- **Surface view (2026-12-06):** bundle format `0.5.0`: optional atlas `surface` block plus
+  `surf_bg.png` / `surf_labels.png` (`analysis/surface.py`, ported from brainsprite's
+  `examples/plot_surf_parcels.py`; settings `bundle.surface` in `invoke.yaml`). The dseg (MNI) is
+  projected on fsaverage5 pial (`nearest_most_frequent`), each face takes its vertices' majority
+  label, and nilearn renders the inflated montage twice with one camera (shaded, then
+  label-encoded without shading or antialiasing); the four views are cropped and tiled 2 x 2 under
+  a 40 px band for the colorbar. sub-03: 486 x 398 px, 1008 of 1134 parcels visible, 126 null
+  centres; about 64 kB more per atlas (demo 2.64 -> 2.73 MB). brainsprite re-pinned to `dev`
+  `7ea4e77` (`view` / `setView`); `matplotlib` is an explicit dependency. Player: `view` hash key,
+  `config.brain.default_view`. Checks: `pytest` (243 tests), `ruff`, `invoke run-smoke`,
+  `invoke verify`, `validate-bundle` on the full bundle and the demo, headless Chrome on
+  `serve --demo` and `serve --fixture` (surface by default with parcel 174 under the crosshair,
+  click selects, toggle and `#view=volume` survive reload, only the active view repaints, no
+  console error, no off-site request).
 - **Not done yet, on purpose:** cneuromod.dash integration (Part 6). Open: alignment of the
   other four subjects, the video budget for all 292 segments (about 22 GB at 77 MB each).
 

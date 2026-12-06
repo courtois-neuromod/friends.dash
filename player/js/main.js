@@ -56,7 +56,9 @@ async function boot() {
     setStatus("");
     return;
   }
-  config.brain = { interpolate: true, threshold_z: 0.5, opacity: 0.8, ...(config.brain || {}) };
+  config.brain = { interpolate: true, threshold_z: 0.5, opacity: 0.8, default_view: "surface", ...(config.brain || {}) };
+  // The brain lane falls back to the volume when the atlas has no surface pictures.
+  const defaultView = config.brain.default_view === "volume" ? "volume" : "surface";
   config.lanes = { video: true, brain: true, physio: true, parcel: true, ...(config.lanes || {}) };
   document.title = config.title || document.title;
   if (config.embedded === true) document.documentElement.dataset.embedded = ""; // iframe in cneuromod.dash
@@ -73,6 +75,7 @@ async function boot() {
     // The display shift starts on when config.shift_by_default is set (the address can turn it off).
     shift: config.shift_by_default ? config.hemodynamic_shift_s ?? 5 : 0,
     step: config.brain.interpolate === false ? 1 : 0,
+    view: defaultView,
   };
   const lanes = {
     video: createVideoLane(),
@@ -210,8 +213,9 @@ async function boot() {
 
   async function applyHash() {
     const { state: raw } = parseState(location.hash, console.warn);
-    for (const k of ["speed", "shift", "step", "parcel"]) {
+    for (const k of ["speed", "shift", "step", "parcel", "view"]) {
       if (raw[k] !== undefined) state[k] = raw[k];
+      else if (k === "view") state.view = defaultView;
       else if (k === "parcel") {
         // No parcel in the address: config.default_parcel (a brain.bin column index), if any.
         if (Number.isInteger(config.default_parcel) && config.default_parcel >= 0) state.parcel = config.default_parcel;

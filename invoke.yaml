@@ -47,6 +47,9 @@ bundle:
   video: {height: 480, crf: 26, preset: medium, gop_s: 1, audio_bitrate: 96k, smoke_seconds: 60}
   alignment: {max_lag_tr: 1.0, min_peak_r: 0.3, max_duration_gap_tr: 2.0}
   alignment_file: output_data/alignment.tsv
+  # Surface view of each atlas (atlas/<id>/surf_*.png, analysis/surface.py): the dseg projected
+  # on this nilearn mesh, a 2 x 2 montage rendered at `dpi` under an empty band for the colorbar.
+  surface: {mesh: fsaverage5, dpi: 100, top_band_px: 40}
 
 # Public demo bundle (`invoke run-demo`): short blurred, silent, time-compressed clips cut from the
 # FULL bundle (output_data/bundle). A tracked release artifact built from this fixed clip list:

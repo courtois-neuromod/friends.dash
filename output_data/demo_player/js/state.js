@@ -1,7 +1,9 @@
 // URL hash state and selection resolution against index.json. Pure.
 
-const KEYS = ["sub", "seg", "run", "t", "parcel", "speed", "shift", "step"];
+const KEYS = ["sub", "seg", "run", "t", "parcel", "speed", "shift", "step", "view"];
 const NUMERIC = { t: "float", parcel: "int", speed: "float", shift: "float", step: "flag" };
+// keys with a fixed set of values
+const CHOICES = { view: ["surface", "volume"] };
 
 // "#sub=sub-01&t=12" -> {sub: "sub-01", t: "12"}; raw strings, unknown keys ignored.
 export function parseHash(hash) {
@@ -19,8 +21,8 @@ export function parseHash(hash) {
   return out;
 }
 
-// Raw strings -> typed state {sub, seg, run, t, parcel, speed, shift, step}; invalid values are
-// dropped and reported in `warnings`.
+// Raw strings -> typed state {sub, seg, run, t, parcel, speed, shift, step, view}; invalid values
+// are dropped and reported in `warnings`.
 export function parseState(hash, warn) {
   const raw = parseHash(hash);
   const state = {};
@@ -29,7 +31,10 @@ export function parseState(hash, warn) {
     if (!(k in raw)) continue;
     const v = raw[k];
     const kind = NUMERIC[k];
-    if (!kind) {
+    if (CHOICES[k]) {
+      if (CHOICES[k].includes(v)) state[k] = v;
+      else warnings.push(`invalid ${k}=${v}`);
+    } else if (!kind) {
       if (v === "") warnings.push(`empty value for ${k}`);
       else state[k] = v;
     } else if (kind === "flag") {
@@ -83,8 +88,8 @@ export function runsOf(index, subject, segment) {
 }
 
 // Resolve a typed state to a valid selection; returns {selection, warnings}.
-// selection = {sub, seg, run, season, runEntry, t, parcel, speed, shift, step} (numeric keys only
-// when present in state).
+// selection = {sub, seg, run, season, runEntry, t, parcel, speed, shift, step, view} (those last
+// keys only when present in state).
 export function resolveSelection(state, index, warn) {
   const warnings = [];
   const note = (m) => { warnings.push(m); if (warn) warn(m); };
@@ -136,7 +141,7 @@ export function resolveSelection(state, index, warn) {
 
   const segment = index.segments.find((g) => g.id === seg);
   const selection = { sub, seg, run: runEntry.run, season: segment ? segment.season : undefined, runEntry };
-  for (const k of ["t", "parcel", "speed", "shift", "step"]) {
+  for (const k of ["t", "parcel", "speed", "shift", "step", "view"]) {
     if (state[k] !== undefined) selection[k] = state[k];
   }
   return { selection, warnings };

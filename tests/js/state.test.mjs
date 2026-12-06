@@ -9,10 +9,10 @@ import {
 const index = JSON.parse(readFileSync(new URL("../fixtures/bundle/index.json", import.meta.url), "utf8"));
 
 test("hash round-trip", () => {
-  const h = "#sub=sub-01&seg=s01e02a&run=s01e02a&t=123.4&parcel=543&speed=1&shift=0&step=0";
+  const h = "#sub=sub-01&seg=s01e02a&run=s01e02a&t=123.4&parcel=543&speed=1&shift=0&step=0&view=volume";
   const { state, warnings } = parseState(h);
   assert.deepEqual(warnings, []);
-  assert.deepEqual(state, { sub: "sub-01", seg: "s01e02a", run: "s01e02a", t: 123.4, parcel: 543, speed: 1, shift: 0, step: 0 });
+  assert.deepEqual(state, { sub: "sub-01", seg: "s01e02a", run: "s01e02a", t: 123.4, parcel: 543, speed: 1, shift: 0, step: 0, view: "volume" });
   assert.equal(serializeState(state), h);
   assert.deepEqual(parseHash(""), {});
   assert.deepEqual(parseHash("#"), {});
@@ -25,6 +25,19 @@ test("invalid values are dropped with warnings", () => {
   assert.deepEqual(state, { sub: "sub-01", shift: -5 });
   assert.equal(warnings.length, 4);
   assert.deepEqual(seen, warnings);
+});
+
+test("view: surface or volume, anything else dropped with a warning", () => {
+  assert.deepEqual(parseState("#view=surface").state, { view: "surface" });
+  for (const bad of ["#view=Surface", "#view=", "#view=all"]) {
+    const { state, warnings } = parseState(bad);
+    assert.deepEqual(state, {});
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /view/);
+  }
+  const { selection } = resolveSelection({ view: "volume" }, index);
+  assert.equal(selection.view, "volume");
+  assert.equal(resolveSelection({}, index).selection.view, undefined);
 });
 
 test("index helpers", () => {

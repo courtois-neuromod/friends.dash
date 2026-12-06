@@ -11,6 +11,10 @@ binaries; a format change bumps `FORMAT_VERSION`, this spec and the fixture in o
   - `atlas/sub-XX/`: one atlas per subject, from that subject's cneuromod2026 `dseg` (1134
     parcels, 2 mm grid); `bg.png` is the ICBM152 T1 resampled to the dseg field of view at 1 mm
     (about 3.5 MB per subject). Column `i` of `brain.bin` is the `i`-th sorted atlas label.
+    `surf_bg.png` / `surf_labels.png` are the dseg projected on fsaverage5 (nearest, most
+    frequent label) and rendered as a 2 x 2 inflated montage (lateral and medial, both
+    hemispheres; `bundle.surface` in `invoke.yaml`): about 1000 of the 1134 parcels are visible,
+    the others (subcortex, cerebellum, small cortical parcels) have a null centre.
   - `stim/sNNeMMx/`: `video.mp4` re-encoded from the `.mkv` (640x480 square pixels, CRF 26, one
     keyframe per second, AAC 96k; frame 0 kept, no trimming; about 77 MB per segment);
     `events.json` with tracks `scenes` (manual segmentation, merged by scene, location in the
@@ -83,7 +87,7 @@ asset, not an output.
 
 ```
 index.json
-atlas/<atlas_id>/  bg.png  labels.png  parcels.json
+atlas/<atlas_id>/  bg.png  labels.png  parcels.json  [surf_bg.png  surf_labels.png]
 stim/<segment>/    video.mp4  events.json  [gaze_model.bin  gaze_model.json]  [audio_envelope.bin  audio_envelope.json]
 <subject>/<run>/   brain.bin  meta.json  [physio.bin]  [gaze.bin]
 ```
@@ -117,6 +121,24 @@ its `meta.json` holds dataset commits and the clip window only, no file paths.
 `labels.png` is RGBA with value `v = index + 1` (0 = background): `R = v & 255`, `G = v >> 8`,
 `B = 0`, `A = 255`. Nearest-neighbour only, never smoothed. Its values are exactly `0..n_parcels`.
 `bg.png` is a greyscale anatomical sprite.
+
+**Surface view (optional, since `0.5.0`).** `parcels.json` may hold a `surface` block, with two
+more files in the atlas directory:
+
+- `sprite`: the sprite descriptor (same fields as above) of both pictures. A rendered surface
+  montage of `H` rows and `W` columns is a volume with one sagittal slice:
+  `nb_slice {X: 1, Y: W, Z: H}`, `n_cols = n_rows = 1`, identity `affine`. Voxel `(0, y, z)` is
+  the pixel in column `y` and row `H - 1 - z`, so each PNG is simply the picture.
+- `mesh`: the surface the parcels were projected on (e.g. `fsaverage5`); `views`: the panels of
+  the montage, in reading order (e.g. `lateral_left`, `lateral_right`, `medial_left`,
+  `medial_right`).
+- `centers`: one entry per parcel, by column index: `[y, z]`, a voxel inside the parcel (the
+  pixel of its largest blob nearest that blob's centre of mass), or `null` when the parcel is not
+  visible on the surface.
+
+`surf_labels.png` follows the `labels.png` encoding; its values lie within `0..n_parcels` (not
+every parcel needs to appear). `surf_bg.png` is the greyscale shaded montage, pixel-aligned with
+the labels. An atlas without `surface` is valid: the player then shows the volume only.
 
 ### `brain.bin`
 

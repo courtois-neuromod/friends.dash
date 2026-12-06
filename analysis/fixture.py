@@ -20,6 +20,7 @@ from analysis.bundle_format import (
     write_signal_block,
 )
 from analysis.sprite_layout import sprite_shape, volume_to_sprite
+from analysis.surface import parcel_centers, surface_sprite
 
 GRID = (24, 28, 24)
 VOXEL_MM = 4.0
@@ -48,6 +49,11 @@ GAZE_PERIOD_S = 4.0
 GAZE_RADIUS = 0.3
 BLINK_S = (10.0, 10.2)
 GAZE_MODEL = "DeepGaze MR"
+# Surface picture: SURF_GRID blocks of SURF_BLOCK px under a SURF_TOP band; block k holds parcel
+# k, so parcels from SURF_GRID[0] * SURF_GRID[1] on are not on the surface (null centre).
+SURF_GRID = (6, 10)
+SURF_BLOCK = 4
+SURF_TOP = 4
 GAZE_MODEL_SEGMENTS = ("s01e01a",)
 
 
@@ -98,6 +104,26 @@ def _sprite_descriptor():
             "n_rows": n_rows, "affine": AFFINE, "layout": "brainsprite"}
 
 
+def _surface_picture():
+    """(parcel index picture, -1 = background; greyscale picture) of the synthetic montage."""
+    rows, cols = SURF_GRID
+    picture = np.full((SURF_TOP + rows * SURF_BLOCK, cols * SURF_BLOCK), -1, dtype=np.int64)
+    blocks = np.arange(rows * cols).reshape(rows, cols)
+    picture[SURF_TOP:] = np.kron(blocks, np.ones((SURF_BLOCK, SURF_BLOCK), dtype=np.int64))
+    gray = np.where(picture >= 0, 90 + 60 * (np.indices(picture.shape)[1] % 2), 0)
+    return picture, gray.astype(np.uint8)
+
+
+def write_surface(atlas_dir):
+    """Write surf_labels.png and surf_bg.png; return the parcels.json `surface` block."""
+    picture, gray = _surface_picture()
+    Image.fromarray(pack_labels(picture), "RGBA").save(atlas_dir / "surf_labels.png")
+    Image.fromarray(gray, "L").save(atlas_dir / "surf_bg.png")
+    return {"sprite": surface_sprite(*picture.shape), "mesh": "synthetic",
+            "views": ["lateral_left", "lateral_right", "medial_left", "medial_right"],
+            "centers": parcel_centers(picture + 1, N_PARCELS)}
+
+
 def write_atlas(atlas_dir):
     """Write the synthetic atlas; return the parcel table."""
     atlas_dir.mkdir(parents=True, exist_ok=True)
@@ -108,7 +134,7 @@ def write_atlas(atlas_dir):
     parcels = _parcel_table(volume)
     write_json(atlas_dir / "parcels.json",
                {"sprite": _sprite_descriptor(), "bg_sprite": _sprite_descriptor(),
-                "parcels": parcels})
+                "parcels": parcels, "surface": write_surface(atlas_dir)})
     return parcels
 
 

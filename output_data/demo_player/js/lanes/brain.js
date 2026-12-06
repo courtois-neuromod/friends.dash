@@ -3,8 +3,9 @@ import { h } from "../dom.js";
 import { frameAt } from "../timeline.js";
 import { colormapCanvas } from "../colormap.js";
 
-// atlas path -> Promise<entry>; entries hold the images, the parcel painter and the viewer.
+// atlas path -> Promise<entry>; an entry holds parcels.json, the colormap and its two views.
 const atlasCache = new Map();
+export const VIEWS = ["surface", "volume"];
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -19,19 +20,15 @@ function loadAtlas(ctx) {
   const path = ctx.atlas.replace(/\/$/, "");
   if (!atlasCache.has(path)) {
     const p = (async () => {
-      const [pj, bg, labels] = await Promise.all([
-        fetch(ctx.url(`${path}/parcels.json`)).then((r) => {
-          if (!r.ok) throw new Error(`GET ${path}/parcels.json: ${r.status}`);
-          return r.json();
-        }),
-        loadImage(ctx.url(`${path}/bg.png`)),
-        loadImage(ctx.url(`${path}/labels.png`)),
-      ]);
-      const cm = colormapCanvas(document);
-      const names = pj.parcels.map((q) => q.name);
-      // quantized units: -127..127 (z = q * scale); -128 is the missing sentinel
-      const parcels = brainspriteParcels({ labels, colorMap: cm, min: -127, max: 127, missing: -128, threshold: 0, names });
-      return { path, pj, bg, labels, cm, parcels, parcelList: pj.parcels, brain: null, canvas: null, onPick: null };
+      const r = await fetch(ctx.url(`${path}/parcels.json`));
+      if (!r.ok) throw new Error(`GET ${path}/parcels.json: ${r.status}`);
+      const pj = await r.json();
+      return {
+        path, pj, cm: colormapCanvas(document), parcelList: pj.parcels,
+        names: pj.parcels.map((q) => q.name),
+        views: {}, // name -> Promise<view>, made on first use
+        onPick: null,
+      };
     })();
     p.catch(() => atlasCache.delete(path));
     atlasCache.set(path, p);
@@ -39,13 +36,41 @@ function loadAtlas(ctx) {
   return atlasCache.get(path);
 }
 
+// The pictures and the parcel painter of one view. The volume is the three-panel viewer of
+// labels.png over bg.png; the surface is the fsaverage montage (surf_*.png), a one-slice volume
+// shown with brainsprite's sagittal view. The viewer itself is made when the view is first shown.
+function loadView(entry, name, ctx) {
+  if (!entry.views[name]) {
+    const files = name === "surface" ? ["surf_bg.png", "surf_labels.png"] : ["bg.png", "labels.png"];
+    const p = (async () => {
+      const [bg, labels] = await Promise.all(files.map((f) => loadImage(ctx.url(`${entry.path}/${f}`))));
+      // quantized units: -127..127 (z = q * scale); -128 is the missing sentinel
+      const parcels = brainspriteParcels({ labels, colorMap: entry.cm, min: -127, max: 127, missing: -128, threshold: 0, names: entry.names });
+      const sprites = name === "surface"
+        ? { bg: entry.pj.surface.sprite, overlay: entry.pj.surface.sprite }
+        : { bg: entry.pj.bg_sprite, overlay: entry.pj.sprite };
+      return { name, atlas: entry.path, bg, labels, parcels, sprites, brain: null, wrap: null };
+    })();
+    p.catch(() => { delete entry.views[name]; });
+    entry.views[name] = p;
+  }
+  return entry.views[name];
+}
+
 export function createBrainLane() {
   const interpCb = h("input", { type: "checkbox" });
   const shiftCb = h("input", { type: "checkbox" });
   const shiftLabel = h("span", { text: "shift" });
+  const viewBtns = {
+    surface: h("button", { type: "button", class: "btn small", text: "surface", title: "Cortical surface (fsaverage montage)" }),
+    volume: h("button", { type: "button", class: "btn small", text: "volume", title: "Volume: sagittal, coronal and axial slices (every parcel, cortical or not)" }),
+  };
+  const viewSwitch = h("span", { class: "view-switch", role: "group", "aria-label": "Brain view", hidden: true },
+    viewBtns.surface, viewBtns.volume);
   const note = h("div", { class: "note", hidden: true });
   const header = h("div", { class: "lane-header" },
     h("h2", { text: "Brain" }),
+    viewSwitch,
     h("label", { class: "opt", title: "Interpolate linearly between two volumes (off: show the volume in effect)" }, interpCb, " interpolate"),
     h("label", { class: "opt", title: "Display-only delay between the stimulus and the BOLD response" }, shiftCb, shiftLabel));
   const box = h("div", { class: "brain-box" });
@@ -55,6 +80,8 @@ export function createBrainLane() {
   let ctx = null;
   let entry = null;
   let data = null;
+  let view = null; // the view on screen: {name, parcels, brain, wrap, ...} of `entry`
+  let pending = ""; // "<atlas>|<view>" being loaded for a switch
   let thrQ = 0;
   let key = "";
   let lastT = 0;
@@ -66,12 +93,32 @@ export function createBrainLane() {
     return Number.isInteger(p) && p >= 0 && p < data.nParcels ? p : null;
   }
 
-  // Move the crosshair to a parcel's centroid when the selection did not come from a click
-  // (address or config.default_parcel), so that the highlighted parcel is in view. The sprite
-  // affines are axis-aligned (analysis/atlas.py), so the inverse is one division per axis.
+  // The view the state asks for; the volume when the atlas has no surface.
+  function wanted() {
+    return ctx.state.view === "volume" || !entry.pj.surface ? "volume" : "surface";
+  }
+
+  function onSurface(p) {
+    return !!(entry.pj.surface && entry.pj.surface.centers[p]);
+  }
+
+  // Move the crosshair to the parcel when the selection did not come from a click (address,
+  // config.default_parcel or a view switch), so that the highlighted parcel is in view. Volume:
+  // the centroid through the sprite affine (axis-aligned, analysis/atlas.py, so the inverse is one
+  // division per axis). Surface: surface.centers, a pixel inside the parcel (none when it is off
+  // the cortical surface).
   function showParcel(p) {
-    const brain = entry.brain;
-    if (entry.parcels.pick(brain) === p + 1) return;
+    const brain = view.brain;
+    if (view.parcels.pick(brain) === p + 1) return;
+    if (view.name === "surface") {
+      const c = entry.pj.surface.centers[p];
+      if (!c) return;
+      brain.numSlice.X = 0;
+      [brain.numSlice.Y, brain.numSlice.Z] = c;
+      [brain.coordinatesSlice.Y, brain.coordinatesSlice.Z] = c; // identity affine
+      brain.refresh();
+      return;
+    }
     const c = entry.parcelList[p].centroid_mni;
     const a = brain.affine;
     if (!c || !a || !brain.numSlice) return;
@@ -85,8 +132,73 @@ export function createBrainLane() {
   }
 
   function onPick() {
-    const label = entry.parcels.pick(entry.brain);
+    if (!ctx || !data || !view) return;
+    const label = view.parcels.pick(view.brain);
     if (label >= 1 && label <= data.nParcels) ctx.api.selectParcel(label - 1);
+  }
+
+  function makeViewer(v) {
+    const canvas = h("canvas", { class: "brain-canvas" });
+    v.wrap = h("div", { class: `brain-view brain-view-${v.name}` }, canvas);
+    box.append(v.wrap);
+    const clip = data.scale * 127;
+    const surface = v.name === "surface";
+    v.brain = brainsprite({
+      canvas,
+      sprite: v.bg,
+      nbSlice: v.sprites.bg.nb_slice,
+      affine: v.sprites.bg.affine,
+      overlays: [{
+        sprite: v.parcels.canvas,
+        nbSlice: v.sprites.overlay.nb_slice,
+        opacity: ctx.config.brain.opacity ?? 0.8,
+        smooth: false,
+        getValue: v.parcels.getValue,
+      }],
+      colorMap: { img: entry.cm, min: -clip, max: clip },
+      nbDecimals: 1,
+      flagCoordinates: !surface, // surface pixels have no MNI coordinates
+      crosshair: true,
+      overlayKeys: {}, // arrows belong to the transport
+      onclick: onPick,
+      // one panel, the montage; the colorbar sits in the empty band above the brains
+      ...(surface ? { view: "sagittal", sizeFont: 0.04 } : {}),
+    });
+  }
+
+  // Put view `v` (of the current entry) on screen; only that view is painted from now on.
+  function show(v) {
+    for (const other of box.querySelectorAll(".brain-view")) other.hidden = true;
+    if (!v.brain) makeViewer(v);
+    v.wrap.hidden = false;
+    v.brain.resize();
+    view = v;
+    key = "";
+    shownParcel = undefined; // check the crosshair against the selection in this view
+    for (const [name, btn] of Object.entries(viewBtns)) btn.setAttribute("aria-pressed", String(name === v.name));
+  }
+
+  // Switch to the wanted view if needed; true when it is on screen.
+  function syncView() {
+    const name = wanted();
+    if (view && view.atlas === entry.path && view.name === name && pending === "") return true;
+    const tag = `${entry.path}|${name}`;
+    if (pending === tag) return false;
+    pending = tag;
+    const e = entry;
+    loadView(e, name, ctx).then((v) => {
+      if (pending !== tag) return;
+      pending = "";
+      if (e !== entry || !ctx) return;
+      show(v);
+      lane.draw(lastT);
+    }, (err) => {
+      if (pending === tag) pending = "";
+      console.error(err);
+      note.hidden = false;
+      note.textContent = `Could not load the ${name} view: ${err.message}`;
+    });
+    return false;
   }
 
   const lane = {
@@ -95,6 +207,7 @@ export function createBrainLane() {
       ctx = c;
       data = null;
       key = "";
+      pending = "";
       shiftS = c.config.hemodynamic_shift_s ?? 5;
       shiftLabel.textContent = ` shift display by ${shiftS} s`;
       const has = c.run.lanes.brain && (!c.config.lanes || c.config.lanes.brain !== false);
@@ -107,43 +220,14 @@ export function createBrainLane() {
       data = d;
       entry = e;
       thrQ = (c.config.brain.threshold_z ?? 0.5) / d.scale;
-      for (const other of box.querySelectorAll("canvas")) other.hidden = true;
-      if (!entry.brain) {
-        const canvas = h("canvas", { class: "brain-canvas" });
-        box.append(canvas);
-        const clip = d.scale * 127;
-        entry.canvas = canvas;
-        entry.brain = brainsprite({
-          canvas,
-          sprite: entry.bg,
-          nbSlice: entry.pj.bg_sprite.nb_slice,
-          affine: entry.pj.bg_sprite.affine,
-          overlays: [{
-            sprite: entry.parcels.canvas,
-            nbSlice: entry.pj.sprite.nb_slice,
-            opacity: c.config.brain.opacity ?? 0.8,
-            smooth: false,
-            getValue: entry.parcels.getValue,
-          }],
-          colorMap: { img: entry.cm, min: -clip, max: clip },
-          nbDecimals: 1,
-          flagCoordinates: true,
-          crosshair: true,
-          overlayKeys: {}, // arrows belong to the transport
-          onclick: () => { if (entry.onPick) entry.onPick(); },
-        });
-      } else {
-        entry.canvas.hidden = false;
-        entry.brain.resize();
-      }
-      entry.canvas.hidden = false;
-      entry.onPick = onPick;
-      entry.brain.resize();
+      viewSwitch.hidden = !e.pj.surface;
+      show(await loadView(e, wanted(), c));
       lane.draw(lastT);
     },
     draw(t) {
       lastT = t;
       if (!ctx || !data || !entry) return;
+      if (!syncView() && !(view && view.atlas === entry.path)) return; // keep the old view until the new one is ready
       const st = ctx.state;
       const shift = st.shift || 0; // real seconds, as shown
       const shiftB = ctx.shiftBundleS(); // bundle seconds, as applied
@@ -167,19 +251,20 @@ export function createBrainLane() {
         shownParcel = p;
         if (p !== null) showParcel(p);
       }
-      // A 1134-parcel paintBetween + refresh costs ~12 ms (real bundle): repaint only when the
-      // frame changes or alpha moves by a 0.05 step (about 13 paints/s at 1x, TR 1.49 s).
+      // A 1134-parcel paintBetween + refresh costs ~12 ms (real bundle): repaint only the view on
+      // screen, and only when the frame changes or alpha moves by a 0.05 step (about 13 paints/s
+      // at 1x, TR 1.49 s).
       f = { ...f, alpha: Math.round(f.alpha * 20) / 20 };
-      const k = `${f.inside ? `${f.i}|${f.alpha}` : "out"}|${p}|${thrQ}`;
+      const k = `${view.name}|${f.inside ? `${f.i}|${f.alpha}` : "out"}|${p}|${thrQ}`;
       if (k !== key) {
         key = k;
         const opts = { threshold: thrQ };
         if (f.inside) {
-          entry.parcels.paintBetween(data.frame(f.i), data.frame(f.next), f.alpha, opts);
+          view.parcels.paintBetween(data.frame(f.i), data.frame(f.next), f.alpha, opts);
         } else {
-          entry.parcels.paint(new Float32Array(data.nParcels).fill(NaN), opts);
+          view.parcels.paint(new Float32Array(data.nParcels).fill(NaN), opts);
         }
-        entry.brain.refresh();
+        view.brain.refresh();
       }
       if (p === null) {
         readout.textContent = "Click a parcel to select it.";
@@ -191,19 +276,23 @@ export function createBrainLane() {
           const v1 = data.value(f.next, p);
           z = f.alpha === 0 ? v0 : (1 - f.alpha) * v0 + f.alpha * v1;
         }
-        readout.textContent = `${info.name} (${info.network}): ${Number.isFinite(z) ? z.toFixed(2) : "n/a"}`;
+        const off = view.name === "surface" && !onSurface(p) ? " · not on the cortical surface: switch to volume" : "";
+        readout.textContent = `${info.name} (${info.network}): ${Number.isFinite(z) ? z.toFixed(2) : "n/a"}${off}`;
       }
     },
     unload() {
-      if (entry) entry.onPick = null;
       ctx = null;
       data = null;
       key = "";
+      pending = "";
       shownParcel = null;
     },
   };
 
   interpCb.addEventListener("change", () => ctx && ctx.api.setOption({ step: interpCb.checked ? 0 : 1 }));
   shiftCb.addEventListener("change", () => ctx && ctx.api.setOption({ shift: shiftCb.checked ? shiftS : 0 }));
+  for (const [name, btn] of Object.entries(viewBtns)) {
+    btn.addEventListener("click", () => ctx && ctx.api.setOption({ view: name }));
+  }
   return lane;
 }

@@ -411,6 +411,7 @@ def _settings(c, smoke=False, bundle=None):
         event_tracks=tuple(friends.get("event_tracks", ("scenes", "shots", "speech"))),
         gaze_track=friends.get("gaze_model", "DeepgazeMr"), smoke=smoke,
         audio_rate_hz=float(friends.get("audio_envelope", {}).get("rate_hz", 50)),
+        surface=dict(cfg.get("surface", {})),
     )
 
 
@@ -437,7 +438,7 @@ def _report(counts, step):
 @task(help=_STEP_HELP)
 def run_atlas(c, subject=None, season=None, episode=None, smoke=False, bundle=None):
     """
-    Build atlas/<subject>/ (labels.png, bg.png, parcels.json) from each subject's dseg.
+    Build atlas/<subject>/ (labels.png, bg.png, surface pictures, parcels.json) from each dseg.
     """
     from analysis.pipeline import atlas_step
 
