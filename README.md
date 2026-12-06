@@ -47,8 +47,8 @@ ground truth in every lane.
 | `serve`             | Rebuilds the player and serves it with the bundle at `/bundle/` (`--fixture`, `--demo`, `--port`) |
 | `run-demo`          | Builds the public demo bundle (`output_data/demo/`) from the full bundle: blurred, silent, time-compressed clips; `--strict` exits 1 if a clip was skipped. Not part of `run` |
 | `clean-demo`        | Removes the demo bundle. Not part of `clean`                                        |
-| `run-demo-player`   | Builds the embedded demo player (`output_data/demo_player/`, tracked) for cneuromod.dash. Not part of `run` |
-| `clean-demo-player` | Removes the embedded demo player. Not part of `clean`                               |
+| `run-demo-player`   | Builds the standalone demo player (`output_data/demo_player/`, tracked) for cneuromod.dash. Not part of `run` |
+| `clean-demo-player` | Removes the demo player.      Not part of `clean`                               |
 | `run-fixture`       | Regenerates `tests/fixtures/bundle/`; `--video` re-encodes the mp4                  |
 | `validate-bundle`   | Validates a bundle (`--bundle PATH`); exits non-zero on problems                    |
 | `run-smoke`         | Rebuilds and validates the fixture; if the local h5 for the smoke run exists, also fetches it, checks `runs.tsv`, h5 and physio, then builds it into a temporary bundle and validates that |

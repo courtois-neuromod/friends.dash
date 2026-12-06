@@ -1,6 +1,6 @@
 {
   "bundle": "bundle/",
-  "embedded": true,
+  "embedded": false,
   "title": "CNeuroMod Friends player (demo)",
   "selectors": [
     "season"

@@ -695,10 +695,10 @@ def clean_demo(c, demo=None):
 @task
 def run_demo_player(c):
     """
-    Build the embedded demo player (demo.player_dir, output_data/demo_player).
+    Build the standalone demo player (demo.player_dir, output_data/demo_player).
 
     The player/ sources plus the pinned brainsprite.js and a config.json made of the
-    `demo.player` overrides and `embedded: true`, bundle URL `bundle/`. A tracked release
+    `demo.player` overrides, bundle URL `bundle/`. A tracked release
     artifact: cneuromod.dash copies it to site/<id>/ and the demo bundle to site/<id>/bundle/.
     Idempotent by existence (`clean-demo-player` first to rebuild). NOT part of `run` or `clean`.
     """
@@ -710,13 +710,13 @@ def run_demo_player(c):
         print(f"🫧 run-demo-player: {out} already built (clean-demo-player to rebuild).")
         return
     build_player(cfg["src"], out, bundle_url="bundle/",
-                 config_overrides={**demo_cfg.get("player", {}), "embedded": True})
-    print(f"✅ run-demo-player: embedded demo player built in {out}")
+                 config_overrides=dict(demo_cfg.get("player", {})))
+    print(f"✅ run-demo-player: demo player built in {out}")
 
 
 @task
 def clean_demo_player(c):
-    """Remove the embedded demo player (demo.player_dir). NOT called by `clean`."""
+    """Remove the demo player (demo.player_dir). NOT called by `clean`."""
     import shutil
 
     out = Path(_demo_cfg(c).get("player_dir", "output_data/demo_player"))

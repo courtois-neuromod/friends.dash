@@ -108,7 +108,7 @@ def test_relative_imports_resolve():
             assert (path.parent / target).resolve().is_file(), f"{path}: {target}"
 
 
-# --- the tracked embedded demo player -----------------------------------------------------------
+# --- the tracked demo player -----------------------------------------------------------
 def _same_tree(left, right):
     """Relative paths that differ (missing on one side or different bytes)."""
     names = lambda root: {p.relative_to(root) for p in root.rglob("*") if p.is_file()}  # noqa: E731
@@ -127,7 +127,7 @@ def test_demo_player_is_up_to_date(tmp_path):
     config.load_project()
     cfg = config
     out = build_player(ROOT / cfg["player"]["src"], tmp_path / "demo_player", bundle_url="bundle/",
-                       config_overrides={**dict(cfg["demo"]["player"]), "embedded": True})
+                       config_overrides=dict(cfg["demo"]["player"]))
     assert not _same_tree(out, DEMO_PLAYER), (
         "output_data/demo_player is stale: run `invoke clean-demo-player && invoke run-demo-player`"
     )

@@ -24,7 +24,7 @@ demo bundle (`output_data/demo/`) out of the full bundle. Next: cneuromod.dash i
 `timeline`, `state`, `plot`, `colormap`) are tested with `node --test` through
 `tests/test_player_js.py`; the UI (`main`, `transport`, `selectors`, `lanes/*`) is checked in a
 browser. Everything that differs between the full player and the demo goes in `config.json`.
-`config.embedded: true` (demo_player only) hides the `<h1>` and trims the outer padding for the cneuromod.dash iframe; nothing else changes.
+`config.embedded: true` hides the `<h1>` and trims the outer padding, for a host page that frames the player; nothing else changes. No build sets it today (cneuromod.dash links to the demo instead of framing it).
 `autoplay` starts the first run loaded (the video is muted); `default_parcel` is the parcel shown
 when the address names none: column index 174, `7Networks_LH_DorsAttn_Post_3`, the parcel that
 holds most of the left FFA (59% of sub-03's fLoc ROI, 49% of the Kanwisher group parcel). `shift_by_default` starts with the brain display shifted by
@@ -185,11 +185,13 @@ from the `RepetitionTime` of its BOLD sidecar.
 - **Part 6, friends.dash side (2026-12-05):** `embedded` config key (`data-embedded` on `<html>`,
   CSS hides `#title`, tight padding); tasks `run-demo-player` / `clean-demo-player` build
   `output_data/demo_player/` (172 kB, tracked) from `player/` + pinned brainsprite + `demo.player`
-  overrides + `embedded: true`, `bundle: "bundle/"`; `demo.player_dir` in `invoke.yaml`.
+  overrides, `bundle: "bundle/"`; `demo.player_dir` in `invoke.yaml`.
   cneuromod.dash copies `demo_player/` to `site/<id>/` and `demo/` to `site/<id>/bundle/`.
   `tests/test_player_build.py` rebuilds it into tmp and compares byte for byte (skipped if the
   installed brainsprite is not the pinned `ab16f74`), and applies the no-third-party rule to it.
   After editing `player/` or `demo.player`: `clean-demo-player && run-demo-player`.
+  Then the same day: cneuromod.dash links to the demo (a button on the friends card) instead of
+  framing it, so `demo_player/` is built without `embedded` (title shown); the key stays available.
 - **Not done yet, on purpose:** cneuromod.dash integration (Part 6). Open: alignment of the
   other four subjects, the video budget for all 292 segments (about 22 GB at 77 MB each).
 
