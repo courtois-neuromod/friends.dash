@@ -1,12 +1,5 @@
 // Time arithmetic shared by the lanes. Pure functions, bundle seconds everywhere.
 
-// Real stimulus time (seconds in the source episode) of bundle time t. A time-compressed (demo)
-// bundle plays `time_scale` real seconds per bundle second, starting at the segment's
-// source_start_s. Missing index / segment / time_scale count as 1 / 0 / 1.
-export function realTime(t, index, segment) {
-  return (segment?.source_start_s || 0) + t * (index?.time_scale || 1);
-}
-
 // The bundle's time_scale when it is a finite number > 0, else 1.
 export function timeScaleOf(index) {
   const s = index?.time_scale;

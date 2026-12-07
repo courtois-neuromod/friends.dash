@@ -1,7 +1,7 @@
 // Parcel timeseries + event tracks in the sliding window of the physio lane, centred on t.
 import { h, ellipsis } from "../dom.js";
 import { fitCanvas, drawPolyline, drawCursor } from "../plot.js";
-import { activeAt, pointsIn, realTime, tickerAt, tickerLayout, tickerTime, trackColor, windowHalf, windowRange } from "../timeline.js";
+import { activeAt, pointsIn, tickerAt, tickerLayout, tickerTime, trackColor, windowHalf, windowRange } from "../timeline.js";
 
 // Same horizontal extent as the physio lane's rows, so both share one centre cursor.
 const LEFT = 150;
@@ -49,8 +49,8 @@ export function createParcelLane() {
   let lastText = [];
 
   // A time-compressed bundle shows real stimulus time; a normal one keeps bundle time.
-  function compressed() { return ctx.timeScale !== 1; }
-  function shown(t) { return compressed() ? realTime(t, ctx.index, ctx.segment) : t; }
+  // Clip time in real seconds, from 0 at the start of the clip: the transport readout's clock.
+  function shown(t) { return t * ctx.timeScale; }
 
   function validParcel() {
     const p = ctx.state.parcel;

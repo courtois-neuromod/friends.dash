@@ -180,6 +180,14 @@ export function createPhysioLane() {
       g.fillText(`${(-halfReal)} s`, LEFT, height - 1);
       g.textAlign = "right";
       g.fillText(`+${halfReal} s`, right, height - 1);
+      // clip time at the cursor, in real seconds from 0: the transport readout's clock
+      const label = `t=${(t * ctx.timeScale).toFixed(1)} s`;
+      const w = g.measureText(label).width + 8;
+      g.fillStyle = "#181b21";
+      g.fillRect(xMap(t) - w / 2, height - 13, w, 13);
+      g.fillStyle = "#fa4";
+      g.textAlign = "center";
+      g.fillText(label, xMap(t), height - 1);
     },
     unload() {
       ctx = null;
