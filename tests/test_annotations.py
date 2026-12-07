@@ -1,9 +1,9 @@
 import json
 
 import pytest
+from cndash.lanes.events import build_events
 
-from analysis.annotations import build_events, build_gaze_model, clip_events, write_events
-from analysis.bundle_format import read_signal_block
+from analysis import dataset
 
 SEGMENT = "s01e02a"
 
@@ -31,11 +31,15 @@ def root(tmp_path):
                             {"word": "now", "start": 11.0, "end": 12.0}]}]
     _put(tmp_path, "Speech2Text", f"friends_{SEGMENT}_model-AA_transcript.json",
          json.dumps({"sentences": sentences}))
-    return tmp_path
+    return {"friends_annotations": tmp_path}
+
+
+def _events(roots, duration_s, tracks=("scenes", "shots", "speech")):
+    return build_events(dataset, roots, SEGMENT, duration_s, tracks)
 
 
 def test_scenes_merge_rows_and_label_location(root):
-    events, skipped = build_events(root, SEGMENT, 10.0, tracks=("scenes",))
+    events, skipped = _events(root, 10.0, tracks=("scenes",))
     scenes = events["tracks"][0]
     assert scenes["label"] == "Scenes" and scenes["kind"] == "interval" and not skipped
     assert [e["label"] for e in scenes["events"]] == [
@@ -44,7 +48,7 @@ def test_scenes_merge_rows_and_label_location(root):
 
 
 def test_clipping_truncates_and_drops(root):
-    events, _ = build_events(root, SEGMENT, 10.0)
+    events, _ = _events(root, 10.0)
     scenes = events["tracks"][0]["events"]
     assert scenes[-1]["onset_s"] == 9.0 and scenes[-1]["duration_s"] == 1.0
     speech = events["tracks"][2]["events"]
@@ -53,7 +57,7 @@ def test_clipping_truncates_and_drops(root):
 
 
 def test_shot_at_zero_dropped(root):
-    events, _ = build_events(root, SEGMENT, 100.0, tracks=("shots",))
+    events, _ = _events(root, 100.0, tracks=("shots",))
     shots = events["tracks"][0]
     assert shots["kind"] == "point" and shots["label"] == "Shot cuts"
     assert [e["onset_s"] for e in shots["events"]] == [3.0, 7.0]
@@ -61,12 +65,12 @@ def test_shot_at_zero_dropped(root):
 
 
 def test_speech_text_stripped_and_sorted(root):
-    events, _ = build_events(root, SEGMENT, 100.0, tracks=("speech",))
+    events, _ = _events(root, 100.0, tracks=("speech",))
     assert [e["label"] for e in events["tracks"][0]["events"]] == ["Hi there.", "Late now"]
 
 
 def test_speech_words_read_and_clamped(root):
-    events, _ = build_events(root, SEGMENT, 10.0, tracks=("speech",))
+    events, _ = _events(root, 10.0, tracks=("speech",))
     first, late = events["tracks"][0]["events"]
     assert first["words"] == [{"onset_s": 1.0, "duration_s": pytest.approx(0.4), "text": "Hi"},
                               {"onset_s": 1.6, "duration_s": pytest.approx(0.9),
@@ -77,39 +81,5 @@ def test_speech_words_read_and_clamped(root):
 
 
 def test_missing_track_is_skipped(tmp_path):
-    events, skipped = build_events(tmp_path, SEGMENT, 10.0)
+    events, skipped = _events({"friends_annotations": tmp_path}, 10.0)
     assert events["tracks"] == [] and skipped == ["scenes", "shots", "speech"]
-
-
-def test_clip_events_sorts():
-    out = clip_events([{"onset_s": 5, "duration_s": 1, "label": "b"},
-                       {"onset_s": 1, "duration_s": 1, "label": "a"}], 10)
-    assert [e["label"] for e in out] == ["a", "b"]
-
-
-def test_write_events(tmp_path, root):
-    events, _ = build_events(root, SEGMENT, 10.0)
-    write_events(tmp_path, events)
-    assert json.loads((tmp_path / "events.json").read_text())["duration_s"] == 10.0
-
-
-def test_gaze_model_normalised(tmp_path):
-    tsv = tmp_path / "maxpeak_coord.tsv"
-    tsv.write_text("h\tw\tp\n240\t360\t1\n120\t180\t3\n")
-    descriptor = build_gaze_model(tsv, tmp_path, 2.0, 720, 480, 2)
-    assert descriptor["file"] == "gaze_model.bin" and descriptor["rate_hz"] == 2.0
-    assert descriptor["kind"] == "model" and descriptor["model"] == "DeepGaze MR"
-    assert not (tmp_path / "gaze_model.bin.tmp").exists()
-    stored = json.loads((tmp_path / "gaze_model.json").read_text())
-    values = read_signal_block(tmp_path / "gaze_model.bin", stored)
-    assert values["x"] == pytest.approx([0.5, 0.25], abs=1e-4)
-    assert values["y"] == pytest.approx([0.5, 0.25], abs=1e-4)
-    assert list(values["n_peaks"]) == [1, 3]
-
-
-def test_gaze_model_row_count_checked(tmp_path):
-    tsv = tmp_path / "maxpeak_coord.tsv"
-    tsv.write_text("h\tw\tp\n1\t1\t1\n1\t1\t1\n")
-    build_gaze_model(tsv, tmp_path, 2.0, 10, 10, 3)  # off by one is tolerated
-    with pytest.raises(ValueError):
-        build_gaze_model(tsv, tmp_path, 2.0, 10, 10, 5)

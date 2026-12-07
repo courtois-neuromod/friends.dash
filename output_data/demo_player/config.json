@@ -2,8 +2,9 @@
   "bundle": "bundle/",
   "embedded": false,
   "title": "CNeuroMod Friends player (demo)",
+  "notice_html": "The video is altered copyrighted material (<cite>Friends</cite>, &copy; Warner Bros. Entertainment Inc.), shown only to illustrate a scientific study.",
   "selectors": [
-    "season"
+    "group"
   ],
   "speeds": [
     0.25,
@@ -29,6 +30,7 @@
     "physio": true,
     "parcel": true
   },
+  "extra_lanes": [],
   "tracks": [
     "scenes",
     "shots",

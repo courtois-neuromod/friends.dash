@@ -1,7 +1,8 @@
+"""Where the Friends adapter finds its inputs."""
+
 from pathlib import Path
 
-from analysis.selection import Run
-from analysis.sources import annotation_path, h5_path, physio_paths, video_path
+from analysis import dataset
 
 
 def test_annotation_path_glob_and_absence(tmp_path):
@@ -9,19 +10,17 @@ def test_annotation_path_glob_and_absence(tmp_path):
     folder.mkdir(parents=True)
     target = folder / "friends_s01e02a_model-AA_desc-wUtter_transcript.json"
     target.write_text("{}")
-    assert annotation_path(tmp_path, "Speech2Text", "s01e02a") == target
-    assert annotation_path(tmp_path, "Speech2Text", "s01e02b") is None
+    assert dataset.annotation_path(tmp_path, "Speech2Text", "s01e02a") == target
+    assert dataset.annotation_path(tmp_path, "Speech2Text", "s01e02b") is None
+    roots = {"friends_annotations": tmp_path}
+    assert dataset.transcript_path(roots, "s01e02a") == target
+    assert dataset.gaze_model_path(roots, "s01e02a") is None
+    assert dataset.annotations_status(roots, "s01e02a") == "partial"
+    assert dataset.annotations_status(roots, "s02e01a") == "no"
 
 
-def test_broken_symlink_is_absent(tmp_path):
-    folder = tmp_path / "timeseries" / "timeseries" / "p" / "sub-01"
-    folder.mkdir(parents=True)
-    (folder / "sub-01_timeseries.h5").symlink_to(tmp_path / "missing")
-    assert h5_path(tmp_path, "sub-01", "p") is None
-
-
-def test_physio_and_video_paths():
-    run = Run("sub-01", "ses-001", "s01e02a", 1, "s01e02", "a", Path("x"))
-    paths = physio_paths(Path("f"), run)
-    assert paths["quality"].name == "sub-01_ses-001_task-s01e02a_desc-quality.json"
-    assert video_path(Path("f"), "s01e02a") == Path("f/bids/stimuli/s1/friends_s01e02a.mkv")
+def test_stimulus_path_season_without_leading_zero():
+    assert dataset.stimulus_path(Path("f"), "s01e02a") == Path(
+        "f/bids/stimuli/s1/friends_s01e02a.mkv")
+    assert dataset.stimulus_path(Path("."), "s10e02a") == Path(
+        "bids/stimuli/s10/friends_s10e02a.mkv")

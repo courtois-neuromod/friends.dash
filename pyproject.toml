@@ -4,19 +4,16 @@ version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
     "airoh[datalad]>=0.6.0",
+    "cndash",
     "invoke",
-    "brainsprite @ git+https://github.com/brainsprite/brainsprite@7ea4e7762cba128b2bbc12098953cdd12583c486",
-    "nibabel",
-    "numpy",
-    "pillow",
+    "pandas>=3.1.2",
     "ruff",
     "pytest",
-    "h5py>=3.16.0",
-    "scipy>=1.17.1",
-    "pandas>=3.1.2",
-    "nilearn>=0.14.1",
-    "matplotlib>=3.11",
 ]
+
+[tool.uv.sources]
+# Pinned by commit. Local until the GitHub repository exists (then: git = "https://github.com/...").
+cndash = { git = "file:///home/pbellec/git/cneuromod.dash.code", rev = "b0622ebc9ee164922e2650bb639ffd3f8343c9a9" }
 
 [tool.pytest.ini_options]
 # Confine collection to tests/: source_data/ will hold a symlinked datalad checkout.

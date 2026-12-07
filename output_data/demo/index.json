@@ -1,5 +1,50 @@
 {
- "format_version": "0.6.0",
+ "format_version": "0.7.0",
+ "group_label": "Season",
+ "groups": [
+  {
+   "id": "s01",
+   "label": "Season 1",
+   "segments": [
+    "s01e02a"
+   ]
+  },
+  {
+   "id": "s02",
+   "label": "Season 2",
+   "segments": [
+    "s02e02a"
+   ]
+  },
+  {
+   "id": "s03",
+   "label": "Season 3",
+   "segments": [
+    "s03e02a"
+   ]
+  },
+  {
+   "id": "s04",
+   "label": "Season 4",
+   "segments": [
+    "s04e02a"
+   ]
+  },
+  {
+   "id": "s05",
+   "label": "Season 5",
+   "segments": [
+    "s05e02a"
+   ]
+  },
+  {
+   "id": "s06",
+   "label": "Season 6",
+   "segments": [
+    "s06e02a"
+   ]
+  }
+ ],
  "kind": "demo",
  "runs": [
   {
@@ -75,50 +120,6 @@
    "subject": "sub-03"
   }
  ],
- "seasons": [
-  {
-   "id": "s01",
-   "label": "Season 1",
-   "segments": [
-    "s01e02a"
-   ]
-  },
-  {
-   "id": "s02",
-   "label": "Season 2",
-   "segments": [
-    "s02e02a"
-   ]
-  },
-  {
-   "id": "s03",
-   "label": "Season 3",
-   "segments": [
-    "s03e02a"
-   ]
-  },
-  {
-   "id": "s04",
-   "label": "Season 4",
-   "segments": [
-    "s04e02a"
-   ]
-  },
-  {
-   "id": "s05",
-   "label": "Season 5",
-   "segments": [
-    "s05e02a"
-   ]
-  },
-  {
-   "id": "s06",
-   "label": "Season 6",
-   "segments": [
-    "s06e02a"
-   ]
-  }
- ],
  "segments": [
   {
    "audio_envelope": "stim/s01e02a/audio_envelope.json",
@@ -126,11 +127,11 @@
    "events": "stim/s01e02a/events.json",
    "fps": 30.0,
    "gaze_model": "stim/s01e02a/gaze_model.json",
+   "group": "s01",
    "has_audio": false,
    "height": 240,
    "id": "s01e02a",
    "label": "Episode 2, part a",
-   "season": "s01",
    "source_start_s": 197.0,
    "video": "stim/s01e02a/video.mp4",
    "width": 320
@@ -141,11 +142,11 @@
    "events": "stim/s02e02a/events.json",
    "fps": 30.0,
    "gaze_model": "stim/s02e02a/gaze_model.json",
+   "group": "s02",
    "has_audio": false,
    "height": 240,
    "id": "s02e02a",
    "label": "Episode 2, part a",
-   "season": "s02",
    "source_start_s": 120.0,
    "video": "stim/s02e02a/video.mp4",
    "width": 320
@@ -156,11 +157,11 @@
    "events": "stim/s03e02a/events.json",
    "fps": 30.0,
    "gaze_model": "stim/s03e02a/gaze_model.json",
+   "group": "s03",
    "has_audio": false,
    "height": 240,
    "id": "s03e02a",
    "label": "Episode 2, part a",
-   "season": "s03",
    "source_start_s": 560.0,
    "video": "stim/s03e02a/video.mp4",
    "width": 320
@@ -171,11 +172,11 @@
    "events": "stim/s04e02a/events.json",
    "fps": 30.0,
    "gaze_model": "stim/s04e02a/gaze_model.json",
+   "group": "s04",
    "has_audio": false,
    "height": 240,
    "id": "s04e02a",
    "label": "Episode 2, part a",
-   "season": "s04",
    "source_start_s": 215.0,
    "video": "stim/s04e02a/video.mp4",
    "width": 320
@@ -186,11 +187,11 @@
    "events": "stim/s05e02a/events.json",
    "fps": 30.0,
    "gaze_model": "stim/s05e02a/gaze_model.json",
+   "group": "s05",
    "has_audio": false,
    "height": 240,
    "id": "s05e02a",
    "label": "Episode 2, part a",
-   "season": "s05",
    "source_start_s": 422.0,
    "video": "stim/s05e02a/video.mp4",
    "width": 320
@@ -201,11 +202,11 @@
    "events": "stim/s06e02a/events.json",
    "fps": 30.0,
    "gaze_model": "stim/s06e02a/gaze_model.json",
+   "group": "s06",
    "has_audio": false,
    "height": 240,
    "id": "s06e02a",
    "label": "Episode 2, part a",
-   "season": "s06",
    "source_start_s": 142.0,
    "video": "stim/s06e02a/video.mp4",
    "width": 320

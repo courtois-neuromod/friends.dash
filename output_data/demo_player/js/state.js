@@ -65,13 +65,13 @@ export function serializeState(state) {
 }
 
 // ---- index.json helpers ---------------------------------------------------
-export function seasons(index) {
-  return index.seasons.map((s) => ({ id: s.id, label: s.label, segments: s.segments }));
+export function groups(index) {
+  return index.groups.map((g) => ({ id: g.id, label: g.label, segments: g.segments }));
 }
 
-// Segment entries of a season, in the season's order.
-export function segmentsOf(index, season) {
-  const s = index.seasons.find((x) => x.id === season);
+// Segment entries of a group (a season, a movie), in the group's order.
+export function segmentsOf(index, group) {
+  const s = index.groups.find((x) => x.id === group);
   if (!s) return [];
   return s.segments.map((id) => index.segments.find((g) => g.id === id)).filter(Boolean);
 }
@@ -88,7 +88,7 @@ export function runsOf(index, subject, segment) {
 }
 
 // Resolve a typed state to a valid selection; returns {selection, warnings}.
-// selection = {sub, seg, run, season, runEntry, t, parcel, speed, shift, step, view} (those last
+// selection = {sub, seg, run, group, runEntry, t, parcel, speed, shift, step, view} (those last
 // keys only when present in state).
 export function resolveSelection(state, index, warn) {
   const warnings = [];
@@ -140,7 +140,7 @@ export function resolveSelection(state, index, warn) {
   if (!runEntry) runEntry = candidates[0];
 
   const segment = index.segments.find((g) => g.id === seg);
-  const selection = { sub, seg, run: runEntry.run, season: segment ? segment.season : undefined, runEntry };
+  const selection = { sub, seg, run: runEntry.run, group: segment ? segment.group : undefined, runEntry };
   for (const k of ["t", "parcel", "speed", "shift", "step", "view"]) {
     if (state[k] !== undefined) selection[k] = state[k];
   }

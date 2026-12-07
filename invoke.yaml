@@ -6,10 +6,6 @@ source_data_dir: source_data
 # output data folders
 output_data_dir: output_data
 
-# Committed synthetic bundle used by the tests and by the player (Part 0).
-# A tracked test asset, not a computed output: `clean` never touches it.
-fixture_dir: tests/fixtures/bundle
-
 # Registered-access CNeuroMod data, retrieved by `invoke fetch` (see source_data/CONTENT.md).
 #
 # `source:` is resolved against the directory `invoke` runs from (the project
@@ -23,14 +19,15 @@ datasets:
     url: https://github.com/courtois-neuromod/friends_annotations
     output_dir: source_data/friends_annotations
 
-friends:
-  dataset: friends                    # top-level folder in cneuromod.all
+# The dataset (read by the cndash tasks; the adapter is analysis/dataset.py). Annotation tracks,
+# DeepGaze MR and the Speech2Text transcripts come from `datasets.friends_annotations`.
+dataset:
+  name: friends                       # top-level folder in cneuromod.all
+  adapter: analysis.dataset
   parcellation: cneuromod2026
-  seasons: [1, 2, 3, 4, 5, 6]         # season 7: no events, no timeseries
-  annotation_tracks: [manual_segmentation, Speech2Text, TSVpyscene, DeepgazeMr]
+  groups: [s01, s02, s03, s04, s05, s06]  # season 7: no events, no timeseries
   smoke: {subject: "01", segment: s01e02a}
   event_tracks: [scenes, shots, speech]  # tracks of stim/<segment>/events.json
-  gaze_model: DeepgazeMr                  # annotation track behind stim/<segment>/gaze_model.*
   audio_envelope: {rate_hz: 50}           # stim/<segment>/audio_envelope.*, from video.mp4's audio
 
 # Small public assets built from nilearn downloads by their own fetch tasks (not by
@@ -39,7 +36,7 @@ files:
   parcel_labels: {output_file: source_data/cneuromod2026_parcels.tsv}
   template_t1: {output_dir: source_data/nilearn}
 
-# Bundle building (`invoke run`); format spec in output_data/CONTENT.md.
+# Bundle building (`invoke run`); format spec in cndash's FORMAT.md (output_data/CONTENT.md).
 bundle:
   dir: output_data/bundle
   clip_z: 4.0
@@ -47,7 +44,7 @@ bundle:
   video: {height: 480, crf: 26, preset: medium, gop_s: 1, audio_bitrate: 96k, smoke_seconds: 60}
   alignment: {max_lag_tr: 1.0, min_peak_r: 0.3, max_duration_gap_tr: 2.0}
   alignment_file: output_data/alignment.tsv
-  # Surface view of each atlas (atlas/<id>/surf_*.png, analysis/surface.py): the dseg projected
+  # Surface view of each atlas (atlas/<id>/surf_*.png, cndash/lanes/surface.py): the dseg projected
   # on this nilearn mesh, a 2 x 2 montage rendered at `dpi` under an empty band for the colorbar.
   surface: {mesh: fsaverage5, dpi: 100, top_band_px: 40}
 
@@ -76,14 +73,15 @@ demo:
   max_total_bytes: 6000000
   player:                       # overrides of player/config.json for the demo build
     title: "CNeuroMod Friends player (demo)"
-    selectors: [season]
+    selectors: [group]
     speeds: [0.25, 0.5, 1, 2]     # video rates: 1x, 2x, 4x and 8x real time at time_scale 4
     default_speed: 0.25           # start at 1x real time
     tracks: [scenes, shots, speech]
 
-# Player front end (`invoke run-player` / `serve`): static files built from `src` into `dir`.
+# Player front end (`invoke run-player` / `serve`): cndash's player, with the Friends overrides of
+# `overlay` (player/config.json: title, copyright notice, default parcel), built into `dir`.
 player:
-  src: player
+  overlay: player
   dir: output_data/player
   port: 8000
 
@@ -97,7 +95,9 @@ provenance_hash_max_bytes: 104857600
 
 # `invoke verify` settings.
 verify:
-  skip_checks: []
+  # task_list reads tasks.py statically and cannot see the tasks imported from cndash:
+  # tests/test_tasks_documented.py checks the real collection against README.md instead.
+  skip_checks: [task_list]
   # ruff.toml: CLAUDE.md mentions it conditionally (only non-uv projects have it).
   # Paths named in docs that are patterns, or exist only after fetch / in other repos.
   ignore_paths:
@@ -134,6 +134,40 @@ verify:
     - demo_player
     - demo
     - icbm152_2009/mni_icbm152_nlin_sym_09a/mni_icbm152_t1_tal_nlin_sym_09a.nii.gz
-    # A file of the brainsprite repository (the surface example analysis/surface.py ports).
+    # A file of the brainsprite repository (the surface example cndash/lanes/surface.py ports).
     - examples/plot_surf_parcels.py
+    # In the cndash package (cneuromod.dash.code), not in this repository.
+    - cndash/*
+    - src/cndash/*
+    - FORMAT.md
+    # Work-log paths as they were before the split (friends.dash@17590bc).
+    - analysis/bundle_format.py
+    - analysis/bundle_paths.py
+    - analysis/demo_clip.py
+    - analysis/fetch_friends.py
+    - analysis/fixture.py
+    - analysis/player_build.py
+    - analysis/selection.py
+    - analysis/serve.py
+    - analysis/sources.py
+    - analysis/sprite_layout.py
+    - analysis/surface.py
+    - tests/test_label_sprite.py
+    - tests/fixtures/bundle
+    - atlas.py
+    - bundle_validate.py
+    - demo.py
+    - demo_check.py
+    - physio.py
+    - pipeline.py
+    - pipeline_clean.py
+    - pipeline_stim.py
+    - sprite_layout.py
+    - video.py
+    - .png
+    - scale=trunc(oh*dar/2)*2:480,setsar=1
+    # cneuromod.dash's site layout.
+    - site/<id>
+    - site/<id>/bundle
+    - site/<id>/index.html
   max_tracked_bytes: 10485760

@@ -5,9 +5,12 @@ video, parcellated BOLD, physiology, gaze and annotations on one clock. Built wi
 [`airoh`](https://pypi.org/project/airoh/) on the [`invoke`](https://www.pyinvoke.org/) task runner.
 All inputs are registered-access CNeuroMod data.
 
-**Status (Parts 0-2 done):** bundle format, validator, a synthetic fixture, and `fetch`
-(`cneuromod.all` symlink, run list, parcel timeseries, physio, video, annotations). The bundle-building
-`run-*` steps (Part 3) come next.
+The pipeline, the bundle format, the demo cutter and the player are the pinned
+[`cndash`](../cneuromod.dash.code) package (repository `cneuromod.dash.code`), shared with the
+other CNeuroMod dataset dashboards. This repository holds what is specific to *Friends*: the
+adapter `analysis/dataset.py` (episode names, the `friends_annotations` tracks, DeepGaze MR,
+Speech2Text), `invoke.yaml`, the player overrides in `player/config.json`, and the tracked demo
+(`output_data/demo/`, `output_data/demo_player/`).
 
 ## Setup
 
@@ -17,25 +20,24 @@ uv sync
 
 ## Bundle format
 
-Specified in [`output_data/CONTENT.md`](output_data/CONTENT.md). `analysis/bundle_format.py` is the
-only code that writes or reads bundle binaries; a format change bumps `FORMAT_VERSION`, the spec
-and the fixture in one commit. The committed synthetic bundle in `tests/fixtures/bundle/` has known
-ground truth in every lane.
+Specified in cndash's `FORMAT.md` (format `0.7.0`); what the Friends pipeline puts in a bundle is
+in [`output_data/CONTENT.md`](output_data/CONTENT.md). The synthetic fixture bundle ships with
+cndash (`invoke serve --fixture`).
 
 ## Tasks
 
 | Task                | Description                                                                         |
 | ------------------- | ----------------------------------------------------------------------------------- |
-| `fetch`             | Retrieves the sources for a selection (`--subject --season --episode`), writes `runs.tsv`, `availability.tsv` and `MANIFEST.json` |
+| `fetch`             | Retrieves the sources for a selection (`--subject --group --segment`), writes `runs.tsv`, `availability.tsv` and `MANIFEST.json` |
 | `fetch-cneuromod`   | Symlinks the local cneuromod.all superdataset (`--source PATH`), no content         |
 | `fetch-runs`        | Installs `friends/bids` (no content) and writes `source_data/runs.tsv`              |
 | `fetch-timeseries`  | Installs `friends/timeseries`, gets h5 / dseg / mask of the selected subjects, fills `h5_trs` in `runs.tsv` |
 | `fetch-physprep`    | Installs `friends/physprep`, gets the physio files of the selected runs only        |
-| `fetch-stimuli`     | Installs the nested `friends.stimuli`, gets the selected segments' `.mkv`; refuses with no `--season` / `--episode` unless `--all` |
+| `fetch-stimuli`     | Installs the nested `friends.stimuli`, gets the selected segments' `.mkv`; refuses with no `--group` / `--segment` unless `--all` |
 | `fetch-annotations` | Clones the public `friends_annotations` repository (`--source PATH` to symlink)     |
 | `fetch-template`    | Downloads the ICBM152 2009 T1 (nilearn) into `source_data/nilearn/`                 |
 | `fetch-parcel-labels` | Writes `source_data/cneuromod2026_parcels.tsv` (names and networks of the 1134 parcels) |
-| `run`               | Builds the bundle for a selection (`--subject --season --episode`, or `--smoke`): every `run-*` step below in order; `--force` cleans the selection first |
+| `run`               | Builds the bundle for a selection (`--subject --group --segment`, or `--smoke`): every `run-*` step below in order; `--force` cleans the selection first |
 | `run-atlas`         | `atlas/<subject>/`: label sprite, background sprite, `parcels.json`                 |
 | `run-brain`         | `<subject>/<run>/brain.bin`: z-scored parcel timeseries                             |
 | `run-physio`        | `<subject>/<run>/physio.bin`: PPG, ECG, RSP, EDA at 50 Hz, QC and peak events       |
@@ -49,11 +51,11 @@ ground truth in every lane.
 | `clean-demo`        | Removes the demo bundle. Not part of `clean`                                        |
 | `run-demo-player`   | Builds the standalone demo player (`output_data/demo_player/`, tracked) for cneuromod.dash. Not part of `run` |
 | `clean-demo-player` | Removes the demo player.      Not part of `clean`                               |
-| `run-fixture`       | Regenerates `tests/fixtures/bundle/`; `--video` re-encodes the mp4                  |
+| `run-fixture`       | Regenerates the synthetic fixture bundle (cndash's); `--video` re-encodes the mp4  |
 | `validate-bundle`   | Validates a bundle (`--bundle PATH`); exits non-zero on problems                    |
-| `run-smoke`         | Rebuilds and validates the fixture; if the local h5 for the smoke run exists, also fetches it, checks `runs.tsv`, h5 and physio, then builds it into a temporary bundle and validates that |
+| `run-smoke`         | Rebuilds and validates the fixture, cuts a tiny demo from it, builds the player; if the local h5 for the smoke run exists, also fetches it, checks `runs.tsv`, h5 and physio, then builds it into a temporary bundle and validates that |
 | `verify`            | Checks that code, config, data and docs still agree                                 |
-| `clean`             | Removes computed outputs (the selection's, or all without flags), never `tests/fixtures/` |
+| `clean`             | Removes computed outputs (the selection's, or all without flags), never the fixture or the demo |
 | `clean-player`      | Removes the built player                                                            |
 | `clean-atlas`, `clean-brain`, `clean-physio`, `clean-video`, `clean-events`, `clean-alignment`, `clean-index` | Remove one step's outputs, with the same selection flags |
 | `clean-cneuromod`   | Removes the `source_data/cneuromod.all` symlink (never its target)                  |
@@ -64,9 +66,10 @@ Use `invoke --list` for descriptions. `uv run pytest` runs the tests, `uv run ru
 
 | Folder / File  | Description |
 | -------------- | ----------- |
-| `analysis/`    | Bundle format, validator, fixture builder, run selection, fetch helpers, and one module per bundle-building step (`pipeline*.py` loop over the selection) |
-| `tests/`       | pytest suite and the committed fixture bundle |
+| `analysis/`    | `dataset.py`: the Friends adapter of cndash |
+| `player/`      | `config.json`: the Friends overrides of cndash's player (title, copyright notice, default parcel) |
+| `tests/`       | pytest suite of the adapter, and the check that the tracked demo player is up to date |
 | `source_data/` | Inputs — see [`source_data/CONTENT.md`](source_data/CONTENT.md) |
 | `output_data/` | Outputs and the format spec — see [`output_data/CONTENT.md`](output_data/CONTENT.md) |
-| `tasks.py`     | Invoke tasks |
-| `invoke.yaml`  | Config: paths, source datasets, Friends settings, provenance records |
+| `tasks.py`     | Invoke tasks: cndash's, plus `fetch-annotations`, `clean-annotations`, `verify` |
+| `invoke.yaml`  | Config: paths, source datasets, the `dataset:` block (adapter, seasons, smoke run), bundle, demo, player, provenance records |

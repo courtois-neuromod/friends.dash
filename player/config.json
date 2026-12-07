@@ -1,16 +1,6 @@
 {
-  "bundle": "bundle/",
-  "embedded": false,
   "title": "CNeuroMod Friends player",
-  "selectors": ["season", "segment", "subject", "run"],
-  "speeds": [0.25, 0.5, 1, 1.5, 2],
-  "default_speed": 1,
-  "autoplay": true,
+  "notice_html": "The video is altered copyrighted material (<cite>Friends</cite>, &copy; Warner Bros. Entertainment Inc.), shown only to illustrate a scientific study.",
   "default_parcel": 174,
-  "window_s": 10,
-  "hemodynamic_shift_s": 5,
-  "shift_by_default": true,
-  "brain": {"interpolate": true, "threshold_z": 0.5, "opacity": 0.8, "default_view": "surface"},
-  "lanes": {"video": true, "brain": true, "physio": true, "parcel": true},
-  "tracks": null
+  "selectors": ["group", "segment", "subject", "run"]
 }

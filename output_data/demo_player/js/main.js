@@ -10,6 +10,13 @@ import { createBrainLane } from "./lanes/brain.js";
 import { createPhysioLane } from "./lanes/physio.js";
 import { createParcelLane } from "./lanes/parcel.js";
 
+const BUILTIN_LANES = [
+  { id: "video", create: createVideoLane },
+  { id: "brain", create: createBrainLane },
+  { id: "physio", create: createPhysioLane },
+  { id: "parcel", create: createParcelLane },
+];
+
 const $ = (id) => document.getElementById(id);
 const errorsEl = $("errors");
 const statusEl = $("status");
@@ -63,6 +70,11 @@ async function boot() {
   document.title = config.title || document.title;
   if (config.embedded === true) document.documentElement.dataset.embedded = ""; // iframe in cneuromod.dash
   $("title").textContent = config.title || "Player";
+  // A dataset's own notice under the player (e.g. the copyright of its video), from config.json.
+  if (config.notice_html) {
+    $("copyright").innerHTML = config.notice_html;
+    $("copyright").hidden = false;
+  }
   const timeScale = timeScaleOf(index);
   const notice = $("demo-notice");
   if (index.kind === "demo") {
@@ -77,19 +89,31 @@ async function boot() {
     step: config.brain.interpolate === false ? 1 : 0,
     view: defaultView,
   };
-  const lanes = {
-    video: createVideoLane(),
-    brain: createBrainLane(),
-    physio: createPhysioLane(),
-    parcel: createParcelLane(),
-  };
+  // The lane registry: the four built-in lanes, then a dataset's own (config.extra_lanes:
+  // [{id, module, column}], `module` a file of js/lanes/ copied there by build_player from the
+  // dataset's player/lanes/, exporting `createLane()`; `column` is "stimulus" or "signals").
+  const registry = [...BUILTIN_LANES];
+  for (const extra of config.extra_lanes || []) {
+    try {
+      const mod = await import(`./lanes/${extra.module}`);
+      registry.push({ id: extra.id, create: mod.createLane, column: extra.column || "signals" });
+    } catch (e) {
+      showError(`${extra.id} lane: ${e.message}`);
+    }
+  }
+  const lanes = {};
+  for (const entry of registry) {
+    lanes[entry.id] = entry.create();
+    let mount = $(`mount-${entry.id}`);
+    if (!mount) {
+      mount = h("section", { id: `mount-${entry.id}`, class: "mount" });
+      $(entry.column === "stimulus" ? "col-stimulus" : "col-signals").append(mount);
+    }
+    mount.append(lanes[entry.id].element);
+  }
   const lane = (k) => lanes[k];
-  $("mount-video").append(lane("video").element);
-  $("mount-brain").append(lane("brain").element);
-  $("mount-physio").append(lane("physio").element);
-  $("mount-parcel").append(lane("parcel").element);
   if (!config.lanes.brain) $("mount-brain").hidden = true;
-  const order = ["video", "brain", "physio", "parcel"];
+  const order = registry.map((entry) => entry.id);
   const loaded = new Set();
 
   function writeHash() {
@@ -178,7 +202,7 @@ async function boot() {
           ? quiet(cachedJSON(segment.gaze_model).then(async (desc) => decodeSignalBlock(await fetchBuffer(url(dirOf(segment.gaze_model) + desc.file)), desc))) : Promise.resolve(null),
         audioEnvelope: segment.audio_envelope
           ? quiet(cachedJSON(segment.audio_envelope).then(async (desc) => decodeSignalBlock(await fetchBuffer(url(dirOf(segment.audio_envelope) + desc.file)), desc))) : Promise.resolve(null),
-        events: quiet(cachedJSON(segment.events)),
+        events: segment.events ? quiet(cachedJSON(segment.events)) : Promise.resolve(null),
         parcels: quiet(cachedJSON(`${subject.atlas.replace(/\/$/, "")}/parcels.json`)),
       };
       // state.shift and the hash stay in real seconds; shiftBundleS() is the offset in bundle

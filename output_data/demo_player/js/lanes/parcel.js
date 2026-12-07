@@ -127,7 +127,7 @@ export function createParcelLane() {
       parcelList = atlasInfo ? atlasInfo.parcels : [];
       const want = c.config.tracks;
       const textIds = c.config.text_tracks || ["speech"];
-      tracks = (events.tracks || [])
+      tracks = ((events && events.tracks) || []) // a segment may have no events.json
         .filter((tr) => !want || want.includes(tr.id))
         .map((tr) => {
           // n: rank in the track (alternating shades); maxDur: how far back an interval that

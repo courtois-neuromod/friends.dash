@@ -84,3 +84,4 @@ button:hover { background: #2f3440; }
 .ev-name { flex: 0 0 120px; text-align: right; color: var(--dim); }
 .ev-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .copyright { color: var(--dim); font-size: 12px; text-align: center; margin-top: 6px; }
+.copyright[hidden] { display: none; }

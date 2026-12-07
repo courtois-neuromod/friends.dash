@@ -9,59 +9,36 @@ sessions: video, parcellated BOLD, physiology, gaze and annotations on one clock
 [`airoh`](https://pypi.org/project/airoh/) project (an [`invoke`](https://www.pyinvoke.org/)
 pipeline). All inputs are registered-access CNeuroMod data.
 
-**Status (Parts 0 to 5 done, Part 6 in progress: friends.dash side done):** the bundle
-format (`0.6.0`), its validator and a small synthetic fixture exist; `fetch` retrieves everything
-for a selection (cneuromod.all link, run list, parcel timeseries, physio, video, annotations,
-nilearn template and parcel names); `run` builds the bundle for a selection under
-`output_data/bundle/` plus the `output_data/alignment.tsv` report; the static player in `player/`
-plays a run with every lane on the video clock (`invoke serve`); `run-demo` cuts the small public
-demo bundle (`output_data/demo/`) out of the full bundle. Next: cneuromod.dash integration (Part 6; `run-demo-player` builds what it embeds).
+**Status (Parts 0 to 6 done; split on 2026-12-06):** everything that is not about Friends moved
+to the `cndash` package (repository `cneuromod.dash.code`, pinned by commit): bundle format
+`0.7.0`, validator, fixture, `fetch` / `run` / `clean` tasks, demo cutter, player. This
+repository is the Friends adapter (`analysis/dataset.py`), its config, the player overrides and
+the tracked demo (`output_data/demo/`, `output_data/demo_player/`, embedded by cneuromod.dash).
 
-## Player
+## Friends decisions
 
-`player/` is vanilla ES modules, no framework, no build step, no third-party request (the
-`tests/test_player_build.py` rule, the same as cneuromod.dash's). Pure modules (`bundle`,
-`timeline`, `state`, `plot`, `colormap`) are tested with `node --test` through
-`tests/test_player_js.py`; the UI (`main`, `transport`, `selectors`, `lanes/*`) is checked in a
-browser. Everything that differs between the full player and the demo goes in `config.json`.
-`config.embedded: true` hides the `<h1>` and trims the outer padding, for a host page that frames the player; nothing else changes. No build sets it today (cneuromod.dash links to the demo instead of framing it).
-`autoplay` starts the first run loaded (the video is muted); `default_parcel` is the parcel shown
-when the address names none: column index 174, `7Networks_LH_DorsAttn_Post_3`, the parcel that
-holds most of the left FFA (59% of sub-03's fLoc ROI, 49% of the Kanwisher group parcel). `shift_by_default` starts with the brain display shifted by
-`hemodynamic_shift_s`. `text_tracks` (default `["speech"]`) are interval tracks drawn as a ticker in
-the parcel lane: each sentence is stretched over its speaking time so the text being said sits at
-the cursor (`tickerLayout` / `tickerAt` in `timeline.js`); that row's x axis is text, not time,
-and a click on it seeks to when the clicked text is said. The demo's `default_speed` is 0.25, which is 1x real time at `time_scale` 4.
-The video lane draws three annotation tracks over the picture, as DOM overlays sized to the
-displayed frame: the active sentence as a karaoke subtitle, the active scene as a chip (top left), and a
-`CUT` badge plus frame outline that fades over 0.5 real seconds after each shot cut (`flashAt`,
-a function of t only, so a paused frame shows the same state). `video_events` (default
-`{"subtitle": "speech", "label": "scenes", "flash": "shots"}`) maps each role to a track id;
-tracks are filtered by `tracks` first, and an overlay takes its row's colour in the parcel lane
-(`trackColor` in `timeline.js`). The subtitle is one `<span class="word">` per word, filled
-left to right in that colour as the word is said (`--fill` on a `background-clip: text`
-gradient, set only on words whose fill changed): `wordTimes` reads the event's `words` (format
-`0.6.0`) or, without them, shares the sentence time out by word length; `spokenAt` is a
-function of t only, like `flashAt`. An `annotations` checkbox in the lane header turns them off.
-The brain lane has two views, switched by a `surface | volume` control and the `view` hash key:
-the fsaverage5 montage (`surf_*.png`, brainsprite's single-panel `view: "sagittal"` on a one-slice
-sprite) and the three-panel volume. `config.brain.default_view` is `"surface"`; an atlas without
-a `surface` block offers the volume only. Each view has its own parcel painter and viewer, made on
-first use; only the view on screen is painted. A parcel with a null `surface.centers` entry
-(subcortex, cerebellum) is flagged in the readout.
-`brainsprite.js` is copied from the pinned package at build time (`brainsprite.min.js` when the
-package has no unminified copy, as from `a9b4331` on), never committed in `player/`. The video is
-the master clock; each lane is `{element, load(ctx), draw(t), unload()}` and `draw` gets bundle
-seconds only. `window.player = {state, lanes, t()}` is a debug hook for scripted checks.
+The player, the bundle format (`0.7.0`) and the pipeline live in the pinned `cndash` package
+(`~/git/cneuromod.dash.code`, its own CLAUDE.md). What stays here:
 
-## Bundle format
-
-The format is specified in `output_data/CONTENT.md`. **`analysis/bundle_format.py` is the only
-code that writes or reads bundle binaries**, and a format change bumps `FORMAT_VERSION`, the
-spec and the fixture in one commit. There is no TR constant anywhere: each run's `dt_s` comes
-from the `RepetitionTime` of its BOLD sidecar.
+- `analysis/dataset.py`, the adapter: `sNNeMMx` tasks, group `sNN` labelled "Season N",
+  segment label "Episode M, part x"; `--group` accepts `1`, `01`, `s1`, `s01`; `--segment s01e02`
+  selects both halves (prefix match). Annotations from `friends_annotations`: `scenes`
+  (manual segmentation, merged by scene, location in the label), `shots` (PySceneDetect cuts),
+  `speech` (Speech2Text sentences with word timings), DeepGaze MR model gaze, transcripts for the
+  alignment report. `extra_fetch` / `extra_clean_source` are `fetch-annotations` /
+  `clean-annotations`, which `fetch` / `clean-source` call.
+- `player/config.json`, the overlay: title, the copyright notice of the video (`notice_html`),
+  `default_parcel` 174, `7Networks_LH_DorsAttn_Post_3`, the parcel that holds most of the left
+  FFA (59% of sub-03's fLoc ROI, 49% of the Kanwisher group parcel). The demo's `default_speed`
+  is 0.25, which is 1x real time at `time_scale` 4.
+- `pyproject.toml` pins cndash by commit. After moving the pin: `clean-demo && run-demo --strict`,
+  `clean-demo-player && run-demo-player`, then check `serve --demo` in a browser
+  (`tests/test_player_build.py` fails while the tracked demo player is stale).
 
 ## Work log
+
+Paths in the entries before "Split" are those of friends.dash at `17590bc`; the code now lives in
+cndash (cneuromod.dash.code).
 
 - **Part 0 (2026-12-05):** project scaffolded from `airoh-project` at `9d72a7a`; bundle format
   `0.1.0` written as spec (`output_data/CONTENT.md`) and code (`analysis/bundle_format.py`,
@@ -235,6 +212,15 @@ from the `RepetitionTime` of its BOLD sidecar.
   for the fallback). Player: `wordTimes` / `spokenAt` in `timeline.js`, per-word fill in the
   video lane. Checks: `pytest`, `ruff`, `invoke verify`, headless Chrome on `serve --fixture`
   (fill at known times, fallback sentence, two-line wrap, annotations toggle, playback).
+- **Split (2026-12-06):** the generic code moved to `cneuromod.dash.code` (`cndash`, extracted
+  from `17590bc`); this repository keeps the adapter, its tests, the config and the demo. Format
+  `0.7.0`: `seasons` -> `groups` plus `group_label`, a segment's `season` -> `group`, `events`
+  optional; flags `--subject --group --segment` (was `--season --episode`); `friends:` block of
+  `invoke.yaml` -> `dataset:`; the player's title and copyright notice come from
+  `player/config.json`. The demo was rebuilt: every `.bin`, `.png`, `.mp4` and per-segment JSON
+  byte-identical to `17590bc`, `index.json` differing only by the rename and `format_version`.
+  Checks: `pytest`, `ruff`, `run-smoke` (all four legs), `verify`, `validate-bundle` on the demo
+  and the full bundle, the demo in a browser.
 - **Not done yet, on purpose:** cneuromod.dash integration (Part 6). Open: alignment of the
   other four subjects, the video budget for all 292 segments (about 22 GB at 77 MB each).
 
@@ -251,23 +237,22 @@ uv sync
 ## Common Commands
 
 ```bash
-uv run invoke fetch --subject 01 --season 1    # Retrieve sources for a selection; writes runs.tsv, availability.tsv, MANIFEST.json
+uv run invoke fetch --subject 01 --group 1      # Retrieve sources for a selection; writes runs.tsv, availability.tsv, MANIFEST.json
 uv run invoke fetch-cneuromod                  # Symlink ~/git/cneuromod.all into source_data/ (--source PATH)
 uv run invoke fetch-runs                       # Install friends/bids (no content), write source_data/runs.tsv
 uv run invoke fetch-timeseries                 # Install friends/timeseries; h5, dseg, mask of the selected subjects; fills h5_trs
 uv run invoke fetch-physprep                   # Install friends/physprep; physio files of the selected runs only
-uv run invoke fetch-stimuli                    # Install friends.stimuli (nested); .mkv of the selected segments (guard: needs --season/--episode or --all)
+uv run invoke fetch-stimuli                    # Install friends.stimuli (nested); .mkv of the selected segments (guard: needs --group/--segment or --all)
 uv run invoke fetch-annotations                # Clone the public friends_annotations repo (about 530 MB)
 uv run invoke fetch-template                   # ICBM152 T1 (nilearn) into source_data/nilearn/
 uv run invoke fetch-parcel-labels              # source_data/cneuromod2026_parcels.tsv (needs the smoke dseg)
-uv run invoke run --subject 01 --episode s01e02a  # Build the bundle for a selection (all steps, then index + validate)
+uv run invoke run --subject 01 --segment s01e02a  # Build the bundle for a selection (all steps, then index + validate)
 uv run invoke run --smoke                      # Only the smoke run, video cut to 60 s
 uv run invoke run --force ...                  # Clean the selection's outputs first, then run
 uv run invoke run-atlas                        # One step (also run-brain, -physio, -video, -events, -alignment, -index)
 uv run invoke clean-physio --subject 01        # Remove one step's outputs for a selection (all without flags)
-uv run invoke run-fixture                      # Regenerate tests/fixtures/bundle/ (--video re-encodes the mp4)
 uv run invoke validate-bundle --bundle PATH    # Validate a bundle; non-zero exit on problems
-uv run invoke run-smoke                        # Fixture leg, plus a real-data leg for sub-01 s01e02a when its h5 is local
+uv run invoke run-smoke                        # Fixture, demo and player legs, plus a real-data leg for sub-01 s01e02a when its h5 is local
 uv run invoke verify                           # Check code, config, data and docs still agree
 uv run invoke run-demo                         # Public demo bundle from the full bundle (--strict: fail if a clip is skipped); not part of run
 uv run invoke clean-demo                       # Remove output_data/demo/ (not part of clean)
@@ -275,8 +260,8 @@ uv run invoke run-demo-player                  # Embedded demo player into outpu
 uv run invoke clean-demo-player                # Remove output_data/demo_player/ (not part of clean)
 uv run invoke serve --demo                     # Serve the demo bundle with the demo.player overrides of invoke.yaml
 uv run invoke serve --fixture                  # Rebuild the player, serve it on localhost (next free port if busy; real bundle without --fixture)
-uv run invoke run-player                       # Build output_data/player/ (skips if present: use clean-player or serve after editing player/)
-uv run invoke clean                            # Remove computed outputs, selection or all (never tests/fixtures/)
+uv run invoke run-player                       # Build output_data/player/ (skips if present: use clean-player or serve after editing player/config.json)
+uv run invoke clean                            # Remove computed outputs, selection or all (never the demo)
 uv run invoke clean-source                     # Remove the cneuromod.all symlink, annotations clone, nilearn assets, runs/availability.tsv
 uv run invoke clean-cneuromod                  # Remove only the symlink (never follows it)
 uv run invoke clean-annotations                # Remove only the annotations clone
@@ -287,7 +272,7 @@ uv run ruff check .                            # Lint
 
 ## Architecture
 
-**Always read `tasks.py` first** before proposing or implementing any pipeline change — it is the authoritative source of what tasks exist, how they are wired, and what parameters they accept.
+**Always read `tasks.py` first** before proposing or implementing any pipeline change — it is the authoritative source of what tasks exist. Here it imports cndash's tasks (`cndash/tasks/` in cneuromod.dash.code, where they are wired and their parameters defined) and adds the Friends ones; a pipeline change is made in cndash, then the pin moves.
 
 **Execution flow:** `invoke run` triggers the project's analysis pipeline by calling each step in its body, in order. The permanent tasks — `fetch`, `run`, `verify`, `clean` — are always present; intermediate steps are project-specific.
 
@@ -301,10 +286,10 @@ See **Data** below for datalad datasets, sensitive data, and recording asset ver
 
 - `invoke.yaml` — all path and data config (`output_data_dir`, `source_data_dir`, `files:` for data assets — each with `output_file` plus `url` to download and/or `source` to symlink)
 - `tasks.py` — project-specific invoke tasks; imports reusable tasks from `airoh` (`airoh.acquisition` for data fetching, `airoh.utils` for general helpers)
-- `analysis/` — pure Python analysis logic, called by tasks in `tasks.py`
+- `analysis/dataset.py` — the Friends adapter of cndash (the contract is `cndash/dataset.py`)
 - `source_data/CONTENT.md` and `output_data/CONTENT.md` — authoritative docs for what each data folder contains; update these when data assets change, do not duplicate their content elsewhere
 - `.claude/skills/` — project skills (`init-airoh-project`, `verify`)
-- `tests/` — pytest suite; `tests/fixtures/bundle/` is the committed synthetic bundle
+- `tests/` — pytest suite of the adapter and of the tracked demo player
 
 **Analysis code:** Heavy computation belongs in `analysis/` Python code, invoked by `run-{name}` tasks, which write results to `output_data/`. This project has no notebooks and no figure montage.
 
@@ -482,9 +467,9 @@ called.
 
 **Testing:** Two baseline checks, and they cover different failures. `invoke run-smoke` is the behavioural one: does the pipeline run end to end and produce something. `invoke verify` is the structural one: do the code, config, data and docs still describe the same project. Run both before committing; neither substitutes for the other. Add unit tests in a tests directory, using the project's chosen test framework, when a function contains non-trivial logic, has edge cases the smoke test won't catch, or is shared across multiple steps. Unit tests are optional for simple glue/orchestration code but encouraged for any pure transformation or computation logic in `analysis/`. The test framework and directory are configured during `init`.
 
-**The fixture is not an output:** `run-fixture` and `run-smoke` are not part of `run`, and `clean` never touches `tests/fixtures/`.
+**The fixture is not an output:** it ships with cndash; `run-smoke` is not part of `run`.
 
-**Adding a new analysis step:** add a function to `analysis/`, add a `run-{name}` task and a matching `clean-{name}` task in `tasks.py`, call both from the bodies of the top-level `run` and `clean` tasks (see the `pre=` warning above — a body call, not `pre=`).
+**Adding a new analysis step:** generic steps go in cndash (a `run-{name}` and a `clean-{name}` task, called from the bodies of `run` and `clean`); a Friends-only input goes in the adapter as an optional member that cndash reads.
 
 **Evolving CLAUDE.md:** Run `invoke verify` after any structural change — it catches the mechanical half of this instruction (renamed tasks, moved paths, undocumented outputs) that is otherwise left to memory. Keep this file current as the project grows. It should always reflect the actual scope of the project — what it does, what data it uses, and what analysis steps it contains. When adding or removing a task, rename a folder, or change the pipeline structure, update CLAUDE.md in the same commit. Stale guidance here misleads future AI sessions and collaborators alike.
 

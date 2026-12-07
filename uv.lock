@@ -358,6 +358,25 @@ wheels = [
 ]
 
 [[package]]
+name = "cndash"
+version = "0.7.0"
+source = { git = "file:///home/pbellec/git/cneuromod.dash.code?rev=b0622ebc9ee164922e2650bb639ffd3f8343c9a9#b0622ebc9ee164922e2650bb639ffd3f8343c9a9" }
+dependencies = [
+    { name = "airoh", extra = ["datalad"] },
+    { name = "brainsprite" },
+    { name = "h5py" },
+    { name = "invoke" },
+    { name = "matplotlib" },
+    { name = "nibabel" },
+    { name = "nilearn" },
+    { name = "numpy" },
+    { name = "pandas" },
+    { name = "pillow" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+
+[[package]]
 name = "colorama"
 version = "0.4.6"
 source = { registry = "https://pypi.org/simple" }
@@ -739,36 +758,21 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "airoh", extra = ["datalad"] },
-    { name = "brainsprite" },
-    { name = "h5py" },
+    { name = "cndash" },
     { name = "invoke" },
-    { name = "matplotlib" },
-    { name = "nibabel" },
-    { name = "nilearn" },
-    { name = "numpy" },
     { name = "pandas" },
-    { name = "pillow" },
     { name = "pytest" },
     { name = "ruff" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "airoh", extras = ["datalad"], specifier = ">=0.6.0" },
-    { name = "brainsprite", git = "https://github.com/brainsprite/brainsprite?rev=7ea4e7762cba128b2bbc12098953cdd12583c486" },
-    { name = "h5py", specifier = ">=3.16.0" },
+    { name = "cndash", git = "file:///home/pbellec/git/cneuromod.dash.code?rev=b0622ebc9ee164922e2650bb639ffd3f8343c9a9" },
     { name = "invoke" },
-    { name = "matplotlib", specifier = ">=3.11" },
-    { name = "nibabel" },
-    { name = "nilearn", specifier = ">=0.14.1" },
-    { name = "numpy" },
     { name = "pandas", specifier = ">=3.1.2" },
-    { name = "pillow" },
     { name = "pytest" },
     { name = "ruff" },
-    { name = "scipy", specifier = ">=1.17.1" },
 ]
 
 [[package]]
