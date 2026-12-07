@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { frameAt, sampleAt, windowRange, heartRate, activeAt, pointsIn, realTime, timeScaleOf, windowHalf, flashAt, trackColor, TRACK_COLORS } from "../../player/js/timeline.js";
+import { frameAt, sampleAt, windowRange, heartRate, activeAt, pointsIn, realTime, timeScaleOf, windowHalf, flashAt, trackColor, TRACK_COLORS, wordTimes, spokenAt } from "../../player/js/timeline.js";
 
 const index = JSON.parse(readFileSync(new URL("../fixtures/bundle/index.json", import.meta.url), "utf8"));
 void index;
@@ -181,4 +181,35 @@ test("flashAt: a second cut within the hold restarts the flash", () => {
 test("trackColor cycles through TRACK_COLORS", () => {
   assert.equal(trackColor(0), TRACK_COLORS[0]);
   assert.equal(trackColor(TRACK_COLORS.length + 1), TRACK_COLORS[1]);
+});
+
+test("wordTimes uses the bundle's words when present", () => {
+  const words = [{ onset_s: 1, duration_s: 0.5, text: "Hi" }, { onset_s: 2, duration_s: 0.5, text: "there" }];
+  assert.equal(wordTimes({ onset_s: 1, duration_s: 1.5, label: "Hi there", words }), words);
+});
+
+test("wordTimes falls back to sharing the interval by word length", () => {
+  const out = wordTimes({ onset_s: 10, duration_s: 6, label: " ab  cdef\n" });
+  assert.deepEqual(out.map((w) => w.text), ["ab", "cdef"]);
+  close(out[0].onset_s, 10); close(out[0].duration_s, 2);
+  close(out[1].onset_s, 12); close(out[1].duration_s, 4);
+  assert.deepEqual(wordTimes({ onset_s: 0, duration_s: 1, label: "" }), []);
+  assert.deepEqual(wordTimes({ onset_s: 0, duration_s: 1, label: "a b", words: [] }).map((w) => w.text), ["a", "b"]);
+});
+
+test("spokenAt: said, partly said, not yet", () => {
+  const words = [{ onset_s: 1, duration_s: 1 }, { onset_s: 3, duration_s: 2 }, { onset_s: 6, duration_s: 0 }];
+  assert.deepEqual(spokenAt(words, 0), { index: 0, frac: 0 });
+  assert.deepEqual(spokenAt(words, 1.5), { index: 0, frac: 0.5 });
+  assert.deepEqual(spokenAt(words, 2.5), { index: 1, frac: 0 }); // the gap between words
+  assert.deepEqual(spokenAt(words, 4.5), { index: 1, frac: 0.75 });
+  assert.deepEqual(spokenAt(words, 5.5), { index: 2, frac: 0 });
+  assert.deepEqual(spokenAt(words, 6), { index: 3, frac: 0 }); // a zero-length word is said at its onset
+  assert.deepEqual(spokenAt([], 1), { index: 0, frac: 0 });
+});
+
+test("spokenAt on a demo clip: words before the clip are said at its start", () => {
+  const words = [{ onset_s: 0, duration_s: 0 }, { onset_s: 0, duration_s: 0.5 }, { onset_s: 15, duration_s: 0 }];
+  assert.deepEqual(spokenAt(words, 0), { index: 1, frac: 0 });
+  assert.deepEqual(spokenAt(words, 14.9), { index: 2, frac: 0 });
 });

@@ -105,102 +105,957 @@
     {
      "duration_s": 0.84,
      "label": "Oh, looks like she didn't leave in such a hurry after all.",
-     "onset_s": 0.355
+     "onset_s": 0.355,
+     "words": [
+      {
+       "duration_s": 0.14,
+       "onset_s": 0.355,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 0.575,
+       "text": "looks"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 0.675,
+       "text": "like"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 0.705,
+       "text": "she"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 0.745,
+       "text": "didn't"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 0.805,
+       "text": "leave"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 0.855,
+       "text": "in"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 0.885,
+       "text": "such"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 0.925,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 0.965,
+       "text": "hurry"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 1.055,
+       "text": "after"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 1.115,
+       "text": "all."
+      }
+     ]
     },
     {
      "duration_s": 0.94,
      "label": "Oh, I think this is the episode of Three's Company where there's some kind of misunderstanding.",
-     "onset_s": 1.275
+     "onset_s": 1.275,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 1.275,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 1.365,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 1.405,
+       "text": "think"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 1.445,
+       "text": "this"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 1.485,
+       "text": "is"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 1.515,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 1.545,
+       "text": "episode"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 1.615,
+       "text": "of"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 1.645,
+       "text": "Three's"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 1.745,
+       "text": "Company"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 1.795,
+       "text": "where"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 1.835,
+       "text": "there's"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 1.905,
+       "text": "some"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 1.935,
+       "text": "kind"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 1.955,
+       "text": "of"
+      },
+      {
+       "duration_s": 0.23,
+       "onset_s": 1.985,
+       "text": "misunderstanding."
+      }
+     ]
     },
     {
      "duration_s": 0.38,
      "label": "Then I've already seen this one.",
-     "onset_s": 3.155
+     "onset_s": 3.155,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 3.155,
+       "text": "Then"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 3.225,
+       "text": "I've"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 3.275,
+       "text": "already"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 3.325,
+       "text": "seen"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 3.395,
+       "text": "this"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 3.455,
+       "text": "one."
+      }
+     ]
     },
     {
      "duration_s": 0.22,
      "label": "Are you through with that?",
-     "onset_s": 4.17
+     "onset_s": 4.17,
+     "words": [
+      {
+       "duration_s": 0.03,
+       "onset_s": 4.17,
+       "text": "Are"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 4.2,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 4.24,
+       "text": "through"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 4.28,
+       "text": "with"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 4.32,
+       "text": "that?"
+      }
+     ]
     },
     {
      "duration_s": 0.58,
      "label": "Yeah, sorry, the swallowing slowed me down.",
-     "onset_s": 4.65
+     "onset_s": 4.65,
+     "words": [
+      {
+       "duration_s": 0.11,
+       "onset_s": 4.65,
+       "text": "Yeah,"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 4.76,
+       "text": "sorry,"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 4.84,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.15,
+       "onset_s": 4.88,
+       "text": "swallowing"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 5.03,
+       "text": "slowed"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 5.12,
+       "text": "me"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 5.16,
+       "text": "down."
+      }
+     ]
     },
     {
      "duration_s": 0.4,
      "label": "Whose little ball of paper is this?",
-     "onset_s": 5.65
+     "onset_s": 5.65,
+     "words": [
+      {
+       "duration_s": 0.11,
+       "onset_s": 5.65,
+       "text": "Whose"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 5.76,
+       "text": "little"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 5.8,
+       "text": "ball"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 5.85,
+       "text": "of"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 5.89,
+       "text": "paper"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 5.95,
+       "text": "is"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 5.99,
+       "text": "this?"
+      }
+     ]
     },
     {
      "duration_s": 0.26,
      "label": "Oh, that would be mine.",
-     "onset_s": 6.15
+     "onset_s": 6.15,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 6.15,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 6.23,
+       "text": "that"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 6.26,
+       "text": "would"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 6.3,
+       "text": "be"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 6.34,
+       "text": "mine."
+      }
+     ]
     },
     {
      "duration_s": 1.38,
      "label": "See, I wrote a note to myself and then I realized I didn't need the note, so I balled it up and now I wish I was dead.",
-     "onset_s": 6.41
+     "onset_s": 6.41,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 6.41,
+       "text": "See,"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 6.49,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 6.56,
+       "text": "wrote"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 6.61,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 6.63,
+       "text": "note"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 6.68,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 6.71,
+       "text": "myself"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 6.79,
+       "text": "and"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 6.84,
+       "text": "then"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 6.87,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 6.9,
+       "text": "realized"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 6.96,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 7.0,
+       "text": "didn't"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 7.05,
+       "text": "need"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 7.08,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 7.11,
+       "text": "note,"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 7.17,
+       "text": "so"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 7.21,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 7.24,
+       "text": "balled"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 7.33,
+       "text": "it"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 7.35,
+       "text": "up"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 7.39,
+       "text": "and"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 7.47,
+       "text": "now"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 7.54,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 7.57,
+       "text": "wish"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 7.61,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 7.64,
+       "text": "was"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 7.69,
+       "text": "dead."
+      }
+     ]
     },
     {
      "duration_s": 0.38,
      "label": "She already fluffed that pillow.",
-     "onset_s": 8.35
+     "onset_s": 8.35,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 8.35,
+       "text": "She"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 8.43,
+       "text": "already"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 8.49,
+       "text": "fluffed"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 8.59,
+       "text": "that"
+      },
+      {
+       "duration_s": 0.11,
+       "onset_s": 8.62,
+       "text": "pillow."
+      }
+     ]
     },
     {
      "duration_s": 0.13,
      "label": "Monica.",
-     "onset_s": 8.73
+     "onset_s": 8.73,
+     "words": [
+      {
+       "duration_s": 0.13,
+       "onset_s": 8.73,
+       "text": "Monica."
+      }
+     ]
     },
     {
      "duration_s": 0.23,
      "label": "You know you already fluffed.",
-     "onset_s": 8.86
+     "onset_s": 8.86,
+     "words": [
+      {
+       "duration_s": 0.03,
+       "onset_s": 8.86,
+       "text": "You"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 8.89,
+       "text": "know"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 8.91,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 8.94,
+       "text": "already"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 8.99,
+       "text": "fluffed."
+      }
+     ]
     },
     {
      "duration_s": 0.18,
      "label": "But it's fine.",
-     "onset_s": 9.09
+     "onset_s": 9.09,
+     "words": [
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.09,
+       "text": "But"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 9.12,
+       "text": "it's"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 9.18,
+       "text": "fine."
+      }
+     ]
     },
     {
      "duration_s": 0.27,
      "label": "Look, I'M sorry, guys.",
-     "onset_s": 9.71
+     "onset_s": 9.71,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 9.71,
+       "text": "Look,"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 9.79,
+       "text": "I'M"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 9.86,
+       "text": "sorry,"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 9.92,
+       "text": "guys."
+      }
+     ]
     },
     {
      "duration_s": 0.63,
      "label": "I just don't want to give them any more ammunition than they already have.",
-     "onset_s": 9.98
+     "onset_s": 9.98,
+     "words": [
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.98,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 10.01,
+       "text": "just"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 10.04,
+       "text": "don't"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 10.09,
+       "text": "want"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 10.11,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 10.13,
+       "text": "give"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.16,
+       "text": "them"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.2,
+       "text": "any"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.24,
+       "text": "more"
+      },
+      {
+       "duration_s": 0.12,
+       "onset_s": 10.28,
+       "text": "ammunition"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.4,
+       "text": "than"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.44,
+       "text": "they"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 10.48,
+       "text": "already"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 10.53,
+       "text": "have."
+      }
+     ]
     },
     {
      "duration_s": 1.04,
      "label": "Yes, and we all know how cruel a parent can be about the flatness of a child's pillow.",
-     "onset_s": 10.67
+     "onset_s": 10.67,
+     "words": [
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.67,
+       "text": "Yes,"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 10.71,
+       "text": "and"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 10.74,
+       "text": "we"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 10.77,
+       "text": "all"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.8,
+       "text": "know"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.84,
+       "text": "how"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 10.88,
+       "text": "cruel"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.96,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 11.0,
+       "text": "parent"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 11.06,
+       "text": "can"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 11.1,
+       "text": "be"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 11.15,
+       "text": "about"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 11.21,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.14,
+       "onset_s": 11.26,
+       "text": "flatness"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 11.4,
+       "text": "of"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 11.46,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 11.5,
+       "text": "child's"
+      },
+      {
+       "duration_s": 0.11,
+       "onset_s": 11.6,
+       "text": "pillow."
+      }
+     ]
     },
     {
      "duration_s": 0.24,
      "label": "Would you relax?",
-     "onset_s": 12.11
+     "onset_s": 12.11,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 12.11,
+       "text": "Would"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 12.19,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.11,
+       "onset_s": 12.24,
+       "text": "relax?"
+      }
+     ]
     },
     {
      "duration_s": 0.37,
      "label": "You do this every time they come.",
-     "onset_s": 12.35
+     "onset_s": 12.35,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 12.35,
+       "text": "You"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 12.42,
+       "text": "do"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 12.45,
+       "text": "this"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 12.49,
+       "text": "every"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 12.55,
+       "text": "time"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 12.61,
+       "text": "they"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 12.67,
+       "text": "come."
+      }
+     ]
     },
     {
      "duration_s": 0.23,
      "label": "The place looks great.",
-     "onset_s": 12.72
+     "onset_s": 12.72,
+     "words": [
+      {
+       "duration_s": 0.04,
+       "onset_s": 12.72,
+       "text": "The"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 12.76,
+       "text": "place"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 12.81,
+       "text": "looks"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 12.88,
+       "text": "great."
+      }
+     ]
     },
     {
      "duration_s": 0.54,
      "label": "You got a beautiful lasagna here.",
-     "onset_s": 12.95
+     "onset_s": 12.95,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 12.95,
+       "text": "You"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 13.02,
+       "text": "got"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 13.06,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.14,
+       "onset_s": 13.15,
+       "text": "beautiful"
+      },
+      {
+       "duration_s": 0.15,
+       "onset_s": 13.29,
+       "text": "lasagna"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 13.44,
+       "text": "here."
+      }
+     ]
     },
     {
      "duration_s": 0.74,
      "label": "That looks good enough to avoid touching.",
-     "onset_s": 13.49
+     "onset_s": 13.49,
+     "words": [
+      {
+       "duration_s": 0.05,
+       "onset_s": 13.49,
+       "text": "That"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 13.54,
+       "text": "looks"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 13.6,
+       "text": "good"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 13.65,
+       "text": "enough"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 13.71,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.15,
+       "onset_s": 13.95,
+       "text": "avoid"
+      },
+      {
+       "duration_s": 0.13,
+       "onset_s": 14.1,
+       "text": "touching."
+      }
+     ]
     }
    ],
    "id": "speech",

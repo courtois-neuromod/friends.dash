@@ -40,7 +40,7 @@ ground truth in every lane.
 | `run-brain`         | `<subject>/<run>/brain.bin`: z-scored parcel timeseries                             |
 | `run-physio`        | `<subject>/<run>/physio.bin`: PPG, ECG, RSP, EDA at 50 Hz, QC and peak events       |
 | `run-video`         | `stim/<segment>/video.mp4` (640x480 H.264) for segments whose `.mkv` is on disk     |
-| `run-events`        | `stim/<segment>/events.json` (scenes, shots, speech) and the DeepGaze MR `gaze_model` |
+| `run-events`        | `stim/<segment>/events.json` (scenes, shots, speech with word timings) and the DeepGaze MR `gaze_model` |
 | `run-alignment`     | Adds the selected runs to `output_data/alignment.tsv` (durations, speech-BOLD lag); `--strict` exits 1 on a flag |
 | `run-index`         | Rewrites `index.json` from the bundle on disk and validates the bundle              |
 | `run-player`        | Builds the static player into `output_data/player/` (skipped if already built)      |

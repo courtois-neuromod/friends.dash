@@ -2,7 +2,7 @@
 // overlays for the annotation tracks (subtitle, scene chip, shot-cut flash).
 import { h } from "../dom.js";
 import { fitCanvas } from "../plot.js";
-import { activeAt, flashAt, sampleAt, trackColor } from "../timeline.js";
+import { activeAt, flashAt, sampleAt, spokenAt, trackColor, wordTimes } from "../timeline.js";
 
 // Track of each overlay role (config.video_events overrides). The flash lasts FLASH_S real seconds.
 const VIDEO_EVENTS = { subtitle: "speech", label: "scenes", flash: "shots" };
@@ -37,7 +37,10 @@ export function createVideoLane() {
   let lastT = 0;
   let src = null;
   let roles = {}; // {subtitle, label, flash}: {events, color} of the track playing that role
-  let shown = { subtitle: null, label: null }; // text last written, to touch the DOM on change only
+  let shown = { label: null }; // text last written, to touch the DOM on change only
+  // Karaoke subtitle: the sentence on screen, its words and one <span> each, and the fill (%)
+  // last written on each span, so a draw touches only the words whose fill changed.
+  let sub = { item: null, words: [], spans: [], fills: [] };
   let frameKey = "";
   const ro = new ResizeObserver(() => lane.draw(lastT));
 
@@ -74,9 +77,31 @@ export function createVideoLane() {
     el.hidden = !text;
   }
 
+  // One span per word, separated by spaces so the subtitle wraps between words.
+  function setSentence(item) {
+    if (sub.item === item) return;
+    const words = item ? wordTimes(item) : [];
+    const spans = words.map((w) => h("span", { class: "word", text: w.text }));
+    subtitleEl.replaceChildren(...spans.flatMap((el, k) => (k ? [" ", el] : [el])));
+    subtitleEl.hidden = !spans.length;
+    sub = { item, words, spans, fills: spans.map(() => -1) };
+  }
+
+  // Said words full, the word being said partly (1 % steps), the rest empty.
+  function fillSentence(t) {
+    const { index, frac } = spokenAt(sub.words, t);
+    sub.spans.forEach((el, k) => {
+      const fill = k < index ? 100 : k > index ? 0 : Math.round(frac * 100);
+      if (sub.fills[k] === fill) return;
+      sub.fills[k] = fill;
+      el.style.setProperty("--fill", `${fill}%`);
+    });
+  }
+
   function drawAnnotations(t) {
     const on = annotCb.checked;
-    setText(subtitleEl, "subtitle", on && roles.subtitle ? activeAt(roles.subtitle.events, t) : null);
+    setSentence(on && roles.subtitle ? activeAt(roles.subtitle.events, t) : null);
+    fillSentence(t);
     setText(sceneEl, "label", on && roles.label ? activeAt(roles.label.events, t) : null);
     const a = on && roles.flash ? flashAt(roles.flash.events, t, FLASH_S / (ctx.timeScale || 1)) : 0;
     cutEl.hidden = !(a > 0);
@@ -85,10 +110,10 @@ export function createVideoLane() {
 
   function clearAnnotations() {
     roles = {};
-    shown = { subtitle: null, label: null };
+    shown = { label: null };
+    setSentence(null);
     for (const el of [sceneEl, subtitleEl, cutEl]) { el.hidden = true; }
     sceneEl.textContent = "";
-    subtitleEl.textContent = "";
     annotLegend.hidden = true;
   }
 

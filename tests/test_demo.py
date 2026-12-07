@@ -91,6 +91,18 @@ def test_clip_tracks_trims_maps_and_drops_other_tracks():
     assert [e["onset_s"] for e in shots["events"]] == [0.0, 2.0]  # 8 kept, 16 (the end) not
 
 
+def test_clip_tracks_maps_and_clamps_words():
+    words = [{"onset_s": t, "duration_s": 1.0, "text": w}
+             for t, w in ((5, "before"), (7.5, "across"), (10, "inside"), (16.5, "after"))]
+    events = {"duration_s": 100, "tracks": [{"id": "speech", "label": "Speech",
+              "kind": "interval", "events": [{"onset_s": 5, "duration_s": 12.5,
+                                              "label": "before across inside after",
+                                              "words": words}]}]}
+    (event,) = clip_tracks(events, ("speech",), Clip(8, 8, 2))["tracks"][0]["events"]
+    assert [(w["text"], w["onset_s"], w["duration_s"]) for w in event["words"]] == [
+        ("before", 0.0, 0.0), ("across", 0.0, 0.25), ("inside", 1.0, 0.5), ("after", 4.0, 0.0)]
+
+
 def test_resample_gaze_model_takes_the_nearest_source_sample_per_output_frame():
     values = {"x": np.arange(200.0)}
     out = resample_gaze_model(values, 0.0, 10.0, Clip(2, 4, 2), fps_out=5, n_out=10)

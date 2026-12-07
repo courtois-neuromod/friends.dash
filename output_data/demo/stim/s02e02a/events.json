@@ -100,162 +100,941 @@
     {
      "duration_s": 0.34,
      "label": "Rachel, do you have any muffins left?",
-     "onset_s": 0.825
+     "onset_s": 0.825,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 0.825,
+       "text": "Rachel,"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 0.895,
+       "text": "do"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 0.925,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 0.945,
+       "text": "have"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 0.965,
+       "text": "any"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 0.995,
+       "text": "muffins"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 1.085,
+       "text": "left?"
+      }
+     ]
     },
     {
      "duration_s": 0.16,
      "label": "Uh, yeah.",
-     "onset_s": 1.165
+     "onset_s": 1.165,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 1.165,
+       "text": "Uh,"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 1.255,
+       "text": "yeah."
+      }
+     ]
     },
     {
      "duration_s": 0.28,
      "label": "I forget which ones.",
-     "onset_s": 1.325
+     "onset_s": 1.325,
+     "words": [
+      {
+       "duration_s": 0.05,
+       "onset_s": 1.325,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 1.375,
+       "text": "forget"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 1.435,
+       "text": "which"
+      },
+      {
+       "duration_s": 0.13,
+       "onset_s": 1.475,
+       "text": "ones."
+      }
+     ]
     },
     {
      "duration_s": 0.19,
      "label": "Oh, you're busy.",
-     "onset_s": 1.605
+     "onset_s": 1.605,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 1.605,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 1.685,
+       "text": "you're"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 1.735,
+       "text": "busy."
+      }
+     ]
     },
     {
      "duration_s": 0.09,
      "label": "That's okay.",
-     "onset_s": 1.795
+     "onset_s": 1.795,
+     "words": [
+      {
+       "duration_s": 0.05,
+       "onset_s": 1.795,
+       "text": "That's"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 1.845,
+       "text": "okay."
+      }
+     ]
     },
     {
      "duration_s": 0.14,
      "label": "I'll get it.",
-     "onset_s": 1.885
+     "onset_s": 1.885,
+     "words": [
+      {
+       "duration_s": 0.04,
+       "onset_s": 1.885,
+       "text": "I'll"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 1.925,
+       "text": "get"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 1.955,
+       "text": "it."
+      }
+     ]
     },
     {
      "duration_s": 0.39,
      "label": "Oh, anyone else want one?",
-     "onset_s": 2.025
+     "onset_s": 2.025,
+     "words": [
+      {
+       "duration_s": 0.12,
+       "onset_s": 2.025,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 2.145,
+       "text": "anyone"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 2.235,
+       "text": "else"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 2.295,
+       "text": "want"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 2.345,
+       "text": "one?"
+      }
+     ]
     },
     {
      "duration_s": 0.12,
      "label": "No, thank you.",
-     "onset_s": 2.415
+     "onset_s": 2.415,
+     "words": [
+      {
+       "duration_s": 0.06,
+       "onset_s": 2.415,
+       "text": "No,"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 2.475,
+       "text": "thank"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 2.515,
+       "text": "you."
+      }
+     ]
     },
     {
      "duration_s": 0.21,
      "label": "Not well, thanks.",
-     "onset_s": 2.535
+     "onset_s": 2.535,
+     "words": [
+      {
+       "duration_s": 0.04,
+       "onset_s": 2.535,
+       "text": "Not"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 2.575,
+       "text": "well,"
+      },
+      {
+       "duration_s": 0.12,
+       "onset_s": 2.625,
+       "text": "thanks."
+      }
+     ]
     },
     {
      "duration_s": 0.31,
      "label": "Oh, you're losing your apron.",
-     "onset_s": 2.845
+     "onset_s": 2.845,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 2.845,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 2.935,
+       "text": "you're"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 3.005,
+       "text": "losing"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 3.065,
+       "text": "your"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 3.085,
+       "text": "apron."
+      }
+     ]
     },
     {
      "duration_s": 0.19,
      "label": "Here, let me get it.",
-     "onset_s": 3.155
+     "onset_s": 3.155,
+     "words": [
+      {
+       "duration_s": 0.04,
+       "onset_s": 3.155,
+       "text": "Here,"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 3.195,
+       "text": "let"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 3.235,
+       "text": "me"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 3.265,
+       "text": "get"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 3.285,
+       "text": "it."
+      }
+     ]
     },
     {
      "duration_s": 0.45,
      "label": "Oh, there you go.",
-     "onset_s": 3.425
+     "onset_s": 3.425,
+     "words": [
+      {
+       "duration_s": 0.14,
+       "onset_s": 3.425,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 3.725,
+       "text": "there"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 3.795,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 3.825,
+       "text": "go."
+      }
+     ]
     },
     {
      "duration_s": 0.15,
      "label": "Thank you.",
-     "onset_s": 3.875
+     "onset_s": 3.875,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 3.875,
+       "text": "Thank"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 3.955,
+       "text": "you."
+      }
+     ]
     },
     {
      "duration_s": 0.24,
      "label": "What a bitch.",
-     "onset_s": 4.645
+     "onset_s": 4.645,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 4.645,
+       "text": "What"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 4.715,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.12,
+       "onset_s": 4.765,
+       "text": "bitch."
+      }
+     ]
     },
     {
      "duration_s": 0.29,
      "label": "Oh, listen, you guys.",
-     "onset_s": 5.905
+     "onset_s": 5.905,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 5.905,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 5.995,
+       "text": "listen,"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 6.065,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 6.105,
+       "text": "guys."
+      }
+     ]
     },
     {
      "duration_s": 1.025,
      "label": "I have this friend at Bloomingdale's who's cool and he wants to abuse his discount.",
-     "onset_s": 6.195
+     "onset_s": 6.195,
+     "words": [
+      {
+       "duration_s": 0.05,
+       "onset_s": 6.195,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 6.245,
+       "text": "have"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 6.275,
+       "text": "this"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 6.315,
+       "text": "friend"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 6.355,
+       "text": "at"
+      },
+      {
+       "duration_s": 0.16,
+       "onset_s": 6.395,
+       "text": "Bloomingdale's"
+      },
+      {
+       "duration_s": 0.05875,
+       "onset_s": 6.555,
+       "text": "who's"
+      },
+      {
+       "duration_s": 0.00875,
+       "onset_s": 6.61375,
+       "text": "cool"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 6.78,
+       "text": "and"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 6.8,
+       "text": "he"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 6.83,
+       "text": "wants"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 6.88,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 6.91,
+       "text": "abuse"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 7.01,
+       "text": "his"
+      },
+      {
+       "duration_s": 0.15,
+       "onset_s": 7.07,
+       "text": "discount."
+      }
+     ]
     },
     {
      "duration_s": 0.68,
      "label": "So anyone who wants to come with me and take advantage of it.",
-     "onset_s": 7.32
+     "onset_s": 7.32,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 7.32,
+       "text": "So"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 7.4,
+       "text": "anyone"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 7.49,
+       "text": "who"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 7.52,
+       "text": "wants"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 7.56,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 7.59,
+       "text": "come"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 7.63,
+       "text": "with"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 7.67,
+       "text": "me"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 7.72,
+       "text": "and"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 7.77,
+       "text": "take"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 7.81,
+       "text": "advantage"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 7.9,
+       "text": "of"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 7.93,
+       "text": "it."
+      }
+     ]
     },
     {
      "duration_s": 0.21,
      "label": "No, I can't.",
-     "onset_s": 8.02
+     "onset_s": 8.02,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 8.02,
+       "text": "No,"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 8.1,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 8.15,
+       "text": "can't."
+      }
+     ]
     },
     {
      "duration_s": 0.49,
      "label": "I have to take my grandmother to the vet.",
-     "onset_s": 8.23
+     "onset_s": 8.23,
+     "words": [
+      {
+       "duration_s": 0.06,
+       "onset_s": 8.23,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 8.29,
+       "text": "have"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 8.33,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 8.36,
+       "text": "take"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 8.39,
+       "text": "my"
+      },
+      {
+       "duration_s": 0.12,
+       "onset_s": 8.43,
+       "text": "grandmother"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 8.55,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 8.58,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 8.62,
+       "text": "vet."
+      }
+     ]
     },
     {
      "duration_s": 0.55,
      "label": "Okay, I'll go with you.",
-     "onset_s": 9.52
+     "onset_s": 9.52,
+     "words": [
+      {
+       "duration_s": 0.14,
+       "onset_s": 9.52,
+       "text": "Okay,"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 9.86,
+       "text": "I'll"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.94,
+       "text": "go"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 9.97,
+       "text": "with"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 10.01,
+       "text": "you."
+      }
+     ]
     },
     {
      "duration_s": 0.09,
      "label": "Great.",
-     "onset_s": 10.07
+     "onset_s": 10.07,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 10.07,
+       "text": "Great."
+      }
+     ]
     },
     {
      "duration_s": 0.16,
      "label": "Okay.",
-     "onset_s": 10.42
+     "onset_s": 10.42,
+     "words": [
+      {
+       "duration_s": 0.16,
+       "onset_s": 10.42,
+       "text": "Okay."
+      }
+     ]
     },
     {
      "duration_s": 0.18,
      "label": "Hi, honey.",
-     "onset_s": 11.02
+     "onset_s": 11.02,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 11.02,
+       "text": "Hi,"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 11.11,
+       "text": "honey."
+      }
+     ]
     },
     {
      "duration_s": 0.28,
      "label": "Hey, sweetums.",
-     "onset_s": 11.2
+     "onset_s": 11.2,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 11.2,
+       "text": "Hey,"
+      },
+      {
+       "duration_s": 0.21,
+       "onset_s": 11.27,
+       "text": "sweetums."
+      }
+     ]
     },
     {
      "duration_s": 0.3,
      "label": "And hello to the rest.",
-     "onset_s": 11.74
+     "onset_s": 11.74,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 11.74,
+       "text": "And"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 11.81,
+       "text": "hello"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 11.88,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 11.93,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 11.97,
+       "text": "rest."
+      }
+     ]
     },
     {
      "duration_s": 0.96,
      "label": "Hey, Monica.",
-     "onset_s": 12.12
+     "onset_s": 12.12,
+     "words": [
+      {
+       "duration_s": 0.12,
+       "onset_s": 12.12,
+       "text": "Hey,"
+      },
+      {
+       "duration_s": 0.14,
+       "onset_s": 12.94,
+       "text": "Monica."
+      }
+     ]
     },
     {
      "duration_s": 0.14,
      "label": "What are you doing?",
-     "onset_s": 13.08
+     "onset_s": 13.08,
+     "words": [
+      {
+       "duration_s": 0.02,
+       "onset_s": 13.08,
+       "text": "What"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 13.1,
+       "text": "are"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 13.12,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 13.15,
+       "text": "doing?"
+      }
+     ]
     },
     {
      "duration_s": 0.34,
      "label": "You can't go shopping with her.",
-     "onset_s": 13.37
+     "onset_s": 13.37,
+     "words": [
+      {
+       "duration_s": 0.03,
+       "onset_s": 13.37,
+       "text": "You"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 13.4,
+       "text": "can't"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 13.46,
+       "text": "go"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 13.51,
+       "text": "shopping"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 13.61,
+       "text": "with"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 13.65,
+       "text": "her."
+      }
+     ]
     },
     {
      "duration_s": 0.24,
      "label": "What about Rachel?",
-     "onset_s": 13.71
+     "onset_s": 13.71,
+     "words": [
+      {
+       "duration_s": 0.05,
+       "onset_s": 13.71,
+       "text": "What"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 13.76,
+       "text": "about"
+      },
+      {
+       "duration_s": 0.14,
+       "onset_s": 13.81,
+       "text": "Rachel?"
+      }
+     ]
     },
     {
      "duration_s": 0.37,
      "label": "This is gonna be a problem, isn't it?",
-     "onset_s": 14.09
+     "onset_s": 14.09,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 14.09,
+       "text": "This"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 14.16,
+       "text": "is"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 14.19,
+       "text": "gonna"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 14.23,
+       "text": "be"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 14.26,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 14.29,
+       "text": "problem,"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 14.33,
+       "text": "isn't"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 14.41,
+       "text": "it?"
+      }
+     ]
     },
     {
      "duration_s": 0.18,
      "label": "Oh, come on.",
-     "onset_s": 14.46
+     "onset_s": 14.46,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 14.46,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 14.54,
+       "text": "come"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 14.59,
+       "text": "on."
+      }
+     ]
     },
     {
      "duration_s": 0.36,
      "label": "You're going to Bloomingdale's with Julie.",
-     "onset_s": 14.64
+     "onset_s": 14.64,
+     "words": [
+      {
+       "duration_s": 0.05,
+       "onset_s": 14.64,
+       "text": "You're"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 14.69,
+       "text": "going"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 14.72,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.19,
+       "onset_s": 14.76,
+       "text": "Bloomingdale's"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 14.95,
+       "text": "with"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 14.98,
+       "text": "Julie."
+      }
+     ]
     }
    ],
    "id": "speech",

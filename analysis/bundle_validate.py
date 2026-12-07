@@ -218,6 +218,28 @@ def _check_events_file(path, problems):
             problems.append(f"{path} track {track['id']}: kind must be 'interval' or 'point'")
         onsets = [event["onset_s"] for event in track["events"]]
         _check_events(onsets, 0.0, events["duration_s"], f"{path} track {track['id']}", problems)
+        for k, event in enumerate(track["events"]):
+            if "words" in event:
+                _check_words(event["words"], events["duration_s"],
+                             f"{path} track {track['id']} event {k}", problems)
+
+
+def _check_words(words, duration_s, where, problems):
+    """Optional `words` of an event (since 0.6.0): finite, sorted, inside [0, duration_s]."""
+    if not isinstance(words, list):
+        problems.append(f"{where}: words must be a list")
+        return
+    for word in words:
+        if not _need(word, ["onset_s", "duration_s", "text"], f"{where} word", problems):
+            return
+        if not (is_finite_number(word["onset_s"]) and is_finite_number(word["duration_s"])
+                and word["duration_s"] >= 0):
+            problems.append(f"{where}: word times must be finite, duration >= 0")
+            return
+        if word["onset_s"] + word["duration_s"] > duration_s + 1e-9:
+            problems.append(f"{where}: word {word['text']!r} ends after the lane")
+            return
+    _check_events([w["onset_s"] for w in words], 0.0, duration_s, f"{where} words", problems)
 
 
 def _check_index_header(index, problems):

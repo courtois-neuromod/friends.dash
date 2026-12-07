@@ -195,6 +195,13 @@ inputs), `brain`, and optionally `physio` and `gaze` descriptors as above.
 `{duration_s, tracks: [{id, label, kind: "interval" | "point", events: [{onset_s, duration_s,
 label}]}]}`. Generic on purpose: the annotation source must not change the format.
 
+An interval event may hold `words` (optional, since `0.6.0`): `[{onset_s, duration_s, text}]`,
+the timing of each word said, in the same seconds as the event, sorted by onset and inside
+`[0, duration_s]` of the file. The `speech` track carries them (Speech2Text word timings); the
+player fills its subtitle word by word with them, or shares the sentence time out by word length
+when they are absent. A word said outside a demo clip is kept, clamped to the clip's start
+(duration 0, already said) or end (never said), so the sentence text stays whole.
+
 ### `video.mp4`
 
 H.264, yuv420p, `+faststart`, constant frame rate, audio optional (`has_audio`).

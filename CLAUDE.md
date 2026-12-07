@@ -10,7 +10,7 @@ sessions: video, parcellated BOLD, physiology, gaze and annotations on one clock
 pipeline). All inputs are registered-access CNeuroMod data.
 
 **Status (Parts 0 to 5 done, Part 6 in progress: friends.dash side done):** the bundle
-format (`0.5.0`), its validator and a small synthetic fixture exist; `fetch` retrieves everything
+format (`0.6.0`), its validator and a small synthetic fixture exist; `fetch` retrieves everything
 for a selection (cneuromod.all link, run list, parcel timeseries, physio, video, annotations,
 nilearn template and parcel names); `run` builds the bundle for a selection under
 `output_data/bundle/` plus the `output_data/alignment.tsv` report; the static player in `player/`
@@ -33,12 +33,16 @@ the parcel lane: each sentence is stretched over its speaking time so the text b
 the cursor (`tickerLayout` / `tickerAt` in `timeline.js`); that row's x axis is text, not time,
 and a click on it seeks to when the clicked text is said. The demo's `default_speed` is 0.25, which is 1x real time at `time_scale` 4.
 The video lane draws three annotation tracks over the picture, as DOM overlays sized to the
-displayed frame: the active sentence as a subtitle, the active scene as a chip (top left), and a
+displayed frame: the active sentence as a karaoke subtitle, the active scene as a chip (top left), and a
 `CUT` badge plus frame outline that fades over 0.5 real seconds after each shot cut (`flashAt`,
 a function of t only, so a paused frame shows the same state). `video_events` (default
 `{"subtitle": "speech", "label": "scenes", "flash": "shots"}`) maps each role to a track id;
 tracks are filtered by `tracks` first, and an overlay takes its row's colour in the parcel lane
-(`trackColor` in `timeline.js`). An `annotations` checkbox in the lane header turns them off.
+(`trackColor` in `timeline.js`). The subtitle is one `<span class="word">` per word, filled
+left to right in that colour as the word is said (`--fill` on a `background-clip: text`
+gradient, set only on words whose fill changed): `wordTimes` reads the event's `words` (format
+`0.6.0`) or, without them, shares the sentence time out by word length; `spokenAt` is a
+function of t only, like `flashAt`. An `annotations` checkbox in the lane header turns them off.
 The brain lane has two views, switched by a `surface | volume` control and the `view` hash key:
 the fsaverage5 montage (`surf_*.png`, brainsprite's single-panel `view: "sagittal"` on a one-slice
 sprite) and the three-panel volume. `config.brain.default_view` is `"surface"`; an atlas without
@@ -223,6 +227,14 @@ from the `RepetitionTime` of its BOLD sidecar.
 - **Video annotations (2026-12-06):** speech, scene and shot-cut overlays on the video
   (`video_events`), coloured as their rows in the events lane; `flashAt` / `trackColor` in
   `timeline.js`.
+- **Karaoke subtitles (2026-12-06):** bundle format `0.6.0`: optional `words`
+  (`{onset_s, duration_s, text}`) on interval events, filled from the Speech2Text word timings
+  (all 491,622 words of the 362 transcripts have `start` / `end`, sorted, inside their
+  sentence). `clip_events` and the demo clip clamp words instead of dropping them, so the
+  sentence text stays whole. The fixture gains a `speech` track (one sentence without `words`,
+  for the fallback). Player: `wordTimes` / `spokenAt` in `timeline.js`, per-word fill in the
+  video lane. Checks: `pytest`, `ruff`, `invoke verify`, headless Chrome on `serve --fixture`
+  (fill at known times, fallback sentence, two-line wrap, annotations toggle, playback).
 - **Not done yet, on purpose:** cneuromod.dash integration (Part 6). Open: alignment of the
   other four subjects, the video budget for all 292 segments (about 22 GB at 77 MB each).
 

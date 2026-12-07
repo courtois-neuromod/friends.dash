@@ -125,142 +125,913 @@
     {
      "duration_s": 0.44,
      "label": "Oh, Rachel, sweetie, look.",
-     "onset_s": 0.975
+     "onset_s": 0.975,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 0.975,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.11,
+       "onset_s": 1.065,
+       "text": "Rachel,"
+      },
+      {
+       "duration_s": 0.13,
+       "onset_s": 1.215,
+       "text": "sweetie,"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 1.345,
+       "text": "look."
+      }
+     ]
     },
     {
      "duration_s": 0.62,
      "label": "Here's a really cute picture of you and Joey at the reception.",
-     "onset_s": 1.515
+     "onset_s": 1.515,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 1.515,
+       "text": "Here's"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 1.605,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 1.645,
+       "text": "really"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 1.685,
+       "text": "cute"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 1.745,
+       "text": "picture"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 1.795,
+       "text": "of"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 1.815,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 1.845,
+       "text": "and"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 1.875,
+       "text": "Joey"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 1.945,
+       "text": "at"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 1.975,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.13,
+       "onset_s": 2.005,
+       "text": "reception."
+      }
+     ]
     },
     {
      "duration_s": 0.36,
      "label": "Oh, he's married.",
-     "onset_s": 2.135
+     "onset_s": 2.135,
+     "words": [
+      {
+       "duration_s": 0.12,
+       "onset_s": 2.135,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 2.255,
+       "text": "he's"
+      },
+      {
+       "duration_s": 0.14,
+       "onset_s": 2.355,
+       "text": "married."
+      }
+     ]
     },
     {
      "duration_s": 0.23,
      "label": "Ross is married.",
-     "onset_s": 2.615
+     "onset_s": 2.615,
+     "words": [
+      {
+       "duration_s": 0.1,
+       "onset_s": 2.615,
+       "text": "Ross"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 2.715,
+       "text": "is"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 2.765,
+       "text": "married."
+      }
+     ]
     },
     {
      "duration_s": 0.08,
      "label": "I can't.",
-     "onset_s": 2.845
+     "onset_s": 2.845,
+     "words": [
+      {
+       "duration_s": 0.03,
+       "onset_s": 2.845,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 2.875,
+       "text": "can't."
+      }
+     ]
     },
     {
      "duration_s": 0.25,
      "label": "I still can't believe it.",
-     "onset_s": 2.925
+     "onset_s": 2.925,
+     "words": [
+      {
+       "duration_s": 0.04,
+       "onset_s": 2.925,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 2.965,
+       "text": "still"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 3.005,
+       "text": "can't"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 3.065,
+       "text": "believe"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 3.105,
+       "text": "it."
+      }
+     ]
     },
     {
      "duration_s": 1.39,
      "label": "Oh, honey, sweetie, by the edges I mean, you know, I'm just gonna have to accept that.",
-     "onset_s": 3.2925
+     "onset_s": 3.2925,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 3.2925,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.12,
+       "onset_s": 3.5125,
+       "text": "honey,"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 3.6325,
+       "text": "sweetie,"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 3.7325,
+       "text": "by"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 3.7825,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 3.8125,
+       "text": "edges"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 4.2325,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 4.2925,
+       "text": "mean,"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 4.3225,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 4.3625,
+       "text": "know,"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 4.3925,
+       "text": "I'm"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 4.4325,
+       "text": "just"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 4.4625,
+       "text": "gonna"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 4.5325,
+       "text": "have"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 4.5525,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 4.5825,
+       "text": "accept"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 4.6325,
+       "text": "that."
+      }
+     ]
     },
     {
      "duration_s": 0.06,
      "label": "Oh.",
-     "onset_s": 4.6825
+     "onset_s": 4.6825,
+     "words": [
+      {
+       "duration_s": 0.06,
+       "onset_s": 4.6825,
+       "text": "Oh."
+      }
+     ]
     },
     {
      "duration_s": 0.71,
      "label": "I mean, it's my fault, sweetie.",
-     "onset_s": 4.7425
+     "onset_s": 4.7425,
+     "words": [
+      {
+       "duration_s": 0.03,
+       "onset_s": 4.7425,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 4.7725,
+       "text": "mean,"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 4.8025,
+       "text": "it's"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 4.8525,
+       "text": "my"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 4.8925,
+       "text": "fault,"
+      },
+      {
+       "duration_s": 0.16,
+       "onset_s": 5.2925,
+       "text": "sweetie."
+      }
+     ]
     },
     {
      "duration_s": 0.12,
      "label": "Edges.",
-     "onset_s": 5.4725
+     "onset_s": 5.4725,
+     "words": [
+      {
+       "duration_s": 0.12,
+       "onset_s": 5.4725,
+       "text": "Edges."
+      }
+     ]
     },
     {
      "duration_s": 0.11,
      "label": "Fingers.",
-     "onset_s": 5.6925
+     "onset_s": 5.6925,
+     "words": [
+      {
+       "duration_s": 0.11,
+       "onset_s": 5.6925,
+       "text": "Fingers."
+      }
+     ]
     },
     {
      "duration_s": 0.13,
      "label": "Smudgy.",
-     "onset_s": 5.8025
+     "onset_s": 5.8025,
+     "words": [
+      {
+       "duration_s": 0.13,
+       "onset_s": 5.8025,
+       "text": "Smudgy."
+      }
+     ]
     },
     {
      "duration_s": 0.2,
      "label": "Oh my God.",
-     "onset_s": 5.9525
+     "onset_s": 5.9525,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 5.9525,
+       "text": "Oh"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 6.0325,
+       "text": "my"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 6.0625,
+       "text": "God."
+      }
+     ]
     },
     {
      "duration_s": 0.2,
      "label": "It's okay.",
-     "onset_s": 7.5125
+     "onset_s": 7.5125,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 7.5125,
+       "text": "It's"
+      },
+      {
+       "duration_s": 0.11,
+       "onset_s": 7.6025,
+       "text": "okay."
+      }
+     ]
     },
     {
      "duration_s": 0.17,
      "label": "That's okay.",
-     "onset_s": 7.7525
+     "onset_s": 7.7525,
+     "words": [
+      {
+       "duration_s": 0.1,
+       "onset_s": 7.7525,
+       "text": "That's"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 7.8525,
+       "text": "okay."
+      }
+     ]
     },
     {
      "duration_s": 0.48,
      "label": "I know that you're very upset right now.",
-     "onset_s": 7.9225
+     "onset_s": 7.9225,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 7.9225,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 8.0925,
+       "text": "know"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 8.1625,
+       "text": "that"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 8.1925,
+       "text": "you're"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 8.2325,
+       "text": "very"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 8.2625,
+       "text": "upset"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 8.3425,
+       "text": "right"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 8.3725,
+       "text": "now."
+      }
+     ]
     },
     {
      "duration_s": 0.11,
      "label": "Okay?",
-     "onset_s": 8.4025
+     "onset_s": 8.4025,
+     "words": [
+      {
+       "duration_s": 0.11,
+       "onset_s": 8.4025,
+       "text": "Okay?"
+      }
+     ]
     },
     {
      "duration_s": 0.32,
      "label": "I know that wasn't about me.",
-     "onset_s": 8.5125
+     "onset_s": 8.5125,
+     "words": [
+      {
+       "duration_s": 0.06,
+       "onset_s": 8.5125,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 8.5725,
+       "text": "know"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 8.6025,
+       "text": "that"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 8.6325,
+       "text": "wasn't"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 8.6925,
+       "text": "about"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 8.7425,
+       "text": "me."
+      }
+     ]
     },
     {
      "duration_s": 0.36,
      "label": "I bet it was about her a little.",
-     "onset_s": 8.9125
+     "onset_s": 8.9125,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 8.9125,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 8.9825,
+       "text": "bet"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.0225,
+       "text": "it"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.0525,
+       "text": "was"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 9.0825,
+       "text": "about"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 9.1225,
+       "text": "her"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 9.1725,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 9.2125,
+       "text": "little."
+      }
+     ]
     },
     {
      "duration_s": 0.44,
      "label": "You would stop thinking about Ross for one minute.",
-     "onset_s": 9.5325
+     "onset_s": 9.5325,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 9.5325,
+       "text": "You"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 9.6125,
+       "text": "would"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 9.6625,
+       "text": "stop"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 9.7025,
+       "text": "thinking"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 9.7525,
+       "text": "about"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 9.7725,
+       "text": "Ross"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 9.8325,
+       "text": "for"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.8725,
+       "text": "one"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 9.9025,
+       "text": "minute."
+      }
+     ]
     },
     {
      "duration_s": 0.515,
      "label": "You would notice that they were great guys everywhere.",
-     "onset_s": 9.9725
+     "onset_s": 9.9725,
+     "words": [
+      {
+       "duration_s": 0.04,
+       "onset_s": 9.9725,
+       "text": "You"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 10.0125,
+       "text": "would"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 10.0325,
+       "text": "notice"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 10.0825,
+       "text": "that"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 10.1125,
+       "text": "they"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 10.1325,
+       "text": "were"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 10.2475,
+       "text": "great"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 10.2775,
+       "text": "guys"
+      },
+      {
+       "duration_s": 0.14,
+       "onset_s": 10.3475,
+       "text": "everywhere."
+      }
+     ]
     },
     {
      "duration_s": 0.66,
      "label": "I mean look, Gunther.",
-     "onset_s": 10.5275
+     "onset_s": 10.5275,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 10.5275,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.5975,
+       "text": "mean"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 10.6375,
+       "text": "look,"
+      },
+      {
+       "duration_s": 0.16,
+       "onset_s": 11.0275,
+       "text": "Gunther."
+      }
+     ]
     },
     {
      "duration_s": 0.86,
      "label": "I mean he's nice.",
-     "onset_s": 11.2275
+     "onset_s": 11.2275,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 11.2275,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 11.2975,
+       "text": "mean"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 11.9075,
+       "text": "he's"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 12.0075,
+       "text": "nice."
+      }
+     ]
     },
     {
      "duration_s": 0.22,
      "label": "He's cute.",
-     "onset_s": 12.0875
+     "onset_s": 12.0875,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 12.0875,
+       "text": "He's"
+      },
+      {
+       "duration_s": 0.15,
+       "onset_s": 12.1575,
+       "text": "cute."
+      }
+     ]
     },
     {
      "duration_s": 0.61,
      "label": "Yeah, I guess Gunther is.",
-     "onset_s": 12.5075
+     "onset_s": 12.5075,
+     "words": [
+      {
+       "duration_s": 0.12,
+       "onset_s": 12.5075,
+       "text": "Yeah,"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 12.7875,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 12.8575,
+       "text": "guess"
+      },
+      {
+       "duration_s": 0.11,
+       "onset_s": 12.9375,
+       "text": "Gunther"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 13.0475,
+       "text": "is."
+      }
+     ]
     },
     {
      "duration_s": 0.25,
      "label": "What about that guy over there?",
-     "onset_s": 13.1175
+     "onset_s": 13.1175,
+     "words": [
+      {
+       "duration_s": 0.05,
+       "onset_s": 13.1175,
+       "text": "What"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 13.1675,
+       "text": "about"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 13.1975,
+       "text": "that"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 13.2275,
+       "text": "guy"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 13.2675,
+       "text": "over"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 13.2975,
+       "text": "there?"
+      }
+     ]
     },
     {
      "duration_s": 0.7,
      "label": "Remember that is the guy that you flirted with at the counter that time.",
-     "onset_s": 13.8675
+     "onset_s": 13.8675,
+     "words": [
+      {
+       "duration_s": 0.11,
+       "onset_s": 13.8675,
+       "text": "Remember"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 13.9775,
+       "text": "that"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 14.0375,
+       "text": "is"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 14.0775,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 14.1075,
+       "text": "guy"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 14.1475,
+       "text": "that"
+      },
+      {
+       "duration_s": 0.03975,
+       "onset_s": 14.1675,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.08025,
+       "onset_s": 14.20725,
+       "text": "flirted"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 14.2875,
+       "text": "with"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 14.3175,
+       "text": "at"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 14.3475,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 14.3775,
+       "text": "counter"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 14.4575,
+       "text": "that"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 14.4975,
+       "text": "time."
+      }
+     ]
     },
     {
      "duration_s": 0.0725,
      "label": "Oh, I don't know.",
-     "onset_s": 14.9275
+     "onset_s": 14.9275,
+     "words": [
+      {
+       "duration_s": 0.0725,
+       "onset_s": 14.9275,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.0,
+       "onset_s": 15.0,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.0,
+       "onset_s": 15.0,
+       "text": "don't"
+      },
+      {
+       "duration_s": 0.0,
+       "onset_s": 15.0,
+       "text": "know."
+      }
+     ]
     }
    ],
    "id": "speech",

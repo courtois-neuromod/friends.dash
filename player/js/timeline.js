@@ -115,6 +115,35 @@ export function flashAt(items, t, hold) {
   return age < hold ? 1 - age / hold : 0;
 }
 
+// Words of a speech event, [{onset_s, duration_s, text}]: its `words` when the bundle has them
+// (format 0.6.0), else the label split on whitespace with the event's interval shared out in
+// proportion to each word's length (no gaps), so a bundle without word timings still fills.
+export function wordTimes(event) {
+  if (Array.isArray(event.words) && event.words.length) return event.words;
+  const texts = (event.label || "").split(/\s+/).filter(Boolean);
+  const total = texts.reduce((n, w) => n + w.length, 0);
+  let onset = event.onset_s;
+  return texts.map((text) => {
+    const duration_s = total ? (event.duration_s * text.length) / total : 0;
+    const word = { onset_s: onset, duration_s, text };
+    onset += duration_s;
+    return word;
+  });
+}
+
+// How much of `words` is said at t: {index, frac}. Words before `index` are said, word `index`
+// is `frac` (0..1) said, the rest not yet (index = words.length once all are said). A word with
+// no duration is said from its onset. A function of t only, like flashAt.
+export function spokenAt(words, t) {
+  for (let k = 0; k < words.length; k++) {
+    const { onset_s, duration_s } = words[k];
+    if (t >= onset_s + duration_s) continue;
+    const frac = t > onset_s && duration_s > 0 ? (t - onset_s) / duration_s : 0;
+    return { index: k, frac };
+  }
+  return { index: words.length, frac: 0 };
+}
+
 // Colour of event track k (its rank among the tracks shown), shared by the parcel lane's rows
 // and the video lane's overlays so that both read as the same data.
 export const TRACK_COLORS = ["#6aa9ff", "#f0b45a", "#7fd18b", "#d98cd9", "#e5736a", "#5ee6ff"];

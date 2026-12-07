@@ -100,177 +100,1082 @@
     {
      "duration_s": 0.26,
      "label": "He's seeing someone.",
-     "onset_s": 1.8
+     "onset_s": 1.8,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 1.8,
+       "text": "He's"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 1.87,
+       "text": "seeing"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 1.97,
+       "text": "someone."
+      }
+     ]
     },
     {
      "duration_s": 0.42,
      "label": "I can't believe he's seeing someone.",
-     "onset_s": 2.22
+     "onset_s": 2.22,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 2.22,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 2.29,
+       "text": "can't"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 2.34,
+       "text": "believe"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 2.39,
+       "text": "he's"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 2.49,
+       "text": "seeing"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 2.56,
+       "text": "someone."
+      }
+     ]
     },
     {
      "duration_s": 0.34,
      "label": "Monica, you don't know that.",
-     "onset_s": 2.64
+     "onset_s": 2.64,
+     "words": [
+      {
+       "duration_s": 0.15,
+       "onset_s": 2.64,
+       "text": "Monica,"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 2.79,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 2.82,
+       "text": "don't"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 2.87,
+       "text": "know"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 2.91,
+       "text": "that."
+      }
+     ]
     },
     {
      "duration_s": 0.32,
      "label": "Well, whose voice was that?",
-     "onset_s": 3.02
+     "onset_s": 3.02,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 3.02,
+       "text": "Well,"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 3.09,
+       "text": "whose"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 3.17,
+       "text": "voice"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 3.23,
+       "text": "was"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 3.27,
+       "text": "that?"
+      }
+     ]
     },
     {
      "duration_s": 0.31975,
      "label": "Maybe it was his sister's.",
-     "onset_s": 3.36
+     "onset_s": 3.36,
+     "words": [
+      {
+       "duration_s": 0.1,
+       "onset_s": 3.36,
+       "text": "Maybe"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 3.46,
+       "text": "it"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 3.48,
+       "text": "was"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 3.51,
+       "text": "his"
+      },
+      {
+       "duration_s": 0.12975,
+       "onset_s": 3.55,
+       "text": "sister's."
+      }
+     ]
     },
     {
      "duration_s": 0.36025,
      "label": "You know, maybe it was his daughter's.",
-     "onset_s": 3.67975
+     "onset_s": 3.67975,
+     "words": [
+      {
+       "duration_s": 0.05025,
+       "onset_s": 3.67975,
+       "text": "You"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 3.73,
+       "text": "know,"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 3.77,
+       "text": "maybe"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 3.82,
+       "text": "it"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 3.84,
+       "text": "was"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 3.87,
+       "text": "his"
+      },
+      {
+       "duration_s": 0.13,
+       "onset_s": 3.91,
+       "text": "daughter's."
+      }
+     ]
     },
     {
      "duration_s": 0.2,
      "label": "Michelle.",
-     "onset_s": 4.46
+     "onset_s": 4.46,
+     "words": [
+      {
+       "duration_s": 0.2,
+       "onset_s": 4.46,
+       "text": "Michelle."
+      }
+     ]
     },
     {
      "duration_s": 0.28,
      "label": "Of course it was.",
-     "onset_s": 4.8
+     "onset_s": 4.8,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 4.8,
+       "text": "Of"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 4.89,
+       "text": "course"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 4.98,
+       "text": "it"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 5.04,
+       "text": "was."
+      }
+     ]
     },
     {
      "duration_s": 0.15,
      "label": "Michelle?",
-     "onset_s": 5.08
+     "onset_s": 5.08,
+     "words": [
+      {
+       "duration_s": 0.15,
+       "onset_s": 5.08,
+       "text": "Michelle?"
+      }
+     ]
     },
     {
      "duration_s": 0.33,
      "label": "Did it sound like Michelle?",
-     "onset_s": 5.23
+     "onset_s": 5.23,
+     "words": [
+      {
+       "duration_s": 0.05,
+       "onset_s": 5.23,
+       "text": "Did"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 5.28,
+       "text": "it"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 5.31,
+       "text": "sound"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 5.37,
+       "text": "like"
+      },
+      {
+       "duration_s": 0.15,
+       "onset_s": 5.41,
+       "text": "Michelle?"
+      }
+     ]
     },
     {
      "duration_s": 0.48,
      "label": "I cannot remember her.",
-     "onset_s": 5.78
+     "onset_s": 5.78,
+     "words": [
+      {
+       "duration_s": 0.1,
+       "onset_s": 5.78,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.13,
+       "onset_s": 5.96,
+       "text": "cannot"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 6.09,
+       "text": "remember"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 6.18,
+       "text": "her."
+      }
+     ]
     },
     {
      "duration_s": 0.21,
      "label": "Great, Great.",
-     "onset_s": 6.785
+     "onset_s": 6.785,
+     "words": [
+      {
+       "duration_s": 0.06,
+       "onset_s": 6.785,
+       "text": "Great,"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 6.905,
+       "text": "Great."
+      }
+     ]
     },
     {
      "duration_s": 0.24,
      "label": "It's starting to rain.",
-     "onset_s": 6.995
+     "onset_s": 6.995,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 6.995,
+       "text": "It's"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 7.075,
+       "text": "starting"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 7.135,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 7.175,
+       "text": "rain."
+      }
+     ]
     },
     {
      "duration_s": 0.37,
      "label": "That'll make it easier to get a cab.",
-     "onset_s": 7.235
+     "onset_s": 7.235,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 7.235,
+       "text": "That'll"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 7.315,
+       "text": "make"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 7.345,
+       "text": "it"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 7.375,
+       "text": "easier"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 7.435,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 7.465,
+       "text": "get"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 7.495,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 7.525,
+       "text": "cab."
+      }
+     ]
     },
     {
      "duration_s": 0.26,
      "label": "It was Michelle.",
-     "onset_s": 8.045
+     "onset_s": 8.045,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 8.045,
+       "text": "It"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 8.115,
+       "text": "was"
+      },
+      {
+       "duration_s": 0.14,
+       "onset_s": 8.165,
+       "text": "Michelle."
+      }
+     ]
     },
     {
      "duration_s": 0.52,
      "label": "Yeah, it was definitely Michelle.",
-     "onset_s": 8.305
+     "onset_s": 8.305,
+     "words": [
+      {
+       "duration_s": 0.12,
+       "onset_s": 8.305,
+       "text": "Yeah,"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 8.465,
+       "text": "it"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 8.525,
+       "text": "was"
+      },
+      {
+       "duration_s": 0.11,
+       "onset_s": 8.555,
+       "text": "definitely"
+      },
+      {
+       "duration_s": 0.16,
+       "onset_s": 8.665,
+       "text": "Michelle."
+      }
+     ]
     },
     {
      "duration_s": 0.5,
      "label": "Okay, Pheebs, you go with Monica.",
-     "onset_s": 8.865
+     "onset_s": 8.865,
+     "words": [
+      {
+       "duration_s": 0.14,
+       "onset_s": 8.865,
+       "text": "Okay,"
+      },
+      {
+       "duration_s": 0.12,
+       "onset_s": 9.045,
+       "text": "Pheebs,"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 9.165,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.215,
+       "text": "go"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.245,
+       "text": "with"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 9.275,
+       "text": "Monica."
+      }
+     ]
     },
     {
      "duration_s": 0.19,
      "label": "Try on her green dress.",
-     "onset_s": 9.365
+     "onset_s": 9.365,
+     "words": [
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.365,
+       "text": "Try"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 9.395,
+       "text": "on"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.435,
+       "text": "her"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 9.465,
+       "text": "green"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 9.505,
+       "text": "dress."
+      }
+     ]
     },
     {
      "duration_s": 0.42,
      "label": "If that doesn't work, you can wear my gray silk one.",
-     "onset_s": 9.555
+     "onset_s": 9.555,
+     "words": [
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.555,
+       "text": "If"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.585,
+       "text": "that"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 9.615,
+       "text": "doesn't"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.665,
+       "text": "work,"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.695,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 9.725,
+       "text": "can"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 9.745,
+       "text": "wear"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.795,
+       "text": "my"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 9.825,
+       "text": "gray"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 9.875,
+       "text": "silk"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 9.935,
+       "text": "one."
+      }
+     ]
     },
     {
      "duration_s": 0.1,
      "label": "Oh, God.",
-     "onset_s": 9.975
+     "onset_s": 9.975,
+     "words": [
+      {
+       "duration_s": 0.05,
+       "onset_s": 9.975,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 10.025,
+       "text": "God."
+      }
+     ]
     },
     {
      "duration_s": 0.19,
      "label": "Unless I wear it.",
-     "onset_s": 10.075
+     "onset_s": 10.075,
+     "words": [
+      {
+       "duration_s": 0.06,
+       "onset_s": 10.075,
+       "text": "Unless"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 10.135,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.165,
+       "text": "wear"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 10.205,
+       "text": "it."
+      }
+     ]
     },
     {
      "duration_s": 0.09025,
      "label": "You don't.",
-     "onset_s": 10.32475
+     "onset_s": 10.32475,
+     "words": [
+      {
+       "duration_s": 0.06025,
+       "onset_s": 10.32475,
+       "text": "You"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 10.385,
+       "text": "don't."
+      }
+     ]
     },
     {
      "duration_s": 0.27,
      "label": "You don't know what you're wearing.",
-     "onset_s": 10.415
+     "onset_s": 10.415,
+     "words": [
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.415,
+       "text": "You"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 10.455,
+       "text": "don't"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 10.505,
+       "text": "know"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 10.525,
+       "text": "what"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 10.545,
+       "text": "you're"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 10.595,
+       "text": "wearing."
+      }
+     ]
     },
     {
      "duration_s": 0.7,
      "label": "Well, honey, I'm just trying to look nice for your big night.",
-     "onset_s": 10.685
+     "onset_s": 10.685,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 10.685,
+       "text": "Well,"
+      },
+      {
+       "duration_s": 0.14,
+       "onset_s": 10.765,
+       "text": "honey,"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 10.905,
+       "text": "I'm"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 10.995,
+       "text": "just"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 11.025,
+       "text": "trying"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 11.055,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 11.085,
+       "text": "look"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 11.115,
+       "text": "nice"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 11.175,
+       "text": "for"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 11.215,
+       "text": "your"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 11.255,
+       "text": "big"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 11.305,
+       "text": "night."
+      }
+     ]
     },
     {
      "duration_s": 0.14,
      "label": "Yeah, which.",
-     "onset_s": 11.405
+     "onset_s": 11.405,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 11.405,
+       "text": "Yeah,"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 11.495,
+       "text": "which."
+      }
+     ]
     },
     {
      "duration_s": 0.61,
      "label": "Which we have to leave for in exactly 12 minutes.",
-     "onset_s": 11.545
+     "onset_s": 11.545,
+     "words": [
+      {
+       "duration_s": 0.06,
+       "onset_s": 11.545,
+       "text": "Which"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 11.605,
+       "text": "we"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 11.655,
+       "text": "have"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 11.685,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 11.715,
+       "text": "leave"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 11.765,
+       "text": "for"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 11.795,
+       "text": "in"
+      },
+      {
+       "duration_s": 0.13,
+       "onset_s": 11.845,
+       "text": "exactly"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 11.975,
+       "text": "12"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 12.055,
+       "text": "minutes."
+      }
+     ]
     },
     {
      "duration_s": 0.51,
      "label": "All right, come on, I'll just pick something out for you.",
-     "onset_s": 12.155
+     "onset_s": 12.155,
+     "words": [
+      {
+       "duration_s": 0.05,
+       "onset_s": 12.155,
+       "text": "All"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 12.205,
+       "text": "right,"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 12.235,
+       "text": "come"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 12.265,
+       "text": "on,"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 12.305,
+       "text": "I'll"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 12.365,
+       "text": "just"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 12.395,
+       "text": "pick"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 12.445,
+       "text": "something"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 12.505,
+       "text": "out"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 12.565,
+       "text": "for"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 12.605,
+       "text": "you."
+      }
+     ]
     },
     {
      "duration_s": 0.04,
      "label": "Look.",
-     "onset_s": 12.8225
+     "onset_s": 12.8225,
+     "words": [
+      {
+       "duration_s": 0.04,
+       "onset_s": 12.8225,
+       "text": "Look."
+      }
+     ]
     },
     {
      "duration_s": 0.06,
      "label": "There.",
-     "onset_s": 12.8625
+     "onset_s": 12.8625,
+     "words": [
+      {
+       "duration_s": 0.06,
+       "onset_s": 12.8625,
+       "text": "There."
+      }
+     ]
     },
     {
      "duration_s": 0.07,
      "label": "There.",
-     "onset_s": 12.9225
+     "onset_s": 12.9225,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 12.9225,
+       "text": "There."
+      }
+     ]
     },
     {
      "duration_s": 0.19,
      "label": "That looks good.",
-     "onset_s": 12.9925
+     "onset_s": 12.9925,
+     "words": [
+      {
+       "duration_s": 0.06,
+       "onset_s": 12.9925,
+       "text": "That"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 13.0525,
+       "text": "looks"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 13.1125,
+       "text": "good."
+      }
+     ]
     },
     {
      "duration_s": 0.36,
      "label": "Ross, that's a towel.",
-     "onset_s": 13.2225
+     "onset_s": 13.2225,
+     "words": [
+      {
+       "duration_s": 0.12,
+       "onset_s": 13.2225,
+       "text": "Ross,"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 13.3425,
+       "text": "that's"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 13.4225,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.13,
+       "onset_s": 13.4525,
+       "text": "towel."
+      }
+     ]
     },
     {
      "duration_s": 0.15,
      "label": "Okay.",
-     "onset_s": 14.0625
+     "onset_s": 14.0625,
+     "words": [
+      {
+       "duration_s": 0.15,
+       "onset_s": 14.0625,
+       "text": "Okay."
+      }
+     ]
     },
     {
      "duration_s": 0.63,
      "label": "You will notice that I am fully dressed.",
-     "onset_s": 14.2125
+     "onset_s": 14.2125,
+     "words": [
+      {
+       "duration_s": 0.06,
+       "onset_s": 14.2125,
+       "text": "You"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 14.2725,
+       "text": "will"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 14.3125,
+       "text": "notice"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 14.4125,
+       "text": "that"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 14.4825,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 14.5525,
+       "text": "am"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 14.6125,
+       "text": "fully"
+      },
+      {
+       "duration_s": 0.14,
+       "onset_s": 14.7025,
+       "text": "dressed."
+      }
+     ]
     },
     {
      "duration_s": 0.1575,
      "label": "I, in turn, have noticed that you are not.",
-     "onset_s": 14.8425
+     "onset_s": 14.8425,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 14.8425,
+       "text": "I,"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 14.9325,
+       "text": "in"
+      },
+      {
+       "duration_s": 0.0075,
+       "onset_s": 14.9925,
+       "text": "turn,"
+      },
+      {
+       "duration_s": 0.0,
+       "onset_s": 15.0,
+       "text": "have"
+      },
+      {
+       "duration_s": 0.0,
+       "onset_s": 15.0,
+       "text": "noticed"
+      },
+      {
+       "duration_s": 0.0,
+       "onset_s": 15.0,
+       "text": "that"
+      },
+      {
+       "duration_s": 0.0,
+       "onset_s": 15.0,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.0,
+       "onset_s": 15.0,
+       "text": "are"
+      },
+      {
+       "duration_s": 0.0,
+       "onset_s": 15.0,
+       "text": "not."
+      }
+     ]
     }
    ],
    "id": "speech",

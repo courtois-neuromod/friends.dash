@@ -190,47 +190,430 @@
     {
      "duration_s": 0.64,
      "label": "You know, when we move in together, can I get a gumball machine?",
-     "onset_s": 10.255
+     "onset_s": 10.255,
+     "words": [
+      {
+       "duration_s": 0.02,
+       "onset_s": 10.255,
+       "text": "You"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 10.275,
+       "text": "know,"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.305,
+       "text": "when"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 10.345,
+       "text": "we"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 10.405,
+       "text": "move"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.465,
+       "text": "in"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 10.505,
+       "text": "together,"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 10.565,
+       "text": "can"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 10.615,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 10.645,
+       "text": "get"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 10.675,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.11,
+       "onset_s": 10.695,
+       "text": "gumball"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 10.805,
+       "text": "machine?"
+      }
+     ]
     },
     {
      "duration_s": 0.12,
      "label": "Of course.",
-     "onset_s": 10.9875
+     "onset_s": 10.9875,
+     "words": [
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.9875,
+       "text": "Of"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 11.0275,
+       "text": "course."
+      }
+     ]
     },
     {
      "duration_s": 0.34,
      "label": "Joey wouldn't let you have one?",
-     "onset_s": 11.3275
+     "onset_s": 11.3275,
+     "words": [
+      {
+       "duration_s": 0.11,
+       "onset_s": 11.3275,
+       "text": "Joey"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 11.4375,
+       "text": "wouldn't"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 11.5075,
+       "text": "let"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 11.5275,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 11.5575,
+       "text": "have"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 11.5975,
+       "text": "one?"
+      }
+     ]
     },
     {
      "duration_s": 0.62,
      "label": "No, when it comes to sweets, he's surprisingly strict.",
-     "onset_s": 11.7475
+     "onset_s": 11.7475,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 11.7475,
+       "text": "No,"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 11.8275,
+       "text": "when"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 11.8675,
+       "text": "it"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 11.8975,
+       "text": "comes"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 11.9375,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 11.9775,
+       "text": "sweets,"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 12.0675,
+       "text": "he's"
+      },
+      {
+       "duration_s": 0.14,
+       "onset_s": 12.1375,
+       "text": "surprisingly"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 12.2775,
+       "text": "strict."
+      }
+     ]
     },
     {
      "duration_s": 0.48,
      "label": "Have you figured out a way to tell him you're moving out?",
-     "onset_s": 12.8675
+     "onset_s": 12.8675,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 12.8675,
+       "text": "Have"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 12.9375,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 12.9775,
+       "text": "figured"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 13.0275,
+       "text": "out"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 13.0475,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 13.0675,
+       "text": "way"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 13.0975,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 13.1275,
+       "text": "tell"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 13.1575,
+       "text": "him"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 13.1875,
+       "text": "you're"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 13.2275,
+       "text": "moving"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 13.2775,
+       "text": "out?"
+      }
+     ]
     },
     {
      "duration_s": 0.15,
      "label": "No, no.",
-     "onset_s": 13.3475
+     "onset_s": 13.3475,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 13.3475,
+       "text": "No,"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 13.4375,
+       "text": "no."
+      }
+     ]
     },
     {
      "duration_s": 0.43,
      "label": "I keep trying, you know, And I can get out.",
-     "onset_s": 13.4975
+     "onset_s": 13.4975,
+     "words": [
+      {
+       "duration_s": 0.04,
+       "onset_s": 13.4975,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 13.5375,
+       "text": "keep"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 13.5775,
+       "text": "trying,"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 13.6375,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 13.6975,
+       "text": "know,"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 13.7375,
+       "text": "And"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 13.7675,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 13.7875,
+       "text": "can"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 13.8175,
+       "text": "get"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 13.8575,
+       "text": "out."
+      }
+     ]
     },
     {
      "duration_s": 0.3,
      "label": "Joey, I have to.",
-     "onset_s": 13.9475
+     "onset_s": 13.9475,
+     "words": [
+      {
+       "duration_s": 0.11,
+       "onset_s": 13.9475,
+       "text": "Joey,"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 14.0575,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 14.1275,
+       "text": "have"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 14.1775,
+       "text": "to."
+      }
+     ]
     },
     {
      "duration_s": 0.7525,
      "label": "But then I lose my nerve and I always finish with go to the bathroom.",
-     "onset_s": 14.2475
+     "onset_s": 14.2475,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 14.2475,
+       "text": "But"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 14.3175,
+       "text": "then"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 14.3575,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 14.3975,
+       "text": "lose"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 14.4575,
+       "text": "my"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 14.4975,
+       "text": "nerve"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 14.5575,
+       "text": "and"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 14.5875,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 14.6175,
+       "text": "always"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 14.6675,
+       "text": "finish"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 14.7475,
+       "text": "with"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 14.8175,
+       "text": "go"
+      },
+      {
+       "duration_s": 0.03975,
+       "onset_s": 14.8775,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 14.91725,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.04275,
+       "onset_s": 14.95725,
+       "text": "bathroom."
+      }
+     ]
     }
    ],
    "id": "speech",

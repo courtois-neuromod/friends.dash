@@ -80,117 +80,643 @@
     {
      "duration_s": 0.58,
      "label": "Dumb drunken bitch.",
-     "onset_s": 0.635
+     "onset_s": 0.635,
+     "words": [
+      {
+       "duration_s": 0.1,
+       "onset_s": 0.635,
+       "text": "Dumb"
+      },
+      {
+       "duration_s": 0.2,
+       "onset_s": 0.775,
+       "text": "drunken"
+      },
+      {
+       "duration_s": 0.16,
+       "onset_s": 1.055,
+       "text": "bitch."
+      }
+     ]
     },
     {
      "duration_s": 0.16,
      "label": "Thank you.",
-     "onset_s": 2.415
+     "onset_s": 2.415,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 2.415,
+       "text": "Thank"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 2.505,
+       "text": "you."
+      }
+     ]
     },
     {
      "duration_s": 0.12,
      "label": "Thanks.",
-     "onset_s": 2.695
+     "onset_s": 2.695,
+     "words": [
+      {
+       "duration_s": 0.12,
+       "onset_s": 2.695,
+       "text": "Thanks."
+      }
+     ]
     },
     {
      "duration_s": 0.26,
      "label": "Now, here's a question.",
-     "onset_s": 3.535
+     "onset_s": 3.535,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 3.535,
+       "text": "Now,"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 3.605,
+       "text": "here's"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 3.675,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 3.715,
+       "text": "question."
+      }
+     ]
     },
     {
      "duration_s": 0.87,
      "label": "Where'd you guys get the finest oak east of the Mississippi?",
-     "onset_s": 3.855
+     "onset_s": 3.855,
+     "words": [
+      {
+       "duration_s": 0.11,
+       "onset_s": 3.855,
+       "text": "Where'd"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 3.965,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 4.005,
+       "text": "guys"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 4.055,
+       "text": "get"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 4.095,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.13,
+       "onset_s": 4.165,
+       "text": "finest"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 4.295,
+       "text": "oak"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 4.395,
+       "text": "east"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 4.475,
+       "text": "of"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 4.515,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.17,
+       "onset_s": 4.555,
+       "text": "Mississippi?"
+      }
+     ]
     },
     {
      "duration_s": 0.85,
      "label": "Uh, first, you tell us where you got the prettiest lace in all the land.",
-     "onset_s": 4.725
+     "onset_s": 4.725,
+     "words": [
+      {
+       "duration_s": 0.11,
+       "onset_s": 4.725,
+       "text": "Uh,"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 4.915,
+       "text": "first,"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 4.995,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 5.045,
+       "text": "tell"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 5.085,
+       "text": "us"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 5.125,
+       "text": "where"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 5.165,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 5.205,
+       "text": "got"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 5.245,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 5.275,
+       "text": "prettiest"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 5.365,
+       "text": "lace"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 5.435,
+       "text": "in"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 5.475,
+       "text": "all"
+      },
+      {
+       "duration_s": 0.02,
+       "onset_s": 5.495,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 5.515,
+       "text": "land."
+      }
+     ]
     },
     {
      "duration_s": 0.28,
      "label": "I'm reading your ad.",
-     "onset_s": 5.895
+     "onset_s": 5.895,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 5.895,
+       "text": "I'm"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 5.985,
+       "text": "reading"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 6.055,
+       "text": "your"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 6.095,
+       "text": "ad."
+      }
+     ]
     },
     {
      "duration_s": 0.24,
      "label": "Looks good, huh?",
-     "onset_s": 6.255
+     "onset_s": 6.255,
+     "words": [
+      {
+       "duration_s": 0.1,
+       "onset_s": 6.255,
+       "text": "Looks"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 6.355,
+       "text": "good,"
+      },
+      {
+       "duration_s": 0.1,
+       "onset_s": 6.395,
+       "text": "huh?"
+      }
+     ]
     },
     {
      "duration_s": 0.12,
      "label": "Yeah.",
-     "onset_s": 6.535
+     "onset_s": 6.535,
+     "words": [
+      {
+       "duration_s": 0.12,
+       "onset_s": 6.535,
+       "text": "Yeah."
+      }
+     ]
     },
     {
      "duration_s": 0.42,
      "label": "Stunning entertainment center.",
-     "onset_s": 6.895
+     "onset_s": 6.895,
+     "words": [
+      {
+       "duration_s": 0.13,
+       "onset_s": 6.895,
+       "text": "Stunning"
+      },
+      {
+       "duration_s": 0.17,
+       "onset_s": 7.025,
+       "text": "entertainment"
+      },
+      {
+       "duration_s": 0.12,
+       "onset_s": 7.195,
+       "text": "center."
+      }
+     ]
     },
     {
      "duration_s": 0.1,
      "label": "Fine.",
-     "onset_s": 7.42
+     "onset_s": 7.42,
+     "words": [
+      {
+       "duration_s": 0.1,
+       "onset_s": 7.42,
+       "text": "Fine."
+      }
+     ]
     },
     {
      "duration_s": 0.46,
      "label": "Fine Italian craftsmanship.",
-     "onset_s": 8.02
+     "onset_s": 8.02,
+     "words": [
+      {
+       "duration_s": 0.1,
+       "onset_s": 8.02,
+       "text": "Fine"
+      },
+      {
+       "duration_s": 0.14,
+       "onset_s": 8.12,
+       "text": "Italian"
+      },
+      {
+       "duration_s": 0.22,
+       "onset_s": 8.26,
+       "text": "craftsmanship."
+      }
+     ]
     },
     {
      "duration_s": 0.19,
      "label": "Oh, my God.",
-     "onset_s": 9.08
+     "onset_s": 9.08,
+     "words": [
+      {
+       "duration_s": 0.08,
+       "onset_s": 9.08,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 9.16,
+       "text": "my"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 9.2,
+       "text": "God."
+      }
+     ]
     },
     {
      "duration_s": 0.51,
      "label": "You guys are selling the entertainment center?",
-     "onset_s": 9.27
+     "onset_s": 9.27,
+     "words": [
+      {
+       "duration_s": 0.04,
+       "onset_s": 9.27,
+       "text": "You"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 9.31,
+       "text": "guys"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 9.37,
+       "text": "are"
+      },
+      {
+       "duration_s": 0.09,
+       "onset_s": 9.4,
+       "text": "selling"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 9.49,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.13,
+       "onset_s": 9.53,
+       "text": "entertainment"
+      },
+      {
+       "duration_s": 0.12,
+       "onset_s": 9.66,
+       "text": "center?"
+      }
+     ]
     },
     {
      "duration_s": 0.09,
      "label": "Why?",
-     "onset_s": 9.8
+     "onset_s": 9.8,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 9.8,
+       "text": "Why?"
+      }
+     ]
     },
     {
      "duration_s": 0.25,
      "label": "I love that thing.",
-     "onset_s": 9.89
+     "onset_s": 9.89,
+     "words": [
+      {
+       "duration_s": 0.06,
+       "onset_s": 9.89,
+       "text": "I"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 9.95,
+       "text": "love"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 10.0,
+       "text": "that"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 10.06,
+       "text": "thing."
+      }
+     ]
     },
     {
      "duration_s": 0.18,
      "label": "You want it?",
-     "onset_s": 10.18
+     "onset_s": 10.18,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 10.18,
+       "text": "You"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 10.25,
+       "text": "want"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 10.29,
+       "text": "it?"
+      }
+     ]
     },
     {
      "duration_s": 0.16,
      "label": "Oh, no.",
-     "onset_s": 10.38
+     "onset_s": 10.38,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 10.38,
+       "text": "Oh,"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 10.47,
+       "text": "no."
+      }
+     ]
     },
     {
      "duration_s": 0.33975,
      "label": "Uh, Geppetto.",
-     "onset_s": 11.12
+     "onset_s": 11.12,
+     "words": [
+      {
+       "duration_s": 0.13,
+       "onset_s": 11.12,
+       "text": "Uh,"
+      },
+      {
+       "duration_s": 0.20975,
+       "onset_s": 11.25,
+       "text": "Geppetto."
+      }
+     ]
     },
     {
      "duration_s": 0.32,
      "label": "$5,000?",
-     "onset_s": 11.92
+     "onset_s": 11.92,
+     "words": [
+      {
+       "duration_s": 0.32,
+       "onset_s": 11.92,
+       "text": "$5,000?"
+      }
+     ]
     },
     {
      "duration_s": 0.24,
      "label": "Are you insane?",
-     "onset_s": 12.44
+     "onset_s": 12.44,
+     "words": [
+      {
+       "duration_s": 0.07,
+       "onset_s": 12.44,
+       "text": "Are"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 12.51,
+       "text": "you"
+      },
+      {
+       "duration_s": 0.13,
+       "onset_s": 12.55,
+       "text": "insane?"
+      }
+     ]
     },
     {
      "duration_s": 0.62,
      "label": "Hey, the ad alone cost 300 bucks.",
-     "onset_s": 12.94
+     "onset_s": 12.94,
+     "words": [
+      {
+       "duration_s": 0.09,
+       "onset_s": 12.94,
+       "text": "Hey,"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 13.03,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 13.07,
+       "text": "ad"
+      },
+      {
+       "duration_s": 0.11,
+       "onset_s": 13.13,
+       "text": "alone"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 13.24,
+       "text": "cost"
+      },
+      {
+       "duration_s": 0.14,
+       "onset_s": 13.31,
+       "text": "300"
+      },
+      {
+       "duration_s": 0.11,
+       "onset_s": 13.45,
+       "text": "bucks."
+      }
+     ]
     },
     {
      "duration_s": 0.88,
      "label": "All right, look, I'm changing it to $50 or your best offer.",
-     "onset_s": 13.8025
+     "onset_s": 13.8025,
+     "words": [
+      {
+       "duration_s": 0.03,
+       "onset_s": 13.8025,
+       "text": "All"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 13.8325,
+       "text": "right,"
+      },
+      {
+       "duration_s": 0.06,
+       "onset_s": 13.8725,
+       "text": "look,"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 13.9325,
+       "text": "I'm"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 14.0125,
+       "text": "changing"
+      },
+      {
+       "duration_s": 0.03,
+       "onset_s": 14.0925,
+       "text": "it"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 14.1225,
+       "text": "to"
+      },
+      {
+       "duration_s": 0.18,
+       "onset_s": 14.1625,
+       "text": "$50"
+      },
+      {
+       "duration_s": 0.07,
+       "onset_s": 14.4425,
+       "text": "or"
+      },
+      {
+       "duration_s": 0.04,
+       "onset_s": 14.5125,
+       "text": "your"
+      },
+      {
+       "duration_s": 0.05,
+       "onset_s": 14.5525,
+       "text": "best"
+      },
+      {
+       "duration_s": 0.08,
+       "onset_s": 14.6025,
+       "text": "offer."
+      }
+     ]
     }
    ],
    "id": "speech",

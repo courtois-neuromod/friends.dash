@@ -89,6 +89,35 @@ def test_unsorted_events(copy):
     assert any("not sorted" in p for p in validate_bundle(copy))
 
 
+EVENTS_JSON = Path("stim") / "s01e01a" / "events.json"
+
+
+def _speech(events):
+    return next(t for t in events["tracks"] if t["id"] == "speech")["events"]
+
+
+def test_fixture_has_words_and_a_sentence_without():
+    events = json.loads((FIXTURE / EVENTS_JSON).read_text())
+    assert [("words" in e) for e in _speech(events)] == [True, True, False, True]
+
+
+@pytest.mark.parametrize("tamper,expected", [
+    (lambda ws: ws.reverse(), "not sorted"),
+    (lambda ws: ws[0].pop("text"), "missing key 'text'"),
+    (lambda ws: ws[0].update(duration_s=-1), "finite"),
+    (lambda ws: ws[0].update(onset_s=None), "finite"),
+    (lambda ws: ws[-1].update(duration_s=50), "ends after the lane"),
+])
+def test_bad_words(copy, tamper, expected):
+    _edit_json(copy / EVENTS_JSON, lambda events: tamper(_speech(events)[0]["words"]))
+    assert any(expected in p for p in validate_bundle(copy))
+
+
+def test_words_must_be_a_list(copy):
+    _edit_json(copy / EVENTS_JSON, lambda events: _speech(events)[0].update(words="one two"))
+    assert any("words must be a list" in p for p in validate_bundle(copy))
+
+
 GAZE_MODEL_JSON = Path("stim") / "s01e01a" / "gaze_model.json"
 
 

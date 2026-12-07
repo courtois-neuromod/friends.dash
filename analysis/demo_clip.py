@@ -74,8 +74,20 @@ def _clip_interval(event, clip):
         keep, new_length = end > new_onset, end - new_onset
     if not keep:
         return None
-    return {**event, "onset_s": clip_time(new_onset, clip),
-            "duration_s": new_length / clip.time_scale}
+    out = {**event, "onset_s": clip_time(new_onset, clip),
+           "duration_s": new_length / clip.time_scale}
+    if "words" in event:
+        out["words"] = [_clip_word(w, clip) for w in event["words"]]
+    return out
+
+
+def _clip_word(word, clip):
+    """A word clamped to the clip and mapped: one said before the clip has duration 0 at its
+    start (already said), one said after it sits at its end (never filled)."""
+    onset = min(max(word["onset_s"], clip.start_s), clip.end_s)
+    end = min(max(word["onset_s"] + word["duration_s"], onset), clip.end_s)
+    return {**word, "onset_s": clip_time(onset, clip),
+            "duration_s": (end - onset) / clip.time_scale}
 
 
 def clip_tracks(events_json, tracks, clip) -> dict:

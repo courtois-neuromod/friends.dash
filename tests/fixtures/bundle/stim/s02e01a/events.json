@@ -134,6 +134,159 @@
    "id": "tick",
    "kind": "point",
    "label": "Tick"
+  },
+  {
+   "events": [
+    {
+     "duration_s": 2.75,
+     "label": "one two three four",
+     "onset_s": 1.0,
+     "words": [
+      {
+       "duration_s": 0.5,
+       "onset_s": 1.0,
+       "text": "one"
+      },
+      {
+       "duration_s": 0.5,
+       "onset_s": 1.75,
+       "text": "two"
+      },
+      {
+       "duration_s": 0.5,
+       "onset_s": 2.5,
+       "text": "three"
+      },
+      {
+       "duration_s": 0.5,
+       "onset_s": 3.25,
+       "text": "four"
+      }
+     ]
+    },
+    {
+     "duration_s": 4.25,
+     "label": "the quick brown fox jumps over the lazy dog",
+     "onset_s": 6.0,
+     "words": [
+      {
+       "duration_s": 0.25,
+       "onset_s": 6.0,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.25,
+       "onset_s": 6.5,
+       "text": "quick"
+      },
+      {
+       "duration_s": 0.25,
+       "onset_s": 7.0,
+       "text": "brown"
+      },
+      {
+       "duration_s": 0.25,
+       "onset_s": 7.5,
+       "text": "fox"
+      },
+      {
+       "duration_s": 0.25,
+       "onset_s": 8.0,
+       "text": "jumps"
+      },
+      {
+       "duration_s": 0.25,
+       "onset_s": 8.5,
+       "text": "over"
+      },
+      {
+       "duration_s": 0.25,
+       "onset_s": 9.0,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.25,
+       "onset_s": 9.5,
+       "text": "lazy"
+      },
+      {
+       "duration_s": 0.25,
+       "onset_s": 10.0,
+       "text": "dog"
+      }
+     ]
+    },
+    {
+     "duration_s": 2.75,
+     "label": "no word timings here",
+     "onset_s": 11.0
+    },
+    {
+     "duration_s": 3.2,
+     "label": "a long sentence that wraps over two lines under the picture",
+     "onset_s": 16.0,
+     "words": [
+      {
+       "duration_s": 0.2,
+       "onset_s": 16.0,
+       "text": "a"
+      },
+      {
+       "duration_s": 0.2,
+       "onset_s": 16.3,
+       "text": "long"
+      },
+      {
+       "duration_s": 0.2,
+       "onset_s": 16.6,
+       "text": "sentence"
+      },
+      {
+       "duration_s": 0.2,
+       "onset_s": 16.9,
+       "text": "that"
+      },
+      {
+       "duration_s": 0.2,
+       "onset_s": 17.2,
+       "text": "wraps"
+      },
+      {
+       "duration_s": 0.2,
+       "onset_s": 17.5,
+       "text": "over"
+      },
+      {
+       "duration_s": 0.2,
+       "onset_s": 17.8,
+       "text": "two"
+      },
+      {
+       "duration_s": 0.2,
+       "onset_s": 18.1,
+       "text": "lines"
+      },
+      {
+       "duration_s": 0.2,
+       "onset_s": 18.4,
+       "text": "under"
+      },
+      {
+       "duration_s": 0.2,
+       "onset_s": 18.7,
+       "text": "the"
+      },
+      {
+       "duration_s": 0.2,
+       "onset_s": 19.0,
+       "text": "picture"
+      }
+     ]
+    }
+   ],
+   "id": "speech",
+   "kind": "interval",
+   "label": "Speech"
   }
  ]
 }

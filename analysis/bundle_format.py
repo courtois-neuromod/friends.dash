@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-FORMAT_VERSION = "0.5.0"
+FORMAT_VERSION = "0.6.0"
 
 BRAIN_DTYPE = "int8"
 BRAIN_MISSING = -128

@@ -49,20 +49,40 @@ def _shot_events(path) -> list:
 
 
 def _speech_events(path) -> list:
+    """One interval per sentence, with its words' timings (`words`, since format `0.6.0`)."""
     sentences = json.loads(path.read_text())["sentences"]
     return [{"onset_s": float(s["start"]), "duration_s": float(s["end"]) - float(s["start"]),
-             "label": s["text"].strip()} for s in sentences]
+             "label": s["text"].strip(),
+             "words": [{"onset_s": float(w["start"]),
+                        "duration_s": float(w["end"]) - float(w["start"]),
+                        "text": w["word"].strip()} for w in s.get("words", [])]}
+            for s in sentences]
+
+
+def _clamp_word(word, lo, hi) -> dict:
+    """The word moved inside [lo, hi]: kept even when outside, so the sentence stays whole."""
+    onset = min(max(word["onset_s"], lo), hi)
+    end = min(max(word["onset_s"] + word["duration_s"], onset), hi)
+    return {**word, "onset_s": onset, "duration_s": end - onset}
 
 
 _READERS = {"scenes": _scene_events, "shots": _shot_events, "speech": _speech_events}
 
 
 def clip_events(events, duration_s) -> list:
-    """Sort by onset, drop events starting at or after the end, truncate durations to fit."""
+    """Sort by onset, drop events starting at or after the end, truncate durations to fit.
+
+    Each of an event's `words` is clamped to `[0, duration_s]`; none is dropped.
+    """
     kept = [e for e in sorted(events, key=lambda e: e["onset_s"])
             if 0 <= e["onset_s"] < duration_s]
-    return [{**e, "duration_s": max(0.0, min(e["duration_s"], duration_s - e["onset_s"]))}
-            for e in kept]
+    out = []
+    for e in kept:
+        e = {**e, "duration_s": max(0.0, min(e["duration_s"], duration_s - e["onset_s"]))}
+        if "words" in e:
+            e["words"] = [_clamp_word(w, 0.0, duration_s) for w in e["words"]]
+        out.append(e)
+    return out
 
 
 def build_events(annotations_root, segment, duration_s,

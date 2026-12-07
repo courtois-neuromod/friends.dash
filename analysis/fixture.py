@@ -141,13 +141,30 @@ def write_atlas(atlas_dir):
 # --------------------------------------------------------------------------- #
 # Stimulus
 # --------------------------------------------------------------------------- #
+def _sentence(onset_s, text, word_s=0.5, gap_s=0.25, words=True):
+    """A speech event, its words said in turn (`word_s` each, `gap_s` between them)."""
+    timed = [{"onset_s": onset_s + k * (word_s + gap_s), "duration_s": word_s, "text": w}
+             for k, w in enumerate(text.split())]
+    event = {"onset_s": onset_s, "duration_s": timed[-1]["onset_s"] + word_s - onset_s,
+             "label": text}
+    return {**event, "words": timed} if words else event
+
+
 def _events_json():
+    """Scenes every 5 s, a tick every second, and four sentences: the third has no `words`
+    (the player then shares its time out by word length)."""
     scenes = [{"onset_s": 5.0 * k, "duration_s": 5.0, "label": f"scene {k + 1}"}
               for k in range(4)]
     ticks = [{"onset_s": float(k), "duration_s": 0.0, "label": "tick"} for k in range(20)]
+    speech = [_sentence(1.0, "one two three four"),
+              _sentence(6.0, "the quick brown fox jumps over the lazy dog", word_s=0.25),
+              _sentence(11.0, "no word timings here", words=False),
+              _sentence(16.0, "a long sentence that wraps over two lines under the picture",
+                        word_s=0.2, gap_s=0.1)]
     return {"duration_s": VIDEO["duration_s"], "tracks": [
         {"id": "scene", "label": "Scene", "kind": "interval", "events": scenes},
-        {"id": "tick", "label": "Tick", "kind": "point", "events": ticks}]}
+        {"id": "tick", "label": "Tick", "kind": "point", "events": ticks},
+        {"id": "speech", "label": "Speech", "kind": "interval", "events": speech}]}
 
 
 def encode_video(path):
