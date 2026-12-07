@@ -20,16 +20,6 @@ export function h(tag, props = {}, ...kids) {
   return e;
 }
 
-export function fmtTime(s, decimals = 1) {
-  if (!Number.isFinite(s)) return "--:--";
-  const neg = s < 0;
-  const a = Math.abs(s);
-  const m = Math.floor(a / 60);
-  const sec = a - m * 60;
-  const secStr = sec.toFixed(decimals).padStart(decimals ? decimals + 3 : 2, "0");
-  return `${neg ? "-" : ""}${String(m).padStart(2, "0")}:${secStr}`;
-}
-
 export function ellipsis(s, n) {
   s = String(s);
   return s.length > n ? s.slice(0, n - 1) + "…" : s;

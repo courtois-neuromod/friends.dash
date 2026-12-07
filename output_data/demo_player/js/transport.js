@@ -1,19 +1,16 @@
 // Transport: play / pause / speed / seek bar / time readout / keyboard.
 // The <video> is the master clock; lanes are drawn from here.
-import { h, fmtTime } from "./dom.js";
-import { realTime } from "./timeline.js";
+import { h } from "./dom.js";
 
 const icon = (d) => `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
 const ICON_PLAY = icon("M4 2.5v11l9.5-5.5z");
 const ICON_PAUSE = icon("M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z");
 
 // hooks: {onDraw(t), onSettle(t), onSpeed(x)}
-// timeScale: the bundle's time_scale; speeds are labelled against real time (a 4x bundle played
-// at rate 1 reads "4x").
+// timeScale: the bundle's time_scale; speeds, the readout and the arrow-key step are in real time
+// (a 4x bundle played at rate 1 reads "4x", its 15 s video reads "60 s").
 export function createTransport(root, video, config, hooks, timeScale = 1) {
   const speeds = config.speeds || [1];
-  let segment = null;
-  let index = null;
   let duration = 0;
   let handle = null;
   let handleKind = null;
@@ -24,7 +21,7 @@ export function createTransport(root, video, config, hooks, timeScale = 1) {
   const speedSel = h("select", { title: "Playback speed, relative to real time", "aria-label": "Playback speed" },
     speeds.map((s) => h("option", { value: String(s), text: `${Number((s * timeScale).toPrecision(3))}x` })));
   const bar = h("input", { type: "range", class: "seekbar", min: 0, max: 1, step: "any", value: 0, "aria-label": "Seek" });
-  const readout = h("span", { class: "time-readout", text: "00:00.0 / 00:00" });
+  const readout = h("span", { class: "time-readout", text: "0.0 s / 0 s" });
   // A single configured speed is not a choice: no selector, the rate is that entry.
   const speedLabel = h("label", { class: "speed", hidden: speeds.length < 2 }, "Speed ", speedSel);
   root.replaceChildren(
@@ -39,11 +36,8 @@ export function createTransport(root, video, config, hooks, timeScale = 1) {
   }
 
   function updateReadout(t) {
-    let s = `${fmtTime(t, 1)} / ${fmtTime(duration, 0)}`;
-    if (index && index.time_scale !== undefined && index.time_scale !== 1 && segment) {
-      s += `  (source ${fmtTime(realTime(t, index, segment), 1)})`;
-    }
-    readout.textContent = s;
+    // Elapsed real time of the clip; the parcel lane prints the episode position.
+    readout.textContent = `${(t * timeScale).toFixed(1)} s / ${Math.round(duration * timeScale)} s`;
   }
 
   function frame(t) {
@@ -104,9 +98,7 @@ export function createTransport(root, video, config, hooks, timeScale = 1) {
   video.addEventListener("timeupdate", () => { if (video.paused) frame(video.currentTime); });
 
   const api = {
-    setSegment(seg, idx) {
-      segment = seg;
-      index = idx;
+    setSegment(seg) {
       duration = seg ? seg.duration_s : 0;
       bar.max = String(duration);
       updateReadout(video.currentTime || 0);
@@ -145,6 +137,7 @@ export function createTransport(root, video, config, hooks, timeScale = 1) {
   bar.addEventListener("change", endDrag);
   bar.addEventListener("input", () => api.seek(Number(bar.value)));
 
+  const STEP = 5 / timeScale; // 5 real seconds on the video clock
   document.addEventListener("keydown", (e) => {
     const el = e.target;
     if (el && (el.tagName === "SELECT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
@@ -154,10 +147,10 @@ export function createTransport(root, video, config, hooks, timeScale = 1) {
       api.toggle();
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
-      api.seek(video.currentTime - 5);
+      api.seek(video.currentTime - STEP);
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
-      api.seek(video.currentTime + 5);
+      api.seek(video.currentTime + STEP);
     }
   });
   // A focused button would also "click" on space release.

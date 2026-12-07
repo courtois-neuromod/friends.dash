@@ -219,7 +219,7 @@ async function boot() {
         const n = (await data.brain.catch(() => null))?.nParcels;
         if (n !== undefined && !(state.parcel < n)) { console.warn(`parcel ${state.parcel} out of range`); delete state.parcel; }
       }
-      transport.setSegment(segment, index);
+      transport.setSegment(segment);
       transport.setSpeed(state.speed);
       transport.seek(keepT);
       transport.redraw();

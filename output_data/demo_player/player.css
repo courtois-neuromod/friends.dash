@@ -19,9 +19,15 @@ button:hover { background: #2f3440; }
 .demo-notice { color: var(--accent); font-size: 13px; }
 .demo-notice[hidden] { display: none; }
 .status { color: var(--dim); margin: 4px 0; }
-/* One column, in reading order; on a wide screen the video, brain and transport sit on the
-   left, the transport and the signal lanes on the right. */
+/* Wide screen (>= 1200 px): two columns, video and brain on the left, the transport and the
+   signal lanes on the right. Narrower: one column, transport first, then video, brain, physio,
+   parcel (the column wrappers dissolve so the transport can move up). */
 #layout { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 12px; align-items: start; }
+@media (max-width: 1199.98px) {
+  #layout { display: flex; flex-direction: column; align-items: stretch; }
+  #col-stimulus, #col-signals { display: contents; }
+  #transport { order: -1; }
+}
 @media (min-width: 1200px) {
   #layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; }
   /* Same height for both columns: the last panel of the shorter one stretches to the bottom. */
@@ -72,7 +78,7 @@ button:hover { background: #2f3440; }
 .btn.play svg { display: block; }
 .transport-info { flex: 0 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
 .speed[hidden] { display: none; }
-.time-readout { font-family: monospace; white-space: pre; min-width: 14em; }
+.time-readout { font-family: monospace; white-space: pre; min-width: 16ch; }
 .hint { color: var(--dim); font-size: 12px; }
 .physio-canvas, .parcel-canvas { display: block; width: 100%; }
 .canvas-wrap { position: relative; }
