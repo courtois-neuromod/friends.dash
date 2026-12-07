@@ -11,13 +11,13 @@ pipeline). All inputs are registered-access CNeuroMod data.
 
 **Status (Parts 0 to 6 done; split on 2026-12-06):** everything that is not about Friends moved
 to the `cndash` package (repository `cneuromod.dash.code`, pinned by commit): bundle format
-`0.7.0`, validator, fixture, `fetch` / `run` / `clean` tasks, demo cutter, player. This
+`0.8.0`, validator, fixture, `fetch` / `run` / `clean` tasks, demo cutter, player. This
 repository is the Friends adapter (`analysis/dataset.py`), its config, the player overrides and
 the tracked demo (`output_data/demo/`, `output_data/demo_player/`, embedded by cneuromod.dash).
 
 ## Friends decisions
 
-The player, the bundle format (`0.7.0`) and the pipeline live in the pinned `cndash` package
+The player, the bundle format (`0.8.0`) and the pipeline live in the pinned `cndash` package
 (`~/git/cneuromod.dash.code`, its own CLAUDE.md). What stays here:
 
 - `analysis/dataset.py`, the adapter: `sNNeMMx` tasks, group `sNN` labelled "Season N",

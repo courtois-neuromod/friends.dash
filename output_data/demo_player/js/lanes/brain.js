@@ -37,11 +37,14 @@ function loadAtlas(ctx) {
 }
 
 // The pictures and the parcel painter of one view. The volume is the three-panel viewer of
-// labels.png over bg.png; the surface is the fsaverage montage (surf_*.png), a one-slice volume
+// labels.png over the background (parcels.json `bg_file`, default bg.png); the surface is the fsaverage montage (surf_*.png), a one-slice volume
 // shown with brainsprite's sagittal view. The viewer itself is made when the view is first shown.
 function loadView(entry, name, ctx) {
   if (!entry.views[name]) {
-    const files = name === "surface" ? ["surf_bg.png", "surf_labels.png"] : ["bg.png", "labels.png"];
+    // A background file name may lead out of the atlas directory (a template shared by players).
+    const files = name === "surface"
+      ? [entry.pj.surface.bg_file || "surf_bg.png", "surf_labels.png"]
+      : [entry.pj.bg_file || "bg.png", "labels.png"];
     const p = (async () => {
       const [bg, labels] = await Promise.all(files.map((f) => loadImage(ctx.url(`${entry.path}/${f}`))));
       // quantized units: -127..127 (z = q * scale); -128 is the missing sentinel
