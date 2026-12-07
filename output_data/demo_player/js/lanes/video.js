@@ -1,12 +1,19 @@
 // Video lane: <video> (master clock) + overlay canvas with model and measured gaze, and DOM
-// overlays for the annotation tracks (subtitle, scene chip, shot-cut flash).
+// overlays for the annotation tracks (subtitle, scene chip, flashes such as shot cuts).
 import { h } from "../dom.js";
 import { fitCanvas } from "../plot.js";
 import { activeAt, flashAt, sampleAt, spokenAt, trackColor, wordTimes } from "../timeline.js";
 
 // Track of each overlay role (config.video_events overrides). The flash lasts FLASH_S real seconds.
+// `flash` is a track id (badge CUT) or a list [{track, text}], one badge per track, stacked.
 const VIDEO_EVENTS = { subtitle: "speech", label: "scenes", flash: "shots" };
 const FLASH_S = 0.5;
+
+function flashSpecs(flash) {
+  if (!flash) return [];
+  if (typeof flash === "string") return [{ track: flash, text: "CUT" }];
+  return flash.filter((f) => f && f.track).map((f) => ({ track: f.track, text: f.text || f.track.toUpperCase() }));
+}
 
 export function createVideoLane() {
   const video = h("video", { playsinline: true, preload: "auto", muted: true, class: "video" });
@@ -14,9 +21,10 @@ export function createVideoLane() {
   const overlay = h("canvas", { class: "video-overlay" });
   const sceneEl = h("div", { class: "video-scene", hidden: true });
   const subtitleEl = h("div", { class: "video-subtitle", hidden: true });
-  const cutEl = h("div", { class: "video-cut", hidden: true }, h("span", { class: "video-cut-badge", text: "CUT" }));
+  const cutEl = h("div", { class: "video-cut", hidden: true }); // frame outline
+  const badgesEl = h("div", { class: "video-badges" });
   // Sized to the displayed frame (not the letterbox) in draw(), so the overlays sit on the picture.
-  const frameEl = h("div", { class: "video-frame" }, cutEl, sceneEl, subtitleEl);
+  const frameEl = h("div", { class: "video-frame" }, cutEl, badgesEl, sceneEl, subtitleEl);
   const box = h("div", { class: "video-box" }, video, frameEl, overlay); // gaze markers on top
 
   const muteBtn = h("button", { type: "button", class: "btn small", text: "Sound: off", hidden: true });
@@ -36,7 +44,8 @@ export function createVideoLane() {
   let gaze = null;
   let lastT = 0;
   let src = null;
-  let roles = {}; // {subtitle, label, flash}: {events, color} of the track playing that role
+  let roles = {}; // {subtitle, label}: {events, color} of the track playing that role
+  let flashes = []; // [{events, color, el}]: one badge per flash track
   let shown = { label: null }; // text last written, to touch the DOM on change only
   // Karaoke subtitle: the sentence on screen, its words and one <span> each, and the fill (%)
   // last written on each span, so a draw touches only the words whose fill changed.
@@ -55,18 +64,39 @@ export function createVideoLane() {
 
   // Tracks by overlay role, after the same config.tracks filter as the parcel lane, so that
   // a track keeps the colour of its row there.
-  function pickRoles(events, config) {
+  function shownTracks(events, config) {
     const want = config.tracks;
-    const tracks = ((events && events.tracks) || []).filter((tr) => !want || want.includes(tr.id));
+    const hidden = config.lanes && config.lanes.buttons ? config.button_tracks || [] : [];
+    return ((events && events.tracks) || []).filter((tr) => (!want || want.includes(tr.id)) && !hidden.includes(tr.id));
+  }
+
+  function trackRole(tracks, id) {
+    const k = tracks.findIndex((tr) => tr.id === id);
+    if (!id || k < 0) return null;
+    return { events: [...tracks[k].events].sort((a, b) => a.onset_s - b.onset_s), color: trackColor(k) };
+  }
+
+  function pickRoles(events, config) {
+    const tracks = shownTracks(events, config);
     const map = { ...VIDEO_EVENTS, ...(config.video_events || {}) };
     const out = {};
-    for (const [role, id] of Object.entries(map)) {
-      const k = tracks.findIndex((tr) => tr.id === id);
-      if (!id || k < 0) continue;
-      const evs = [...tracks[k].events].sort((a, b) => a.onset_s - b.onset_s);
-      out[role] = { events: evs, color: trackColor(k) };
+    for (const role of ["subtitle", "label"]) {
+      const found = trackRole(tracks, map[role]);
+      if (found) out[role] = found;
     }
     return out;
+  }
+
+  function pickFlashes(events, config) {
+    const tracks = shownTracks(events, config);
+    const map = { ...VIDEO_EVENTS, ...(config.video_events || {}) };
+    return flashSpecs(map.flash).flatMap((spec) => {
+      const found = trackRole(tracks, spec.track);
+      if (!found) return [];
+      const el = h("span", { class: "video-cut-badge", text: spec.text, hidden: true });
+      el.style.setProperty("--track-color", found.color);
+      return [{ ...found, el }];
+    });
   }
 
   function setText(el, role, item) {
@@ -103,13 +133,25 @@ export function createVideoLane() {
     setSentence(on && roles.subtitle ? activeAt(roles.subtitle.events, t) : null);
     fillSentence(t);
     setText(sceneEl, "label", on && roles.label ? activeAt(roles.label.events, t) : null);
-    const a = on && roles.flash ? flashAt(roles.flash.events, t, FLASH_S / (ctx.timeScale || 1)) : 0;
-    cutEl.hidden = !(a > 0);
-    if (a > 0) cutEl.style.opacity = a.toFixed(3);
+    // Each flash track has its own badge; the outline takes the colour of the freshest one.
+    let top = null;
+    for (const f of flashes) {
+      const a = on ? flashAt(f.events, t, FLASH_S / (ctx.timeScale || 1)) : 0;
+      f.el.hidden = !(a > 0);
+      if (a > 0) f.el.style.opacity = a.toFixed(3);
+      if (a > 0 && (!top || a > top.a)) top = { a, color: f.color };
+    }
+    cutEl.hidden = !top;
+    if (top) {
+      cutEl.style.opacity = top.a.toFixed(3);
+      cutEl.style.setProperty("--track-color", top.color);
+    }
   }
 
   function clearAnnotations() {
     roles = {};
+    flashes = [];
+    badgesEl.replaceChildren();
     shown = { label: null };
     setSentence(null);
     for (const el of [sceneEl, subtitleEl, cutEl]) { el.hidden = true; }
@@ -139,10 +181,12 @@ export function createVideoLane() {
       const [gm, g, ev] = await Promise.all([c.data.gazeModel, c.data.gaze,
         Promise.resolve(c.data.events).catch(() => null)]); // no events: the video plays without overlays
       roles = pickRoles(ev, c.config);
-      for (const [role, el] of [["subtitle", subtitleEl], ["label", sceneEl], ["flash", cutEl]]) {
+      flashes = pickFlashes(ev, c.config);
+      badgesEl.replaceChildren(...flashes.map((f) => f.el));
+      for (const [role, el] of [["subtitle", subtitleEl], ["label", sceneEl]]) {
         if (roles[role]) el.style.setProperty("--track-color", roles[role].color);
       }
-      annotLegend.hidden = !(roles.subtitle || roles.label || roles.flash);
+      annotLegend.hidden = !(roles.subtitle || roles.label || flashes.length);
       gazeModel = gm;
       gaze = g;
       modelLegend.hidden = !gazeModel;

@@ -9,12 +9,14 @@ import { createVideoLane } from "./lanes/video.js";
 import { createBrainLane } from "./lanes/brain.js";
 import { createPhysioLane } from "./lanes/physio.js";
 import { createParcelLane } from "./lanes/parcel.js";
+import { createButtonsLane } from "./lanes/buttons.js";
 
 const BUILTIN_LANES = [
   { id: "video", create: createVideoLane },
   { id: "brain", create: createBrainLane },
   { id: "physio", create: createPhysioLane },
   { id: "parcel", create: createParcelLane },
+  { id: "buttons", create: createButtonsLane }, // off unless config.lanes.buttons
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -66,7 +68,7 @@ async function boot() {
   config.brain = { interpolate: true, threshold_z: 0.5, opacity: 0.8, default_view: "surface", ...(config.brain || {}) };
   // The brain lane falls back to the volume when the atlas has no surface pictures.
   const defaultView = config.brain.default_view === "volume" ? "volume" : "surface";
-  config.lanes = { video: true, brain: true, physio: true, parcel: true, ...(config.lanes || {}) };
+  config.lanes = { video: true, brain: true, physio: true, parcel: true, buttons: false, ...(config.lanes || {}) };
   document.title = config.title || document.title;
   if (config.embedded === true) document.documentElement.dataset.embedded = ""; // iframe in cneuromod.dash
   $("title").textContent = config.title || "Player";
@@ -78,7 +80,9 @@ async function boot() {
   const timeScale = timeScaleOf(index);
   const notice = $("demo-notice");
   if (index.kind === "demo") {
-    notice.textContent = `Demo: video blurred, silent and stored ${timeScale}x faster than real time.`;
+    // config.demo_notice replaces the default text; {time_scale} stands for the bundle's.
+    const text = config.demo_notice || "Demo: video blurred, silent and stored {time_scale}x faster than real time.";
+    notice.textContent = text.replaceAll("{time_scale}", String(timeScale));
     notice.hidden = false;
   }
 
@@ -89,7 +93,7 @@ async function boot() {
     step: config.brain.interpolate === false ? 1 : 0,
     view: defaultView,
   };
-  // The lane registry: the four built-in lanes, then a dataset's own (config.extra_lanes:
+  // The lane registry: the built-in lanes, then a dataset's own (config.extra_lanes:
   // [{id, module, column}], `module` a file of js/lanes/ copied there by build_player from the
   // dataset's player/lanes/, exporting `createLane()`; `column` is "stimulus" or "signals").
   const registry = [...BUILTIN_LANES];

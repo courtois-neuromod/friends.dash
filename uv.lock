@@ -118,8 +118,8 @@ wheels = [
 
 [[package]]
 name = "brainsprite"
-version = "0.15.2.dev32+g7ea4e7762"
-source = { git = "https://github.com/brainsprite/brainsprite?rev=7ea4e7762cba128b2bbc12098953cdd12583c486#7ea4e7762cba128b2bbc12098953cdd12583c486" }
+version = "0.15.2.dev35+gd7369123e"
+source = { git = "https://github.com/brainsprite/brainsprite?rev=d7369123e6c1bf17287abec6a8f430600874609a#d7369123e6c1bf17287abec6a8f430600874609a" }
 dependencies = [
     { name = "nilearn", extra = ["plotting"] },
     { name = "tempita" },
@@ -408,7 +408,7 @@ wheels = [
 [[package]]
 name = "cndash"
 version = "0.7.0"
-source = { git = "https://github.com/courtois-neuromod/cneuromod.dash.code?rev=dfbb22044faf11caadc3ee43f5be68fc431cd5cb#dfbb22044faf11caadc3ee43f5be68fc431cd5cb" }
+source = { git = "https://github.com/courtois-neuromod/cneuromod.dash.code?rev=fb6dc2e1cf5a7fc20ee6a2c63fecf596212ff501#fb6dc2e1cf5a7fc20ee6a2c63fecf596212ff501" }
 dependencies = [
     { name = "airoh", extra = ["datalad"] },
     { name = "brainsprite" },
@@ -845,7 +845,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "airoh", extras = ["datalad"], specifier = ">=0.6.0" },
-    { name = "cndash", git = "https://github.com/courtois-neuromod/cneuromod.dash.code?rev=dfbb22044faf11caadc3ee43f5be68fc431cd5cb" },
+    { name = "cndash", git = "https://github.com/courtois-neuromod/cneuromod.dash.code?rev=fb6dc2e1cf5a7fc20ee6a2c63fecf596212ff501" },
     { name = "invoke" },
     { name = "pandas", specifier = ">=3.1.2" },
     { name = "pytest" },

@@ -3,6 +3,7 @@
   "embedded": false,
   "title": "CNeuroMod Friends player (demo)",
   "notice_html": "The video is altered copyrighted material (<cite>Friends</cite>, &copy; Warner Bros. Entertainment Inc.), shown only to illustrate a scientific study.",
+  "demo_notice": null,
   "selectors": [
     "group"
   ],
@@ -22,19 +23,25 @@
     "interpolate": true,
     "threshold_z": 0.5,
     "opacity": 0.8,
-    "default_view": "surface"
+    "default_view": "surface",
+    "outline": {
+      "color": "#ffffff",
+      "width": 2
+    }
   },
   "lanes": {
     "video": true,
     "brain": true,
     "physio": true,
-    "parcel": true
+    "parcel": true,
+    "buttons": false
   },
+  "button_tracks": [],
   "extra_lanes": [],
   "tracks": [
     "scenes",
     "shots",
     "speech"
   ],
-  "brainsprite_version": "7ea4e77"
+  "brainsprite_version": "d736912"
 }

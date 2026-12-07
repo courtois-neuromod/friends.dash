@@ -220,3 +220,18 @@ export function tickerTime(layout, x) {
   const [t1, x1] = k[hi];
   return x1 === x0 ? t0 : t0 + ((t1 - t0) * (x - x0)) / (x1 - x0);
 }
+
+// Interval items overlapping the window [t0, t1), clipped to it: [{item, start, end}], by onset.
+// `maxDur` (the track's longest duration) bounds how far before t0 an overlapping item can
+// start; without it the scan starts at the first item. Zero-duration items are left out.
+export function barsIn(items, t0, t1, maxDur = Infinity) {
+  const out = [];
+  const from = Number.isFinite(maxDur) ? lastAtOrBefore(items, t0 - maxDur - 1e-12) + 1 : 0;
+  for (let k = Math.max(from, 0); k < items.length; k++) {
+    const it = items[k];
+    if (it.onset_s >= t1) break;
+    const end = it.onset_s + (it.duration_s || 0);
+    if (end > t0 && end > it.onset_s) out.push({ item: it, start: Math.max(it.onset_s, t0), end: Math.min(end, t1) });
+  }
+  return out;
+}

@@ -11,7 +11,7 @@ from invoke import Config
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO_PLAYER = ROOT / "output_data" / "demo_player"
-PINNED_BRAINSPRITE = "7ea4e77"  # cndash's pyproject.toml pin
+PINNED_BRAINSPRITE = "d736912"  # cndash's pyproject.toml pin
 _EXTERNAL = re.compile(r"""(?:\b(?:src|href)\s*=\s*["']|\bfetch\(\s*["'`]|\bfrom\s*["']"""
                        r"""|url\(\s*["']?)\s*https?://""", re.I)
 

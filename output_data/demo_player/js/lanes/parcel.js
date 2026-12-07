@@ -127,8 +127,10 @@ export function createParcelLane() {
       parcelList = atlasInfo ? atlasInfo.parcels : [];
       const want = c.config.tracks;
       const textIds = c.config.text_tracks || ["speech"];
+      // Tracks drawn by the button lane are not repeated here (nor in the video lane's colours).
+      const buttons = c.config.lanes && c.config.lanes.buttons ? c.config.button_tracks || [] : [];
       tracks = ((events && events.tracks) || []) // a segment may have no events.json
-        .filter((tr) => !want || want.includes(tr.id))
+        .filter((tr) => (!want || want.includes(tr.id)) && !buttons.includes(tr.id))
         .map((tr) => {
           // n: rank in the track (alternating shades); maxDur: how far back an interval that
           // still reaches into the window can start.

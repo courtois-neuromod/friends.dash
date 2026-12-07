@@ -157,6 +157,7 @@ export function createBrainLane() {
         opacity: ctx.config.brain.opacity ?? 0.8,
         smooth: false,
         getValue: v.parcels.getValue,
+        draw: v.parcels.drawOutline, // outline of the selected parcel (config brain.outline)
       }],
       colorMap: { img: entry.cm, min: -clip, max: clip },
       nbDecimals: 1,
@@ -252,6 +253,10 @@ export function createBrainLane() {
       const p = validParcel();
       if (p !== shownParcel) {
         shownParcel = p;
+        // Outline the selected parcel (not the one under the crosshair, which can move without
+        // selecting): the parcel whose time series is shown. The repaint below refreshes.
+        const outline = ctx.config.brain.outline;
+        view.parcels.setOutline({ outlineHighlight: p === null || !outline ? false : { label: p + 1, ...outline } });
         if (p !== null) showParcel(p);
       }
       // A 1134-parcel paintBetween + refresh costs ~12 ms (real bundle): repaint only the view on
