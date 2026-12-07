@@ -12,8 +12,7 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-# Pinned by commit. Local until the GitHub repository exists (then: git = "https://github.com/...").
-cndash = { git = "file:///home/pbellec/git/cneuromod.dash.code", rev = "b0622ebc9ee164922e2650bb639ffd3f8343c9a9" }
+cndash = { git = "https://github.com/courtois-neuromod/cneuromod.dash.code", rev = "5ad044fd5ac379d6afdf5d0dfceaba116ad1fbca" }
 
 [tool.pytest.ini_options]
 # Confine collection to tests/: source_data/ will hold a symlinked datalad checkout.
