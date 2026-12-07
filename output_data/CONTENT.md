@@ -8,9 +8,9 @@ package (version `0.7.0`, see the last section).
 - `bundle/` — the full bundle built by `invoke run` for the fetched selection. Ignored by git.
   What the Friends pipeline puts in it (all within the format below):
   - `atlas/sub-XX/`: one atlas per subject, from that subject's cneuromod2026 `dseg` (1134
-    parcels, 2 mm grid); `bg.png` is the ICBM152 T1 resampled to the dseg field of view at 1 mm
+    parcels, 2 mm grid); `bg.png` is the 1 mm MNI152NLin2009cAsym T1 resampled to the dseg field of view at 1 mm
     (about 3.5 MB per subject). Column `i` of `brain.bin` is the `i`-th sorted atlas label.
-    `surf_bg.png` / `surf_labels.png` are the dseg projected on fsaverage5 (nearest, most
+    `surf_bg.png` / `surf_labels.png` are the dseg projected on fsaverage (full resolution, rendered at dpi 200; nearest, most
     frequent label) and rendered as a 2 x 2 inflated montage (lateral and medial, both
     hemispheres; `bundle.surface` in `invoke.yaml`): about 1000 of the 1134 parcels are visible,
     the others (subcortex, cerebellum, small cortical parcels) have a null centre.

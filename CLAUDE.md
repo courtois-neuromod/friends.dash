@@ -244,7 +244,7 @@ uv run invoke fetch-timeseries                 # Install friends/timeseries; h5,
 uv run invoke fetch-physprep                   # Install friends/physprep; physio files of the selected runs only
 uv run invoke fetch-stimuli                    # Install friends.stimuli (nested); .mkv of the selected segments (guard: needs --group/--segment or --all)
 uv run invoke fetch-annotations                # Clone the public friends_annotations repo (about 530 MB)
-uv run invoke fetch-template                   # ICBM152 T1 (nilearn) into source_data/nilearn/
+uv run invoke fetch-template                   # MNI152NLin2009cAsym T1 into source_data/nilearn/
 uv run invoke fetch-parcel-labels              # source_data/cneuromod2026_parcels.tsv (needs the smoke dseg)
 uv run invoke run --subject 01 --segment s01e02a  # Build the bundle for a selection (all steps, then index + validate)
 uv run invoke run --smoke                      # Only the smoke run, video cut to 60 s

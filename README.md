@@ -35,7 +35,7 @@ cndash (`invoke serve --fixture`).
 | `fetch-physprep`    | Installs `friends/physprep`, gets the physio files of the selected runs only        |
 | `fetch-stimuli`     | Installs the nested `friends.stimuli`, gets the selected segments' `.mkv`; refuses with no `--group` / `--segment` unless `--all` |
 | `fetch-annotations` | Clones the public `friends_annotations` repository (`--source PATH` to symlink)     |
-| `fetch-template`    | Downloads the ICBM152 2009 T1 (nilearn) into `source_data/nilearn/`                 |
+| `fetch-template`    | Downloads the 1 mm MNI152NLin2009cAsym T1 (TemplateFlow) into `source_data/nilearn/` |
 | `fetch-parcel-labels` | Writes `source_data/cneuromod2026_parcels.tsv` (names and networks of the 1134 parcels) |
 | `run`               | Builds the bundle for a selection (`--subject --group --segment`, or `--smoke`): every `run-*` step below in order; `--force` cleans the selection first |
 | `run-atlas`         | `atlas/<subject>/`: label sprite, background sprite, `parcels.json`                 |

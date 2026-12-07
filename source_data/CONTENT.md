@@ -53,13 +53,13 @@ submodules (`sourcedata/friends.stimuli`, `PySceneDetect`) are never installed. 
 `TSVpyscene`, `DeepgazeMr` (predicted gaze, not eye tracking). `clean-annotations` removes the
 clone.
 
-## Public nilearn assets (gitignored, fetched once)
+## Public template assets (gitignored, fetched once)
 
-- `nilearn/`: nilearn's download cache, written by `invoke fetch-template` (ICBM152 2009 T1,
-  `icbm152_2009/mni_icbm152_nlin_sym_09a/mni_icbm152_t1_tal_nlin_sym_09a.nii.gz`) and by
-  `invoke fetch-parcel-labels` (Schaefer 2018, 1000 parcels, 7 networks). Public, no
-  credentials. The T1 is the *symmetric 09a* template, used only as the atlas background under
-  the *asymmetric 09c* parcellation: a cosmetic mismatch, not used in any computation.
+- `nilearn/`: the download cache of `invoke fetch-template` (TemplateFlow's 1 mm
+  MNI152NLin2009cAsym T1,
+  `templateflow/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_res-01_T1w.nii.gz`, the space of
+  the 09c parcellation; the atlas background only) and of `invoke fetch-parcel-labels`
+  (nilearn's Schaefer 2018, 1000 parcels, 7 networks). Public, no credentials.
 - `cneuromod2026_parcels.tsv`: `atlas_label name network`, one row per label of the
   cneuromod2026 parcellation (1134 rows). Cortical labels (1-1000) take their Schaefer name and
   Yeo network; 1001-1050 are `subcortex_Tian_<n>`, above 1050 `cerebellum_Nettekoven_<n>`. Built

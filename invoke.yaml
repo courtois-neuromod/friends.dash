@@ -46,7 +46,7 @@ bundle:
   alignment_file: output_data/alignment.tsv
   # Surface view of each atlas (atlas/<id>/surf_*.png, cndash/lanes/surface.py): the dseg projected
   # on this nilearn mesh, a 2 x 2 montage rendered at `dpi` under an empty band for the colorbar.
-  surface: {mesh: fsaverage5, dpi: 100, top_band_px: 40}
+  surface: {mesh: fsaverage, dpi: 200, top_band_px: 80}
 
 # Public demo bundle (`invoke run-demo`): short blurred, silent, time-compressed clips cut from the
 # FULL bundle (output_data/bundle). A tracked release artifact built from this fixed clip list:
@@ -68,9 +68,9 @@ demo:
     - {segment: s06e02a, start_s: 142}
   video: {width: 320, height: 240, blur_sigma: 4, fps: 30, crf: 30, preset: slow}
   event_tracks: [scenes, shots, speech]  # speech: the dialogue text of each clip
-  bg_voxel_mm: 2.0
-  max_file_bytes: 2000000
-  max_total_bytes: 6000000
+  bg_voxel_mm: 1.0
+  max_file_bytes: 4500000
+  max_total_bytes: 9000000
   player:                       # overrides of player/config.json for the demo build
     title: "CNeuroMod Friends player (demo)"
     selectors: [group]
@@ -133,7 +133,7 @@ verify:
     - output_data/demo_player
     - demo_player
     - demo
-    - icbm152_2009/mni_icbm152_nlin_sym_09a/mni_icbm152_t1_tal_nlin_sym_09a.nii.gz
+    - templateflow/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_res-01_T1w.nii.gz
     # A file of the brainsprite repository (the surface example cndash/lanes/surface.py ports).
     - examples/plot_surf_parcels.py
     # In the cndash package (cneuromod.dash.code), not in this repository.
